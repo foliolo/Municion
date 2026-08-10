@@ -1,50 +1,40 @@
-# App Store Screenshots (fastlane snapshot)
+# App Store Screenshots
 
-Localized App Store screenshots are generated automatically — no manual capture.
+Screenshots are captured **manually** on a simulator and dropped into
+`iosApp/fastlane/screenshots/<lang>/`, then uploaded with fastlane.
 
-## Run
+## Why manual
+
+There used to be a `screenshots` lane driven by `fastlane snapshot`, backed by a
+`-screenshotMode` launch argument that made the app skip authentication, suppress ads and seed
+fabricated records into Room. That machinery was compiled into the shipped iOS framework (the
+`Platform.isDebugBinary` guard stopped it from *running* in release, but the code, the
+Objective-C class `ScreenshotMode` and the `seedScreenshotDemoData` entry point were still
+exported from the App Store binary).
+
+App Review reads that as functionality deliberately concealed from the reviewer — first as
+guideline 2.3.1(a), then as **guideline 5.6 (Developer Code of Conduct)**. It has been removed
+in full and must not come back in any form: no launch arguments, no environment variables, no
+build-flavour switch that changes what the app does or shows.
+
+**Rule: the App Store binary contains exactly one code path, the one the user gets.**
+
+## How to capture
+
+1. Run the app on the required simulators (**iPhone 16 Pro Max** 6.9" and **iPad Pro 13"** M4 —
+   App Store Connect scales the other sizes down).
+2. Sign in with the demo account and populate real-looking data through the normal UI
+   (licencias → guías → compras → tiradas).
+3. Set the simulator language to `es-ES`, capture, then switch to `en-US` and repeat.
+4. `⌘S` in the simulator saves a correctly-sized PNG to the desktop.
+5. File them as `fastlane/screenshots/<es-ES|en-US>/<NN>-<screen>.png`.
+
+## Upload
 
 ```bash
 cd iosApp
-bundle exec fastlane ios screenshots          # generates fastlane/screenshots/{es-ES,en-US}/
-bundle exec fastlane ios upload_store_assets   # uploads them (+ metadata) to App Store Connect
+bundle exec fastlane ios upload_store_assets   # metadata + whatever is in fastlane/screenshots/
 ```
 
-Output: `iosApp/fastlane/screenshots/<lang>/<NN>-<screen>-<device>.png` plus a
-`screenshots.html` index to preview them.
-
-## How it works
-
-The app, not the UI test, does the work. Launched with the arguments
-`-screenshotMode -screenshotScreen <name>` it:
-
-- skips auth and starts directly on the requested screen,
-- skips ads (no UMP/ATT dialogs, no banner, no native ads),
-- seeds Room with **fictional** demo data (no real personal data).
-
-The UI test (`iosAppUITests/MunicionScreenshots.swift`) just relaunches the app once per
-screen and calls `snapshot(...)` — no UI navigation, so it doesn't break when the layout
-changes.
-
-Screens captured: `login`, `licencias`, `guias`, `compras`, `tiradas`, `settings`.
-
-## Key files
-
-| File | Role |
-|------|------|
-| `shared/.../util/ScreenshotMode.kt` | Flag + start screen, parsed from launch args |
-| `shared/.../data/demo/ScreenshotDemoData.kt` | Fictional demo data seeded into Room |
-| `shared/.../MainViewController.kt` (iosMain) | Parses the launch args, seeds data |
-| `shared/.../ui/main/MainScreen.kt` | Start destination + skips auth nav / banner in screenshot mode |
-| `iosApp/iosApp/iOSApp.swift`, `ContentView.swift` | Skip ads/consent in screenshot mode |
-| `iosAppUITests/MunicionScreenshots.swift` | The capture test |
-| `iosApp/fastlane/Snapfile` | Devices + languages |
-| `iosApp/scripts/add_uitest_target.rb` | One-off: created the UI-test target in the Xcode project |
-
-## Devices & languages
-
-Configured in `Snapfile`: **iPhone 16 Pro Max (6.9")** + **iPad Pro 13" (M4)**, in
-**es-ES** and **en-US**. App Store Connect only requires one iPhone (6.9"/6.5") and one iPad
-(13") size; it scales the rest down automatically.
-
-To add a device/language, edit `Snapfile` — no code changes needed.
+The lane skips the screenshot upload automatically when the directory is empty, so it is safe to
+run for a metadata-only change.

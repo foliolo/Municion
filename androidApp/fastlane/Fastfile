@@ -24,7 +24,6 @@ platform :android do
       properties: {
         "appVersionName" => version_name,
         "appVersionCode" => version_code,
-        "appBuildType" => "release",
       },
     )
 
@@ -57,7 +56,6 @@ platform :android do
       properties: {
         "appVersionName" => version_name,
         "appVersionCode" => version_code,
-        "appBuildType" => "release",
       },
     )
 

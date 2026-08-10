@@ -36,12 +36,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNU
         _ application: UIApplication,
         didFailToRegisterForRemoteNotificationsWithError error: Error
     ) {
+        #if DEBUG
         NSLog("APNs registration failed: %@", error.localizedDescription)
+        #endif
     }
 
-    // FCM registration token. Console/topic campaigns don't need it server-side; logged for testing.
+    // FCM registration token. Console/topic campaigns don't need it server-side, so the token is
+    // only logged in debug builds — printing it in release would leak a push credential into the
+    // device console, where any app-adjacent log reader could pick it up.
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+        #if DEBUG
         NSLog("FCM registration token: %@", fcmToken ?? "nil")
+        #endif
     }
 
     // Show notifications while the app is in the foreground.

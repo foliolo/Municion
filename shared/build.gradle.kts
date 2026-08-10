@@ -199,8 +199,10 @@ buildConfig {
     packageName("al.ahgitdevelopment.municion.shared")
     useKotlinOutput { internalVisibility = false }
 
-    // Release builds inject -PappBuildType=release; local/dev fall back to "debug" so
-    // development never touches production data.
+    // iOS only. The Xcode Run Script Phase injects -PappBuildType=release for the Release
+    // configuration, which is what AdUnitIds.ios reads to pick live vs test AdMob units. Android
+    // does NOT use this: AdUnitIds.android keys off the APK's own FLAG_DEBUGGABLE, which no build
+    // can forget to set. Defaults to "debug" so a bare `./gradlew` never requests live ads.
     val appBuildType = (project.findProperty("appBuildType") as String?) ?: "debug"
     buildConfigField("BUILD_TYPE", appBuildType)
 
