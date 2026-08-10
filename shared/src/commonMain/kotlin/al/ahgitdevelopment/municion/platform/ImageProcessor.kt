@@ -8,7 +8,7 @@ package al.ahgitdevelopment.municion.platform
  *
  * iOS returns the bytes unchanged for now — the system photo picker already delivers upright,
  * reasonably-sized JPEGs. Downscaling/compression on iOS is tracked as a future improvement
- * (see docs/MIGRATION_REPORT.md).
+ * (see internal-docs/MIGRATION_REPORT.md).
  */
 expect fun processImageForUpload(
     bytes: ByteArray,

@@ -34,7 +34,10 @@ keystore.properties
 # Local tooling / sensitive data (never commit)
 .mcp.json
 .backups/
-docs/affected_users.txt
+# Production user emails + Firebase UIDs from the sync audit.
+internal-docs/affected_users.txt
+# App Store submission working docs — contain the review demo credentials.
+internal-docs/appstore/
 
 # Google Services (e.g. APIs or Firebase)
 composeApp/google-services.json

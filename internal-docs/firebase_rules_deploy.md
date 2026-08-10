@@ -31,12 +31,12 @@ deleted must be boolean) without breaking legacy v3.2.x writers.
 Once telemetry shows >95% of writes are on v3.3.0+, replace each `"$key"`
 with `"$syncId": { ".validate": "$syncId.length >= 16", ... }` and require
 the payload `syncId` to equal the key (instead of allowing null). See
-`docs/SYNC_REDESIGN.md` §4.7 for the target shape.
+`internal-docs/SYNC_REDESIGN.md` §4.7 for the target shape.
 
 ## Emergency rollback
 
 The pre-v3.3 production rules (snapshot 2026-05-13) are saved in
-`docs/firebase_rules_rollback.json`. To roll back:
+`internal-docs/firebase_rules_rollback.json`. To roll back:
 
 ```bash
 # 1. Backup the currently-deployed rules first (in case you need to
@@ -47,7 +47,7 @@ firebase database:get "/.settings/rules" --project municion-95caa \
 # 2. Apply the rollback. Easiest path: temporarily replace the active
 #    rules file the firebase CLI deploys.
 cp database.rules.json database.rules.json.bak
-cp docs/firebase_rules_rollback.json database.rules.json
+cp internal-docs/firebase_rules_rollback.json database.rules.json
 firebase deploy --only database --project municion-95caa
 
 # 3. Restore the working tree (the rollback rules are in Firebase now,

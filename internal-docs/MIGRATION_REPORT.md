@@ -88,7 +88,7 @@ Stack destino: Kotlin 2.4.0 · Compose MP 1.11.1 · AGP 9.2.1 · módulos `:shar
 | 3 | `play-services-ads` crashea al arrancar si `AdMob APPLICATION_ID` está vacío | `resValue admob_app_id` con fallback al **AdMob test app id** hasta tener el real. |
 | 4 | Sin `google-services.json` (proyecto `municion-95caa` no accesible) | Creado **placeholder** gitignored para builds locales; el real lo aporta el usuario / CI (ver §4). |
 | 5 | `keystore.properties` no estaba en `.gitignore` (contiene contraseñas) | Añadido a `.gitignore`. |
-| 6 | `.mcp.json` con tokens GitHub en claro, `.backups/` (RTDB prod) y `docs/affected_users.txt` (PII) sin trackear | Excluidos del commit + `.gitignore`. **Rotar tokens GitHub (acción del usuario).** |
+| 6 | `.mcp.json` con tokens GitHub en claro, `.backups/` (RTDB prod) y `internal-docs/affected_users.txt` (PII) sin trackear | Excluidos del commit + `.gitignore`. **Rotar tokens GitHub (acción del usuario).** |
 | 7 | `UUID.nameUUIDFromBytes` (UUID v3/MD5) no existe en KMP | MD5 puro en Kotlin (`util/Md5.kt`) + golden test contra vectores de Java. ✅ idéntico. |
 | 8 | `getAllTimestamps()` usaba `Map`/`@MapColumn` (soporte dudoso en Room KMP, además @deprecated) | Eliminado de los DAOs (el sync v3.5+ usa `getAllSyncMetadata`). |
 | 9 | `Dispatchers.IO` es JVM-only (interno en Native) | `setQueryCoroutineContext(Dispatchers.Default)` (multiplataforma). |

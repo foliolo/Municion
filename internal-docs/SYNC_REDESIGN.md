@@ -505,7 +505,7 @@ Checklist firmado por QA antes de release.
 
 ### 8.1. Identificación (REALIZADA — 2026-05-13)
 - **Backup completo RTDB:** `.backups/rtdb_snapshot_20260513_032030.json` (299 KB, 817 usuarios)
-- **Lista de afectados:** `docs/affected_users.txt` (31 usuarios con problemas, ambos archivos gitignored)
+- **Lista de afectados:** `internal-docs/affected_users.txt` (31 usuarios con problemas, ambos archivos gitignored)
 
 Resultados de la auditoría:
 - 925 cuentas en Firebase Auth (779 con email, 146 anónimas)
