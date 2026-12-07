@@ -32,9 +32,33 @@ class CompraFormStateTest {
         assertTrue(state.excedeCupo)
     }
 
+    @Test
+    fun `AC8 a new purchase defaults its place to the first option`() {
+        val state = CompraFormState.fromGuia(guia, fecha = "07/12/2026").withDefaultTienda(LUGARES)
+
+        assertEquals(TIENDA, state.tienda)
+        assertEquals(TIENDA, state.toCompra().tienda)
+    }
+
+    @Test
+    fun `AC9 an old purchase without place is shown and saved as the first option`() {
+        val state = CompraFormState.fromCompra(compra.copy(tienda = null), guia).withDefaultTienda(LUGARES)
+
+        assertEquals(TIENDA, state.tienda)
+        assertEquals(TIENDA, state.toCompra().tienda)
+    }
+
+    @Test
+    fun `AC9 a purchase keeps the place it already has`() {
+        val state = CompraFormState.fromCompra(compra.copy(tienda = CAMPO_DE_TIRO), guia).withDefaultTienda(LUGARES)
+
+        assertEquals(CAMPO_DE_TIRO, state.tienda)
+    }
+
     private companion object {
         const val TIENDA = "Tienda"
         const val CAMPO_DE_TIRO = "Campo de tiro"
+        val LUGARES = listOf(TIENDA, CAMPO_DE_TIRO)
 
         val guia =
             Guia(
