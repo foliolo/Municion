@@ -100,12 +100,14 @@ shells. iOS enlaza el SDK nativo de Firebase y el de anuncios por SPM, no por ci
 
 - Módulos: `:shared` (KMP), `:androidApp`, más `iosApp/` (Xcode). Targets de `:shared`: `android`
   (plugin `com.android.kotlin.multiplatform.library`), `iosArm64`, `iosSimulatorArm64`.
-- Kotlin `2.4.0`, Compose Multiplatform `1.11.1`, AGP `9.2.1`, Gradle `9.4.1`; Android
-  `minSdk 26` / `targetSdk 37`; iOS deployment target `16.0`.
-- Koin (BOM `4.2.1`) · Navigation Compose MP con rutas `@Serializable` y NavTypes propios · Room
+- Kotlin `2.5.0`, Compose Multiplatform `1.12.2`, AGP `9.4.1`, Gradle `9.8.2`; Android
+  `minSdk 26` / `targetSdk 37`; iOS: deployment target `18.6` (target de Xcode).
+- Koin (BOM `4.2.2`) · Navigation Compose MP con rutas `@Serializable` por id (`toRoute`), sin NavTypes propios · Room
   KMP + `sqlite-bundled` · multiplatform-settings · Coil 3 (motor Ktor) · GitLive Firebase ·
   RevenueCat `purchases-kmp` · FileKit (cámara/galería).
 - Source set intermedio: `iosMain` (jerarquía por defecto). Sin `mobileMain`.
+- Hay versiones retenidas a propósito (CMP, GitLive, AGP/Gradle): el motivo está comentado en
+  `gradle/libs.versions.toml`. Léelo antes de subirlas.
 
 ### Comandos (usa los reales — nunca inventes uno)
 

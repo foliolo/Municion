@@ -46,7 +46,7 @@ kotlin {
         }
     }
 
-    androidLibrary {
+    android {
         namespace = "al.ahgitdevelopment.municion.shared"
         compileSdk =
             libs.versions.android.compileSdk
@@ -77,7 +77,7 @@ kotlin {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
-            implementation(compose.materialIconsExtended)
+            implementation(libs.compose.material.icons.extended)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
