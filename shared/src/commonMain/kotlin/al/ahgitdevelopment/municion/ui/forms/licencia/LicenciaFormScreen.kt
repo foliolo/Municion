@@ -4,6 +4,9 @@ import al.ahgitdevelopment.municion.platform.AppPermission
 import al.ahgitdevelopment.municion.platform.PermissionRequester
 import al.ahgitdevelopment.municion.platform.rememberPermissionRequester
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.action_allow
+import al.ahgitdevelopment.municion.resources.calendar_permission_rationale
+import al.ahgitdevelopment.municion.resources.calendar_permission_title
 import al.ahgitdevelopment.municion.resources.categorias
 import al.ahgitdevelopment.municion.resources.ccaa
 import al.ahgitdevelopment.municion.resources.tipo_escala
@@ -13,6 +16,7 @@ import al.ahgitdevelopment.municion.ui.components.DatePickerField
 import al.ahgitdevelopment.municion.ui.components.DropdownField
 import al.ahgitdevelopment.municion.ui.components.ImagePickerField
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +30,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,10 +40,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -210,27 +217,41 @@ fun LicenciaFormScreen(
 }
 
 /**
- * Shown only when the calendar permission is missing: explains why it is needed and triggers the
- * system request. Once granted, saving the licence creates the expiry reminders. On iOS the
- * requester is always "granted" (EventKit asks for access itself), so this card never appears.
+ * Shown only when calendar access is missing: explains why it is needed and asks for it (on iOS,
+ * opens Settings once the user has denied it). Once granted, saving the licence creates the
+ * expiry reminders.
  */
 @Composable
 private fun CalendarPermissionPrompt(requester: PermissionRequester) {
-    if (requester.isGranted) return
-    Card(modifier = Modifier.fillMaxWidth()) {
+    if (!requester.isGranted) CalendarPermissionCard(onAllow = requester::request)
+}
+
+@Composable
+private fun CalendarPermissionCard(
+    onAllow: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Recordatorios de caducidad", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    "Permite el acceso al calendario para crear avisos de caducidad de la licencia.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(Res.string.calendar_permission_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.calendar_permission_rationale), style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = { requester.request() }) { Text("Permitir") }
+            TextButton(onClick = onAllow) { Text(stringResource(Res.string.action_allow)) }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewCalendarPermissionCard() {
+    MunicionTheme {
+        Surface {
+            CalendarPermissionCard(onAllow = {}, modifier = Modifier.padding(16.dp))
         }
     }
 }
