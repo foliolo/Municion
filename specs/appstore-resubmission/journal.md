@@ -191,3 +191,22 @@ hoy con el API deprecado: el calendario NO estaba roto en silencio. Siguen siend
 AC4 (duplicados al editar) y AC5 (eventos en el año 3000). La respuesta a Apple no debe afirmar que el calendario
 «no funcionaba». La migración a `requestFullAccessToEvents` + `NSCalendarsFullAccessUsageDescription` sigue siendo la
 forma correcta (el API viejo está deprecado) pero no arregla un fallo visible.
+
+## T39 en curso — 2026-12-07 (simulador iPhone 17 Pro Max, iOS 27.2, build Debug firmada en local)
+
+Verificado: AC12 (sin aviso de notificaciones en instalación limpia ni al relanzar), AC10 y AC11 (Ajustes sin Ayuda
+ni Tutorial; «Política de privacidad» abre Safari), AC6 y AC1 (tarjeta → «Permitir» → diálogo con el texto nuevo →
+la tarjeta desaparece), AC2 (dos eventos a las 09:00, caducidad y 30 días antes, notas con el número de licencia),
+AC3 (alarma a la hora del evento; iOS añade además su alarma por defecto, `default_alarm=1`), AC4 (al editar quedan
+solo los eventos nuevos), AC7 (al borrar se van sus eventos), AC5 (tipo A no crea eventos), AC8 (compra nueva sin
+tocar el lugar se guarda; nota: se guarda el texto localizado, «Store» en inglés), AC15 email (contraseña errónea →
+«Could not verify your password…», cuenta intacta).
+
+Defecto encontrado → T41: en el diálogo de contraseña del borrado, tras el primer carácter el cursor vuelve al inicio
+(teclear «a», «b», «c» con pausas deja «bca»). Un revisor no podría borrar su cuenta (5.1.1(v)). Causa: campo
+`value`/`onValueChange` con `String` dentro de `AlertDialog`; al habilitarse «Eliminar» se recompone y en iOS se
+pierde la selección. Arreglo: `OutlinedSecureTextField` + `rememberTextFieldState()`. Sin test de host posible (es
+comportamiento del campo en iOS): se verifica en simulador.
+T41 verificado en simulador: «a», «b», «c» → «abc»; con la contraseña correcta la cuenta de prueba se borra de
+Firebase Auth y la app vuelve al login (AC13). Pendientes de T39 sin credenciales en el simulador: AC14 (Google),
+AC16 (Apple); AC18 depende de la región (no hay formulario de consentimiento en este simulador); AC9 sin datos 3.x.

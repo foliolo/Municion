@@ -44,6 +44,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -65,7 +68,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -87,8 +90,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -433,22 +434,22 @@ private fun DeleteAccountPasswordDialog(
     onConfirm: (password: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var password by remember { mutableStateOf("") }
+    // TextFieldState instead of value/onValueChange: on iOS the String round-trip reset the caret to
+    // the start after the first character (typing "abc" produced "bca"), so the password was garbled.
+    val passwordState = rememberTextFieldState()
     var passwordVisible by remember { mutableStateOf(false) }
     DeleteAccountPasswordDialogContent(
-        password = password,
-        onPasswordChange = { password = it },
+        passwordState = passwordState,
         passwordVisible = passwordVisible,
         onTogglePasswordVisibility = { passwordVisible = !passwordVisible },
-        onConfirm = { onConfirm(password) },
+        onConfirm = { onConfirm(passwordState.text.toString()) },
         onDismiss = onDismiss,
     )
 }
 
 @Composable
 private fun DeleteAccountPasswordDialogContent(
-    password: String,
-    onPasswordChange: (String) -> Unit,
+    passwordState: TextFieldState,
     passwordVisible: Boolean,
     onTogglePasswordVisibility: () -> Unit,
     onConfirm: () -> Unit,
@@ -460,12 +461,10 @@ private fun DeleteAccountPasswordDialogContent(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.settings_delete_account_message))
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = onPasswordChange,
+                OutlinedSecureTextField(
+                    state = passwordState,
                     label = { Text(stringResource(Res.string.auth_password_label)) },
-                    singleLine = true,
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    textObfuscationMode = if (passwordVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     trailingIcon = {
                         IconButton(onClick = onTogglePasswordVisibility) {
@@ -492,7 +491,7 @@ private fun DeleteAccountPasswordDialogContent(
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                enabled = password.isNotEmpty(),
+                enabled = passwordState.text.isNotEmpty(),
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) { Text(stringResource(Res.string.delete)) }
         },
@@ -505,8 +504,7 @@ private fun DeleteAccountPasswordDialogContent(
 private fun PreviewDeleteAccountPasswordDialogContent() {
     MunicionTheme {
         DeleteAccountPasswordDialogContent(
-            password = "tirador2026",
-            onPasswordChange = {},
+            passwordState = rememberTextFieldState("tirador2026"),
             passwordVisible = false,
             onTogglePasswordVisibility = {},
             onConfirm = {},
