@@ -42,7 +42,8 @@ fun CompraFormScreen(
     onRegisterSaveCallback: ((() -> Unit)?) -> Unit,
     viewModel: CompraFormViewModel = koinViewModel(),
 ) {
-    LaunchedEffect(compraId, guiaId) { viewModel.initialize(compraId, guiaId) }
+    val lugarCompra = stringArrayResource(Res.array.lugar_compra)
+    LaunchedEffect(compraId, guiaId) { viewModel.initialize(compraId, guiaId, lugarCompra) }
     DisposableEffect(Unit) {
         onRegisterSaveCallback { viewModel.save() }
         onDispose { onRegisterSaveCallback(null) }
@@ -51,8 +52,6 @@ fun CompraFormScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pickedImage by viewModel.pickedImage.collectAsStateWithLifecycle()
-
-    val lugarCompra = stringArrayResource(Res.array.lugar_compra)
 
     // For a new purchase, default the store to the first option if it is still blank.
     LaunchedEffect(state.isEditing, state.tienda) {

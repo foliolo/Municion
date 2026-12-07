@@ -38,7 +38,7 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T23 `iosApp/iosApp/Info.plist`: `NSCalendarsFullAccessUsageDescription` sustituye a `NSCalendarsUsageDescription`; texto de crear y borrar avisos (D4) → AC1
 - [x] T24 `PermissionRequester.ios.kt`: CALENDAR refleja EventKit, se reevalúa en primer plano; si se denegó, abre Ajustes (D10) → AC1, AC6
 - [x] T25 `LicenciaFormScreen.kt:217-236`: textos de la tarjeta a recursos; `@Preview` de la tarjeta → AC6
-- [ ] T26 `CompraFormState`: función pura del lugar por defecto; `CompraFormViewModel.initialize` la aplica; T14 verde → AC8, AC9
+- [x] T26 `CompraFormState`: función pura del lugar por defecto; `CompraFormViewModel.initialize` la aplica; T14 verde → AC8, AC9
 - [ ] T27 `CompraFormScreen.kt`: pasa las opciones al VM; quita el `LaunchedEffect` (l.58-62) y el `ifBlank` (l.198) → AC8, AC9
 - [ ] T28 Borrar `TutorialDialog.kt`, `tutorial_01..08.jpg` de `drawable/` y `drawable-en/`, sus strings y la sección Ayuda → AC10
 - [ ] T29 `AccountSettingsScreen.kt`: Privacidad siempre visible, «Política de privacidad» con `LocalUriHandler`; consentimiento como hoy (D7) → AC11, AC18

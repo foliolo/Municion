@@ -61,7 +61,8 @@ data class CompraFormState(
         }
 
     /** This state with [tienda] set to the default place when it has none; [options] come from `lugar_compra`. */
-    fun withDefaultTienda(options: List<String>): CompraFormState = this
+    fun withDefaultTienda(options: List<String>): CompraFormState =
+        if (tienda.isBlank() && options.isNotEmpty()) copy(tienda = options.first()) else this
 
     fun toCompra(): Compra =
         Compra(

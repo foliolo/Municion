@@ -58,22 +58,28 @@ class CompraFormViewModel(
         _state.update { it.copy(fotoUrl = null, storagePath = null, imagePath = null) }
     }
 
+    /**
+     * Loads the purchase (edit) or prefills a new one from its guía. [lugares] are the purchase-place
+     * options shown by the form; the first one ("Tienda") is the default when the purchase has none.
+     */
     fun initialize(
         compraId: Int?,
         guiaId: Int,
+        lugares: List<String>,
     ) {
         viewModelScope.launch {
             val guia = guiaRepository.getGuiaById(guiaId) ?: return@launch
-            if (compraId != null && compraId > 0) {
-                val compra = compraRepository.getCompraById(compraId)
-                if (compra != null) {
-                    oldCompra = compra
-                    _state.value = CompraFormState.fromCompra(compra, guia)
-                    return@launch
+            val compra = compraId?.takeIf { it > 0 }?.let { compraRepository.getCompraById(it) }
+            oldCompra = compra
+            val loaded =
+                if (compra !=
+                    null
+                ) {
+                    CompraFormState.fromCompra(compra, guia)
+                } else {
+                    CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy())
                 }
-            }
-            oldCompra = null
-            _state.value = CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy())
+            _state.value = loaded.withDefaultTienda(lugares)
         }
     }
 
