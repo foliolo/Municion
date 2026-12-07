@@ -97,6 +97,44 @@ el motivo.>
 `a852d36`: 15 tests, 0 fallos — `SyncIdGeneratorTest` 4, `SyncOutboxConfigTest` 5, `TolerantParsersTest` 6.
 `commonTest/.../domain/usecase/` existe pero está vacío.
 
+### 2026-12-07 — Rojo → verde de implement (T2–T34)
+
+- Tras la fase 3 (T9–T17): 46 tests, 12 en rojo, todos por aserción y no por compilación.
+  `LicenseRemindersTest` 3 (AC5 tipo A, AC4 ×2), `CompraFormStateTest` 2 (AC8, AC9),
+  `DeleteAccountUseCaseTest` 7 (AC13 ×2, AC14 ×2, AC15 ×3). Para que compilaran se añadieron firmas
+  sin comportamiento: `schedule(previous)`, `withDefaultTienda` como no-op, los métodos nuevos de
+  `AccountGateway` y `requiredReauthentication`. Esos commits `test(...)` (`2dad4de`, `e51b633`,
+  `70eab17`) quedan en rojo a propósito; la cabeza está en verde.
+- Verdes desde el principio, documentan el contrato: AC5 «sin fecha» (la fecha vacía no parsea), los
+  dos tests de AC7 en la regla común y AC15/AC16 de Apple. El defecto de AC7 vivía en el adaptador de
+  iOS (emparejaba solo por título). Se corrige en T22 y no tiene test fuera del dispositivo.
+- En T19 se añadió `AC5 saving a type A licence does not ask for calendar access` (rojo → verde):
+  `LicenseReminders` no pide acceso si no hay nada que escribir ni borrar. Así no sale el diálogo de
+  iOS al guardar una licencia tipo A.
+- Final: 46 tests, 0 fallos (`LicenseRemindersTest` 12, `DeleteAccountUseCaseTest` 13,
+  `CompraFormStateTest` 6, sync 15).
+
+### 2026-12-07 — Notas de implementación
+
+- R1: «sin acceso al calendario» ya no se registra en Crashlytics (iOS lo hacía con `error(...)`). Solo
+  se registran los fallos reales del port. En iOS, `insertEvent` lanza si `saveEvent` devuelve
+  `false` (por ejemplo, sin calendario por defecto), y ese fallo queda registrado.
+- iOS: «Permitir» abre Ajustes en cualquier estado que no sea «sin decidir» ni acceso completo
+  (denegado, restringido o solo escritura).
+- El requester de calendario de iOS reutiliza `CalendarManager.ensureAccess()` vía `koinInject` y
+  vuelve a leer el estado en `LifecycleResumeEffect`.
+- La tarjeta reutiliza `calendar_permission_title`, `calendar_permission_rationale` y `action_allow`,
+  que ya existían en los dos idiomas. No se añadieron strings para ella.
+- Diálogo de contraseña: «Eliminar» se desactiva con el campo vacío. Al confirmar se cierra, y un
+  fallo se muestra en el snackbar de borrado (`settings_delete_error_password` / `_google` / `_apple`),
+  el mismo canal que ya usaba Apple.
+- `AlwaysGrantedPermissionRequester` quedó sin usos al quitar NOTIFICATIONS y se borró.
+- `CompraFormScreen` carga `lugar_compra` antes de `initialize`. `stringArrayResource` es bloqueante
+  en Android e iOS (`ResourceState.blocking.kt` de CMP 1.12.2), así que la lista nunca llega vacía.
+- `compileKotlinIosSimulatorArm64` salía `UP-TO-DATE` porque otra sesión ejecuta Gradle sobre el
+  mismo árbol. Se forzó con `--rerun`: compila.
+- Queda `btn_tutorial_entrar`, un string heredado y sin usos que el plan no listaba.
+
 ## Deuda de diseño
 
 ### <YYYY-MM-DD> — <título corto>

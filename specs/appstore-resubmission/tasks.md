@@ -49,9 +49,9 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T34 Diálogo de contraseña (patrón `LoginScreen.kt:278`) con aviso de restablecerla, errores, `settings_delete_account_message`; `@Preview` → AC13, AC15
 
 ## Fase 5 — Validación
-- [ ] T35 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
-- [ ] T36 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
-- [ ] T37 Strings nuevas en `values/` y `values-en/`, ninguna borrada sigue referenciada; `@Preview` de tarjeta, diálogo y Ajustes
-- [ ] T38 El diff no añade ramas por entorno, build type, launch arguments ni flags de QA (App Store 5.6)
+- [x] T35 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
+- [x] T36 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
+- [x] T37 Strings nuevas en `values/` y `values-en/`, ninguna borrada sigue referenciada; `@Preview` de tarjeta, diálogo y Ajustes
+- [x] T38 El diff no añade ramas por entorno, build type, launch arguments ni flags de QA (App Store 5.6)
 - [ ] T39 Simulador iOS (necesita aprobación), con borrado de cuentas email, Google y Apple → AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12, AC13, AC14, AC15, AC16, AC18, AC19
 - [ ] T40 Emulador Android (necesita aprobación): tarjeta de calendario y avisos como hoy → AC20
