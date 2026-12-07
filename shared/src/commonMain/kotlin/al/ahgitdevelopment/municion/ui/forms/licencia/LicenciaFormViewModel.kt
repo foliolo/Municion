@@ -45,10 +45,16 @@ class LicenciaFormViewModel(
         _state.update { it.copy(fotoUrl = null, storagePath = null) }
     }
 
+    /** Licence as loaded (edit mode only), so [save] can replace its calendar reminders. */
+    private var original: Licencia? = null
+
     fun initialize(licenciaId: Int?) {
         if (licenciaId == null || licenciaId <= 0) return
         viewModelScope.launch {
-            repository.getLicenciaById(licenciaId)?.let { _state.value = LicenciaFormState.fromLicencia(it) }
+            repository.getLicenciaById(licenciaId)?.let {
+                original = it
+                _state.value = LicenciaFormState.fromLicencia(it)
+            }
         }
     }
 
@@ -129,8 +135,9 @@ class LicenciaFormViewModel(
                     repository.saveLicencia(licencia, userId).map { }
                 }
             // Best-effort calendar reminders (expiry day + 1 month before). Never blocks the save.
-            if (result.isSuccess && licencia.fechaCaducidad.isNotBlank()) {
-                licenseReminders.schedule(licencia)
+            if (result.isSuccess) {
+                licenseReminders.schedule(licencia, previous = original)
+                original = licencia
             }
             _uiState.value =
                 result.fold(
