@@ -1,18 +1,21 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalTime::class)
+@file:OptIn(BetaInteropApi::class, ExperimentalForeignApi::class, ExperimentalTime::class)
 
 package al.ahgitdevelopment.municion.platform
 
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
+import platform.EventKit.EKAlarm
 import platform.EventKit.EKAuthorizationStatusFullAccess
 import platform.EventKit.EKAuthorizationStatusNotDetermined
 import platform.EventKit.EKEntityType
@@ -54,9 +57,13 @@ class IosCalendarManager : CalendarManager {
         ekEvent.startDate = NSDate.dateWithTimeIntervalSince1970(startSec)
         ekEvent.endDate = NSDate.dateWithTimeIntervalSince1970(startSec + ONE_HOUR_SECONDS)
         ekEvent.calendar = store.defaultCalendarForNewEvents
+        // Without an alarm the reminder sits silently in the calendar; fire it when the event starts.
+        ekEvent.addAlarm(EKAlarm.alarmWithRelativeOffset(0.0))
         memScoped {
             val error = alloc<ObjCObjectVar<NSError?>>()
-            store.saveEvent(ekEvent, EKSpan.EKSpanThisEvent, error.ptr)
+            check(store.saveEvent(ekEvent, EKSpan.EKSpanThisEvent, error.ptr)) {
+                "EventKit could not save the reminder: ${error.value?.localizedDescription}"
+            }
         }
     }
 
@@ -71,7 +78,7 @@ class IosCalendarManager : CalendarManager {
         store
             .eventsMatchingPredicate(predicate)
             .filterIsInstance<EKEvent>()
-            .filter { it.title == event.title }
+            .filter { it.title == event.title && it.notes == event.notes }
             .forEach { match ->
                 memScoped {
                     val error = alloc<ObjCObjectVar<NSError?>>()

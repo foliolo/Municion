@@ -34,7 +34,7 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T19 `LicenseReminders`: excluye licencias sin caducidad, reemplaza los avisos del original, borra por día, título y notas; T11–T13 verdes → AC4, AC5, AC7
 - [x] T20 `LicenciaFormViewModel` guarda la licencia original al cargar, como `oldCompra`, y la pasa a `LicenseReminders` → AC4
 - [x] T21 `IosCalendarManager.kt`: `requestFullAccessToEventsWithCompletion`; acceso solo con `EKAuthorizationStatusFullAccess` (D1) → AC1
-- [ ] T22 `IosCalendarManager.kt`: `EKAlarm` relativo 0 en cada evento; borra emparejando día, título y notas (D8) → AC3, AC7
+- [x] T22 `IosCalendarManager.kt`: `EKAlarm` relativo 0 en cada evento; borra emparejando día, título y notas (D8) → AC3, AC7
 - [ ] T23 `iosApp/iosApp/Info.plist`: `NSCalendarsFullAccessUsageDescription` sustituye a `NSCalendarsUsageDescription`; texto de crear y borrar avisos (D4) → AC1
 - [ ] T24 `PermissionRequester.ios.kt`: CALENDAR refleja EventKit, se reevalúa en primer plano; si se denegó, abre Ajustes (D10) → AC1, AC6
 - [ ] T25 `LicenciaFormScreen.kt:217-236`: textos de la tarjeta a recursos; `@Preview` de la tarjeta → AC6
