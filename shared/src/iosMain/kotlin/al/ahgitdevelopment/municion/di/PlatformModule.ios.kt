@@ -41,7 +41,7 @@ actual val platformModule: Module =
         single<SyncScheduler> { IosSyncScheduler(get(), get()) }
 
         // Calendar reminders via EventKit.
-        single<CalendarManager> { IosCalendarManager(get()) }
+        single<CalendarManager> { IosCalendarManager() }
 
         // Native advanced ads pool (delegates to the Swift bridge).
         single<NativeAdManager> { IosNativeAdManager(get()) }

@@ -10,10 +10,10 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T1 Base: `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
-- [ ] T2 `LicenseRemindersTest` de caracterización con `FakeCalendarManager`: dos eventos 09:00, días 0 y −30, títulos y notas de hoy → R1, AC2
-- [ ] T3 Port fino en `platform/CalendarManager.kt`; regla a `domain/usecase/LicenseReminders.kt` con títulos inyectados (D11) → R1
-- [ ] T4 `AndroidCalendarManager.kt` e `IosCalendarManager.kt` implementan el port con las consultas y el emparejamiento de hoy → R1
-- [ ] T5 `LicenciaFormViewModel` y `LicenciaViewModel` usan `LicenseReminders`; Koin en `dataModule`; T2 verde; commit propio → R1
+- [x] T2 `LicenseRemindersTest` de caracterización con `FakeCalendarManager`: dos eventos 09:00, días 0 y −30, títulos y notas de hoy → R1, AC2
+- [x] T3 Port fino en `platform/CalendarManager.kt`; regla a `domain/usecase/LicenseReminders.kt` con títulos inyectados (D11) → R1
+- [x] T4 `AndroidCalendarManager.kt` e `IosCalendarManager.kt` implementan el port con las consultas y el emparejamiento de hoy → R1
+- [x] T5 `LicenciaFormViewModel` y `LicenciaViewModel` usan `LicenseReminders`; Koin en `dataModule`; T2 verde; commit propio → R1
 - [ ] T6 `DeleteAccountUseCaseTest` de caracterización con `FakeAccountGateway`: Apple reautentica, revoca y borra; anónimo borra directo → R2, AC16
 - [ ] T7 Port `AccountGateway`, `auth/FirebaseAccountGateway.kt` y `domain/usecase/DeleteAccountUseCase.kt` con el flujo de hoy → R2
 - [ ] T8 `AccountSettingsViewModel.deleteAccount` delega en el caso de uso; Koin en `dataModule`; T6 verde; commit propio → R2

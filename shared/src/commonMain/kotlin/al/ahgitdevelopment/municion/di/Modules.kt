@@ -19,6 +19,8 @@ import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
 import al.ahgitdevelopment.municion.domain.usecase.ClearLocalDataUseCase
 import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteCompraUseCase
+import al.ahgitdevelopment.municion.domain.usecase.LicenseReminders
+import al.ahgitdevelopment.municion.domain.usecase.ReminderTitles
 import al.ahgitdevelopment.municion.domain.usecase.SyncDataUseCase
 import al.ahgitdevelopment.municion.domain.usecase.UpdateCompraUseCase
 import al.ahgitdevelopment.municion.firebase.CrashReporter
@@ -26,6 +28,9 @@ import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
 import al.ahgitdevelopment.municion.firebase.FirebaseCurrentUserIdProvider
 import al.ahgitdevelopment.municion.purchases.RevenueCatRemoveAdsManager
 import al.ahgitdevelopment.municion.purchases.revenueCatApiKey
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.calendar_event_expires_one_month
+import al.ahgitdevelopment.municion.resources.calendar_event_expires_today
 import al.ahgitdevelopment.municion.ui.forms.compra.CompraFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.guia.GuiaFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.licencia.LicenciaFormViewModel
@@ -44,6 +49,7 @@ import dev.gitlive.firebase.auth.FirebaseAuth
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.database.FirebaseDatabase
 import dev.gitlive.firebase.database.database
+import org.jetbrains.compose.resources.getString
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
@@ -94,7 +100,14 @@ val dataModule =
         singleOf(::DeleteCompraUseCase)
         singleOf(::ClearLocalDataUseCase)
         singleOf(::SyncDataUseCase)
+        single { LicenseReminders(get(), get(), titles = ::reminderTitles) }
     }
+
+private suspend fun reminderTitles() =
+    ReminderTitles(
+        expiryDay = getString(Res.string.calendar_event_expires_today),
+        oneMonthBefore = getString(Res.string.calendar_event_expires_one_month),
+    )
 
 /**
  * Presentation graph: ViewModels. Added per feature in phases 4–8.

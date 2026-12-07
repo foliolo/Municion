@@ -30,7 +30,7 @@ actual val platformModule: Module =
         single<SyncScheduler> { AndroidSyncScheduler(androidContext()) }
 
         // Calendar reminders via CalendarContract.
-        single<CalendarManager> { AndroidCalendarManager(androidContext(), get()) }
+        single<CalendarManager> { AndroidCalendarManager(androidContext()) }
 
         // Native advanced ads pool (shared across the four list screens).
         single<NativeAdManager> { AdMobNativeAdManager(androidContext(), get(), get()) }

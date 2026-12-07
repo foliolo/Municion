@@ -4,9 +4,9 @@ import al.ahgitdevelopment.municion.data.repository.ImageFolder
 import al.ahgitdevelopment.municion.data.repository.ImageStorageRepository
 import al.ahgitdevelopment.municion.data.repository.LicenciaRepository
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
+import al.ahgitdevelopment.municion.domain.usecase.LicenseReminders
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
-import al.ahgitdevelopment.municion.platform.CalendarManager
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
 import al.ahgitdevelopment.municion.util.endOfYearDdMmYyyy
 import al.ahgitdevelopment.municion.util.plusYearsDdMmYyyy
@@ -23,7 +23,7 @@ class LicenciaFormViewModel(
     private val currentUserId: CurrentUserIdProvider,
     private val crashReporter: CrashReporter,
     private val imageStorage: ImageStorageRepository,
-    private val calendarManager: CalendarManager,
+    private val licenseReminders: LicenseReminders,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LicenciaFormState())
     val state: StateFlow<LicenciaFormState> = _state.asStateFlow()
@@ -129,7 +129,7 @@ class LicenciaFormViewModel(
                 }
             // Best-effort calendar reminders (expiry day + 1 month before). Never blocks the save.
             if (result.isSuccess && licencia.fechaCaducidad.isNotBlank()) {
-                calendarManager.createLicenseExpirationEvents(licencia)
+                licenseReminders.schedule(licencia)
             }
             _uiState.value =
                 result.fold(
