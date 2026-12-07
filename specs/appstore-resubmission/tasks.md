@@ -40,7 +40,7 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T25 `LicenciaFormScreen.kt:217-236`: textos de la tarjeta a recursos; `@Preview` de la tarjeta → AC6
 - [x] T26 `CompraFormState`: función pura del lugar por defecto; `CompraFormViewModel.initialize` la aplica; T14 verde → AC8, AC9
 - [x] T27 `CompraFormScreen.kt`: pasa las opciones al VM; quita el `LaunchedEffect` (l.58-62) y el `ifBlank` (l.198) → AC8, AC9
-- [ ] T28 Borrar `TutorialDialog.kt`, `tutorial_01..08.jpg` de `drawable/` y `drawable-en/`, sus strings y la sección Ayuda → AC10
+- [x] T28 Borrar `TutorialDialog.kt`, `tutorial_01..08.jpg` de `drawable/` y `drawable-en/`, sus strings y la sección Ayuda → AC10
 - [ ] T29 `AccountSettingsScreen.kt`: Privacidad siempre visible, «Política de privacidad» con `LocalUriHandler`; consentimiento como hoy (D7) → AC11, AC18
 - [ ] T30 Quitar la petición de `MainScreen.kt:77-83`, `AppPermission.NOTIFICATIONS` e `IosPushPermissionRequester`; comentarios de `AppDelegate.swift` (D5, D6) → AC12
 - [ ] T31 `SocialAuthProvider.reauthenticateWithGoogle()`; los actuals reutilizan su token de Google y llaman a `reauthenticate` → AC14

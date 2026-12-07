@@ -322,13 +322,10 @@
 
     <!-- Compose Settings -->
     <string name="loading">Cargando…</string>
-    <string name="tutorial">Tutorial</string>
-    <string name="tutorial_description">Aprende a usar la aplicación</string>
     <string name="sign_out">Cerrar sesión</string>
     <string name="settings_section_account">Cuenta</string>
     <string name="settings_section_premium">Premium</string>
     <string name="settings_section_privacy">Privacidad</string>
-    <string name="settings_section_help">Ayuda</string>
     <string name="settings_provider_email">Email y contraseña</string>
     <string name="settings_provider_anonymous">Cuenta anónima</string>
     <string name="cd_profile_photo">Foto de perfil</string>

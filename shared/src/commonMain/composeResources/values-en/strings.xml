@@ -310,13 +310,10 @@
 
     <!-- Compose Settings -->
     <string name="loading">Loading…</string>
-    <string name="tutorial">Tutorial</string>
-    <string name="tutorial_description">Learn how to use the app</string>
     <string name="sign_out">Sign out</string>
     <string name="settings_section_account">Account</string>
     <string name="settings_section_premium">Premium</string>
     <string name="settings_section_privacy">Privacy</string>
-    <string name="settings_section_help">Help</string>
     <string name="settings_provider_email">Email and password</string>
     <string name="settings_provider_anonymous">Anonymous account</string>
     <string name="cd_profile_photo">Profile photo</string>

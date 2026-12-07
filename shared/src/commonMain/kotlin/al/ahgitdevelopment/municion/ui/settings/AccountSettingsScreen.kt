@@ -19,14 +19,10 @@ import al.ahgitdevelopment.municion.resources.settings_provider_anonymous
 import al.ahgitdevelopment.municion.resources.settings_provider_email
 import al.ahgitdevelopment.municion.resources.settings_restore_purchase
 import al.ahgitdevelopment.municion.resources.settings_section_account
-import al.ahgitdevelopment.municion.resources.settings_section_help
 import al.ahgitdevelopment.municion.resources.settings_section_premium
 import al.ahgitdevelopment.municion.resources.settings_section_privacy
 import al.ahgitdevelopment.municion.resources.settings_sign_out_message
 import al.ahgitdevelopment.municion.resources.sign_out
-import al.ahgitdevelopment.municion.resources.tutorial
-import al.ahgitdevelopment.municion.resources.tutorial_description
-import al.ahgitdevelopment.municion.ui.components.TutorialDialog
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.AccountSettingsViewModel
 import al.ahgitdevelopment.municion.ui.viewmodel.AccountSettingsViewModel.AccountInfo
@@ -44,7 +40,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DeleteForever
@@ -103,7 +98,6 @@ fun AccountSettingsContent(
 
     var showSignOut by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
-    var showTutorial by remember { mutableStateOf(false) }
 
     LaunchedEffect(purchaseMessage) {
         purchaseMessage?.let {
@@ -118,8 +112,6 @@ fun AccountSettingsContent(
             viewModel.consumeDeleteMessage()
         }
     }
-
-    if (showTutorial) TutorialDialog(onDismiss = { showTutorial = false })
 
     if (showSignOut) {
         ConfirmDialog(
@@ -155,7 +147,6 @@ fun AccountSettingsContent(
         onRemoveAds = viewModel::purchaseRemoveAds,
         onRestorePurchase = viewModel::restorePurchases,
         onPrivacyOptions = consentOptions.show,
-        onTutorial = { showTutorial = true },
         onSignOut = { showSignOut = true },
         onDeleteAccount = { showDelete = true },
     )
@@ -171,7 +162,6 @@ private fun SettingsScreenContent(
     onRemoveAds: () -> Unit,
     onRestorePurchase: () -> Unit,
     onPrivacyOptions: () -> Unit,
-    onTutorial: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
 ) {
@@ -213,15 +203,6 @@ private fun SettingsScreenContent(
                     onClick = onPrivacyOptions,
                 )
             }
-        }
-
-        SettingsSection(title = stringResource(Res.string.settings_section_help)) {
-            SettingsRow(
-                icon = Icons.AutoMirrored.Filled.HelpOutline,
-                label = stringResource(Res.string.tutorial),
-                supportingText = stringResource(Res.string.tutorial_description),
-                onClick = onTutorial,
-            )
         }
 
         SettingsSection(title = stringResource(Res.string.settings_section_account)) {
@@ -423,7 +404,6 @@ private fun PreviewSettingsScreenContent() {
                 onRemoveAds = {},
                 onRestorePurchase = {},
                 onPrivacyOptions = {},
-                onTutorial = {},
                 onSignOut = {},
                 onDeleteAccount = {},
             )
@@ -453,7 +433,6 @@ private fun PreviewSettingsScreenContentPremium() {
                 onRemoveAds = {},
                 onRestorePurchase = {},
                 onPrivacyOptions = {},
-                onTutorial = {},
                 onSignOut = {},
                 onDeleteAccount = {},
             )
