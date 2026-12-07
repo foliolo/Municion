@@ -5,6 +5,7 @@
 Esta Política de Privacidad describe cómo **Tu Armería** ("la app", "nosotros") recoge, utiliza y protege tu información. Tu Armería es una aplicación para gestionar documentación de armas, munición, licencias y tiradas conforme a la normativa española de armas. Al usar la app aceptas las prácticas descritas aquí. El tratamiento se rige por el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).
 
 **Responsable del tratamiento:** `Alberto Hidalgo García`
+
 **Contacto de privacidad:** `admin@apptolast.com`
 
 ## 2. Qué datos recogemos y con qué finalidad
@@ -84,6 +85,7 @@ Para cualquier cuestión sobre privacidad: `admin@apptolast.com`.
 This Privacy Policy explains how **Tu Armería** ("the app", "we") collects, uses and protects your information. Tu Armería is an app for managing firearms documentation, ammunition, licences and shooting events in compliance with Spanish firearms regulations. By using the app you agree to the practices described here. Processing is governed by Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018.
 
 **Data controller:** `Alberto Hidalgo García`
+
 **Privacy contact:** `admin@apptolast.com`
 
 ## 2. What data we collect and why
