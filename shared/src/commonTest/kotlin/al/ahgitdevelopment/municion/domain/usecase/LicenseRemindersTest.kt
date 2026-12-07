@@ -79,6 +79,14 @@ class LicenseRemindersTest {
         }
 
     @Test
+    fun `AC5 saving a type A licence does not ask for calendar access`() =
+        runTest {
+            reminders.schedule(licenciaA)
+
+            assertEquals(0, calendar.accessRequests)
+        }
+
+    @Test
     fun `AC5 a licence without expiry date creates no reminders`() =
         runTest {
             reminders.schedule(licenciaD.copy(fechaCaducidad = ""))

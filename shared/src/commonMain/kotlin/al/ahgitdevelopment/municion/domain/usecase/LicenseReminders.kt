@@ -18,25 +18,36 @@ data class ReminderTitles(
 
 /**
  * Licence-expiry reminders in the device calendar: one event on the expiry day and one 30 days
- * before, both at 09:00. Best-effort: a missing permission or a calendar failure never reaches
- * the caller, so it can't block saving or deleting the licence.
+ * before, both at 09:00. Licences that never expire get none. Best-effort: a missing permission or
+ * a calendar failure never reaches the caller, so it can't block saving or deleting the licence.
  */
 class LicenseReminders(
     private val calendar: CalendarManager,
     private val crashReporter: CrashReporter,
     private val titles: suspend () -> ReminderTitles,
 ) {
+    /** Creates the reminders of [licencia], replacing those of [previous] (the licence before an edit). */
     suspend fun schedule(
         licencia: Licencia,
         previous: Licencia? = null,
     ) = bestEffort {
-        remindersFor(licencia).forEach { calendar.insertEvent(it) }
+        val stale = previous?.let { remindersFor(it) }.orEmpty()
+        val fresh = if (licencia.fechaCaducidad == Licencia.NO_EXPIRY_DATE) emptyList() else remindersFor(licencia)
+        update(delete = stale, insert = fresh)
     }
 
-    suspend fun cancel(licencia: Licencia) =
-        bestEffort {
-            remindersFor(licencia).forEach { calendar.deleteEvents(it) }
-        }
+    /** Removes the reminders of a deleted licence, including the year-3000 ones older versions created. */
+    suspend fun cancel(licencia: Licencia) = bestEffort { update(delete = remindersFor(licencia), insert = emptyList()) }
+
+    private suspend fun update(
+        delete: List<ReminderEvent>,
+        insert: List<ReminderEvent>,
+    ) {
+        if (delete.isEmpty() && insert.isEmpty()) return
+        if (!calendar.ensureAccess()) return
+        delete.forEach { calendar.deleteEvents(it) }
+        insert.forEach { calendar.insertEvent(it) }
+    }
 
     private suspend fun remindersFor(licencia: Licencia): List<ReminderEvent> {
         val expiry = licencia.fechaCaducidadDate() ?: return emptyList()
@@ -50,7 +61,7 @@ class LicenseReminders(
 
     private suspend fun bestEffort(block: suspend () -> Unit) {
         try {
-            if (calendar.ensureAccess()) block()
+            block()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

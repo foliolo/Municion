@@ -31,7 +31,7 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T18 Una constante para `31/12/3000` en `LicenciaFormState.kt:50`, `LicenciaFormViewModel.kt:182` y `LicenseReminders` (D9) → AC5
-- [ ] T19 `LicenseReminders`: excluye licencias sin caducidad, reemplaza los avisos del original, borra por día, título y notas; T11–T13 verdes → AC4, AC5, AC7
+- [x] T19 `LicenseReminders`: excluye licencias sin caducidad, reemplaza los avisos del original, borra por día, título y notas; T11–T13 verdes → AC4, AC5, AC7
 - [ ] T20 `LicenciaFormViewModel` guarda la licencia original al cargar, como `oldCompra`, y la pasa a `LicenseReminders` → AC4
 - [ ] T21 `IosCalendarManager.kt`: `requestFullAccessToEventsWithCompletion`; acceso solo con `EKAuthorizationStatusFullAccess` (D1) → AC1
 - [ ] T22 `IosCalendarManager.kt`: `EKAlarm` relativo 0 en cada evento; borra emparejando día, título y notas (D8) → AC3, AC7
