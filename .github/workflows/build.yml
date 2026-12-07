@@ -2,7 +2,7 @@ name: Build
 
 on:
   pull_request:
-    branches: [develop, "stale/new_version"]
+    branches: [develop]
   push:
     branches: [develop, "feature/kmp-migration"]
   workflow_dispatch:
