@@ -47,6 +47,29 @@ class LicenseRemindersTest {
             assertTrue(calendar.events.isEmpty())
         }
 
+    @Test
+    fun `AC19 without calendar access saving and deleting do not throw and write nothing`() =
+        runTest {
+            calendar.hasAccess = false
+
+            reminders.schedule(licenciaD)
+            reminders.cancel(licenciaD)
+
+            assertTrue(calendar.events.isEmpty())
+            assertTrue(crashReporter.recorded.isEmpty())
+        }
+
+    @Test
+    fun `AC19 a failing calendar does not throw and the failure is recorded`() =
+        runTest {
+            calendar.failure = IllegalStateException("calendar store unavailable")
+
+            reminders.schedule(licenciaD)
+            reminders.cancel(licenciaD)
+
+            assertEquals(2, crashReporter.recorded.size)
+        }
+
     private companion object {
         const val TODAY = "Caduca hoy"
         const val ONE_MONTH = "Caduca en un mes"

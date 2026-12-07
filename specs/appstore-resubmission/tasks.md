@@ -19,7 +19,7 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T8 `AccountSettingsViewModel.deleteAccount` delega en el caso de uso; Koin en `dataModule`; T6 verde; commit propio → R2
 
 ## Fase 3 — Tests (rojo)
-- [ ] T9 `LicenseRemindersTest` (verde antes y después): si el port falla o no hay acceso, crear y borrar no lanzan → AC19
+- [x] T9 `LicenseRemindersTest` (verde antes y después): si el port falla o no hay acceso, crear y borrar no lanzan → AC19
 - [ ] T10 `CompraFormStateTest` (verde antes y después): «Campo de tiro» no descuenta cupo ni excede → AC17
 - [ ] T11 `LicenseRemindersTest`: licencia tipo A (centinela) o sin fecha no crea eventos → AC5
 - [ ] T12 `LicenseRemindersTest`: editar deja solo los eventos nuevos y borra los del original, aunque sea tipo A → AC4
