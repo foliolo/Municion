@@ -321,6 +321,7 @@
     <string name="settings_restore_purchase">Restore purchase</string>
     <string name="settings_privacy_options">Privacy options</string>
     <string name="settings_privacy_description">Manage your consent for personalized ads</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_sign_out_message">Are you sure you want to sign out? Local data on this device will be deleted.</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_delete_account_message">This will permanently delete your account and all your data. This action cannot be undone.\n\nIf you signed in with Apple, you will be asked to sign in again to confirm.</string>

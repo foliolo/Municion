@@ -333,6 +333,7 @@
     <string name="settings_restore_purchase">Restaurar compra</string>
     <string name="settings_privacy_options">Opciones de privacidad</string>
     <string name="settings_privacy_description">Gestiona tu consentimiento para anuncios personalizados</string>
+    <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_sign_out_message">¿Seguro que quieres cerrar sesión? Se borrarán los datos locales de este dispositivo.</string>
     <string name="settings_delete_account">Eliminar cuenta</string>
     <string name="settings_delete_account_message">Esto eliminará tu cuenta y todos tus datos de forma permanente. Esta acción no se puede deshacer.\n\nSi iniciaste sesión con Apple, se te pedirá iniciar sesión de nuevo para confirmarlo.</string>

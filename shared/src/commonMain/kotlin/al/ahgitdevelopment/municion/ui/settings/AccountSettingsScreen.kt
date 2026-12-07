@@ -15,6 +15,7 @@ import al.ahgitdevelopment.municion.resources.settings_delete_account_message
 import al.ahgitdevelopment.municion.resources.settings_deleting
 import al.ahgitdevelopment.municion.resources.settings_privacy_description
 import al.ahgitdevelopment.municion.resources.settings_privacy_options
+import al.ahgitdevelopment.municion.resources.settings_privacy_policy
 import al.ahgitdevelopment.municion.resources.settings_provider_anonymous
 import al.ahgitdevelopment.municion.resources.settings_provider_email
 import al.ahgitdevelopment.municion.resources.settings_restore_purchase
@@ -45,6 +46,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -71,6 +73,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -95,6 +98,7 @@ fun AccountSettingsContent(
     val deleteInFlight by viewModel.deleteInFlight.collectAsStateWithLifecycle()
     val deleteMessage by viewModel.deleteMessage.collectAsStateWithLifecycle()
     val consentOptions = rememberConsentOptions()
+    val uriHandler = LocalUriHandler.current
 
     var showSignOut by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
@@ -147,6 +151,13 @@ fun AccountSettingsContent(
         onRemoveAds = viewModel::purchaseRemoveAds,
         onRestorePurchase = viewModel::restorePurchases,
         onPrivacyOptions = consentOptions.show,
+        onPrivacyPolicy = {
+            try {
+                uriHandler.openUri(PRIVACY_POLICY_URL)
+            } catch (e: IllegalArgumentException) {
+                // Thrown only when no app can open web links: nothing to show, and not worth a crash.
+            }
+        },
         onSignOut = { showSignOut = true },
         onDeleteAccount = { showDelete = true },
     )
@@ -162,6 +173,7 @@ private fun SettingsScreenContent(
     onRemoveAds: () -> Unit,
     onRestorePurchase: () -> Unit,
     onPrivacyOptions: () -> Unit,
+    onPrivacyPolicy: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
 ) {
@@ -194,8 +206,13 @@ private fun SettingsScreenContent(
             }
         }
 
-        if (isConsentAvailable) {
-            SettingsSection(title = stringResource(Res.string.settings_section_privacy)) {
+        SettingsSection(title = stringResource(Res.string.settings_section_privacy)) {
+            SettingsRow(
+                icon = Icons.Filled.Policy,
+                label = stringResource(Res.string.settings_privacy_policy),
+                onClick = onPrivacyPolicy,
+            )
+            if (isConsentAvailable) {
                 SettingsRow(
                     icon = Icons.Filled.Shield,
                     label = stringResource(Res.string.settings_privacy_options),
@@ -226,6 +243,8 @@ private fun SettingsScreenContent(
         }
     }
 }
+
+private const val PRIVACY_POLICY_URL = "https://foliolo.github.io/Municion/privacy_policy"
 
 @Composable
 private fun ProfileHeader(
@@ -404,6 +423,7 @@ private fun PreviewSettingsScreenContent() {
                 onRemoveAds = {},
                 onRestorePurchase = {},
                 onPrivacyOptions = {},
+                onPrivacyPolicy = {},
                 onSignOut = {},
                 onDeleteAccount = {},
             )
@@ -433,6 +453,7 @@ private fun PreviewSettingsScreenContentPremium() {
                 onRemoveAds = {},
                 onRestorePurchase = {},
                 onPrivacyOptions = {},
+                onPrivacyPolicy = {},
                 onSignOut = {},
                 onDeleteAccount = {},
             )
