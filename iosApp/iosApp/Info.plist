@@ -24,8 +24,8 @@
 			</array>
 		</dict>
 	</array>
-	<key>NSCalendarsUsageDescription</key>
-	<string>Se usa para crear recordatorios de caducidad de tus licencias en tu calendario.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Se usa para crear en tu calendario los recordatorios de caducidad de tus licencias, y para borrarlos cuando editas o eliminas una licencia.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Se usa para adjuntar fotos a tus armas, licencias y compras.</string>
 	<key>NSCameraUsageDescription</key>
