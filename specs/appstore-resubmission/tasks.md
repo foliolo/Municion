@@ -45,7 +45,7 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T30 Quitar la petición de `MainScreen.kt:77-83`, `AppPermission.NOTIFICATIONS` e `IosPushPermissionRequester`; comentarios de `AppDelegate.swift` (D5, D6) → AC12
 - [x] T31 `SocialAuthProvider.reauthenticateWithGoogle()`; los actuals reutilizan su token de Google y llaman a `reauthenticate` → AC14
 - [x] T32 `FirebaseAccountGateway`: reautentica con contraseña vía `FirebaseAuthRepository.reauthenticate` y con Google vía T31 → AC13, AC14
-- [ ] T33 `DeleteAccountUseCase`: reautentica siempre antes de borrar (D2, D3); T15–T17 verdes → AC13, AC14, AC15
+- [x] T33 `DeleteAccountUseCase`: reautentica siempre antes de borrar (D2, D3); T15–T17 verdes → AC13, AC14, AC15
 - [ ] T34 Diálogo de contraseña (patrón `LoginScreen.kt:278`) con aviso de restablecerla, errores, `settings_delete_account_message`; `@Preview` → AC13, AC15
 
 ## Fase 5 — Validación
