@@ -2,7 +2,6 @@ package al.ahgitdevelopment.municion.platform
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -15,8 +14,7 @@ import androidx.core.content.ContextCompat
 
 @Composable
 actual fun rememberPermissionRequester(permission: AppPermission): PermissionRequester {
-    val manifestPermission =
-        permission.manifestPermission() ?: return AlwaysGrantedPermissionRequester
+    val manifestPermission = permission.manifestPermission()
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -38,14 +36,7 @@ actual fun rememberPermissionRequester(permission: AppPermission): PermissionReq
     }
 }
 
-/** Manifest permission string, or null when it is not a runtime permission on this API level. */
-private fun AppPermission.manifestPermission(): String? =
+private fun AppPermission.manifestPermission(): String =
     when (this) {
         AppPermission.CALENDAR -> Manifest.permission.WRITE_CALENDAR
-        AppPermission.NOTIFICATIONS ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Manifest.permission.POST_NOTIFICATIONS
-            } else {
-                null // Pre-Android 13: notifications are allowed without a runtime grant.
-            }
     }

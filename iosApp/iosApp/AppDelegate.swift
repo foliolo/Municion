@@ -4,14 +4,15 @@ import UserNotifications
 
 /// iOS push wiring, attached via `@UIApplicationDelegateAdaptor` in `iOSApp`.
 ///
-/// The permission prompt and APNs registration are triggered AFTER login from the shared module
-/// (`PermissionRequester.ios.kt`: `requestAuthorization` + `registerForRemoteNotifications`). This
-/// delegate only reacts to the resulting system callbacks: it feeds the APNs token to Firebase
-/// Messaging and displays notifications.
+/// The app does not ask for the notification permission nor call `registerForRemoteNotifications()`
+/// today: no visible feature uses push, and App Review flags a prompt without one. This delegate is
+/// kept so push works again as soon as a feature requests the permission and registers with APNs:
+/// it only reacts to the resulting system callbacks, feeding the APNs token to Firebase Messaging
+/// and displaying notifications.
 ///
 /// Ordering: Firebase is configured in `iOSApp.init()` (App Check + `FirebaseApp.configure`). We do
 /// NOT touch `Messaging` at launch — the first `Messaging` call happens in
-/// `didRegisterForRemoteNotificationsWithDeviceToken`, which can only fire after the post-login
+/// `didRegisterForRemoteNotificationsWithDeviceToken`, which can only fire after an explicit
 /// `registerForRemoteNotifications()`, so Firebase is guaranteed to be configured by then. Only the
 /// (Firebase-independent) `UNUserNotificationCenter` delegate is set at launch.
 final class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
@@ -23,7 +24,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNU
         return true
     }
 
-    // APNs device token -> Firebase Messaging. Reached only post-login, so Firebase is configured.
+    // APNs device token -> Firebase Messaging. Reached only after registering, so Firebase is configured.
     func application(
         _ application: UIApplication,
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
