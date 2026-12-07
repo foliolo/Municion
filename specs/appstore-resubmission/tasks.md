@@ -21,9 +21,9 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 ## Fase 3 — Tests (rojo)
 - [x] T9 `LicenseRemindersTest` (verde antes y después): si el port falla o no hay acceso, crear y borrar no lanzan → AC19
 - [x] T10 `CompraFormStateTest` (verde antes y después): «Campo de tiro» no descuenta cupo ni excede → AC17
-- [ ] T11 `LicenseRemindersTest`: licencia tipo A (centinela) o sin fecha no crea eventos → AC5
-- [ ] T12 `LicenseRemindersTest`: editar deja solo los eventos nuevos y borra los del original, aunque sea tipo A → AC4
-- [ ] T13 `LicenseRemindersTest`: borrar una licencia conserva los avisos de otra con la misma fecha → AC7
+- [x] T11 `LicenseRemindersTest`: licencia tipo A (centinela) o sin fecha no crea eventos → AC5
+- [x] T12 `LicenseRemindersTest`: editar deja solo los eventos nuevos y borra los del original, aunque sea tipo A → AC4
+- [x] T13 `LicenseRemindersTest`: borrar una licencia conserva los avisos de otra con la misma fecha → AC7
 - [ ] T14 `CompraFormStateTest`: compra nueva sin tocar el lugar, o antigua con `tienda = null`, queda con «Tienda» → AC8, AC9
 - [ ] T15 `DeleteAccountUseCaseTest`: email reautentica con contraseña y Google con Google antes de borrar → AC13, AC14
 - [ ] T16 `DeleteAccountUseCaseTest`: reautenticación fallida o cancelada no borra y devuelve error → AC15

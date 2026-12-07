@@ -26,10 +26,12 @@ class LicenseReminders(
     private val crashReporter: CrashReporter,
     private val titles: suspend () -> ReminderTitles,
 ) {
-    suspend fun schedule(licencia: Licencia) =
-        bestEffort {
-            remindersFor(licencia).forEach { calendar.insertEvent(it) }
-        }
+    suspend fun schedule(
+        licencia: Licencia,
+        previous: Licencia? = null,
+    ) = bestEffort {
+        remindersFor(licencia).forEach { calendar.insertEvent(it) }
+    }
 
     suspend fun cancel(licencia: Licencia) =
         bestEffort {
