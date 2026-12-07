@@ -53,13 +53,6 @@ fun CompraFormScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pickedImage by viewModel.pickedImage.collectAsStateWithLifecycle()
 
-    // For a new purchase, default the store to the first option if it is still blank.
-    LaunchedEffect(state.isEditing, state.tienda) {
-        if (!state.isEditing && state.tienda.isBlank() && lugarCompra.isNotEmpty()) {
-            viewModel.onTienda(lugarCompra.first())
-        }
-    }
-
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is FormUiState.Saved -> {
@@ -194,7 +187,7 @@ fun CompraFormScreen(
         DropdownField(
             label = "Lugar de compra",
             options = lugarCompra.toList(),
-            selectedOption = state.tienda.ifBlank { lugarCompra.firstOrNull() ?: "" },
+            selectedOption = state.tienda,
             onOptionSelected = viewModel::onTienda,
             error = state.tiendaError,
         )

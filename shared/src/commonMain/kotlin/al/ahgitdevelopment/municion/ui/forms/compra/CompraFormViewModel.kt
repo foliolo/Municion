@@ -72,13 +72,8 @@ class CompraFormViewModel(
             val compra = compraId?.takeIf { it > 0 }?.let { compraRepository.getCompraById(it) }
             oldCompra = compra
             val loaded =
-                if (compra !=
-                    null
-                ) {
-                    CompraFormState.fromCompra(compra, guia)
-                } else {
-                    CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy())
-                }
+                compra?.let { CompraFormState.fromCompra(it, guia) }
+                    ?: CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy())
             _state.value = loaded.withDefaultTienda(lugares)
         }
     }
