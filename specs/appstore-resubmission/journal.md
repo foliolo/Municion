@@ -182,3 +182,12 @@ Los AC siguen siendo válidos; verificar en la tarea de simulador qué ocurre al
 ## Gate tasks — 2026-12-07
 
 Aprobado por el usuario, con T40 (emulador Android para AC20) incluido.
+
+## Hallazgo en simulador (2) — 2026-12-07
+
+Tras reinstalar (permiso de calendario sin decidir), GUARDAR una licencia en iOS 27.2 muestra el diálogo de sistema
+«would like full access to your Calendar» con el texto de `NSCalendarsUsageDescription`. Es decir, AC1 ya se cumple
+hoy con el API deprecado: el calendario NO estaba roto en silencio. Siguen siendo defectos reales AC3 (sin alarma),
+AC4 (duplicados al editar) y AC5 (eventos en el año 3000). La respuesta a Apple no debe afirmar que el calendario
+«no funcionaba». La migración a `requestFullAccessToEvents` + `NSCalendarsFullAccessUsageDescription` sigue siendo la
+forma correcta (el API viejo está deprecado) pero no arregla un fallo visible.
