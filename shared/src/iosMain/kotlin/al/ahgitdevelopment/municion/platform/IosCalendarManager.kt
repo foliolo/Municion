@@ -13,6 +13,8 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
+import platform.EventKit.EKAuthorizationStatusFullAccess
+import platform.EventKit.EKAuthorizationStatusNotDetermined
 import platform.EventKit.EKEntityType
 import platform.EventKit.EKEvent
 import platform.EventKit.EKEventStore
@@ -25,16 +27,23 @@ import kotlin.time.ExperimentalTime
 
 /**
  * iOS [CalendarManager] backed by EventKit (Kotlin/Native Foundation bindings — no Swift bridge).
- * Requests access on demand; requires the calendar usage description in Info.plist.
+ * Requests full access on demand (iOS 17+ API); requires NSCalendarsFullAccessUsageDescription in
+ * Info.plist.
  */
 class IosCalendarManager : CalendarManager {
     private val store = EKEventStore()
 
+    /** True only with full access: write-only access can't find our events to replace or delete them. */
     override suspend fun ensureAccess(): Boolean =
+        when (EKEventStore.authorizationStatusForEntityType(EKEntityType.EKEntityTypeEvent)) {
+            EKAuthorizationStatusFullAccess -> true
+            EKAuthorizationStatusNotDetermined -> requestFullAccess()
+            else -> false
+        }
+
+    private suspend fun requestFullAccess(): Boolean =
         suspendCancellableCoroutine { cont ->
-            store.requestAccessToEntityType(EKEntityType.EKEntityTypeEvent) { granted, _ ->
-                cont.resume(granted)
-            }
+            store.requestFullAccessToEventsWithCompletion { granted, _ -> cont.resume(granted) }
         }
 
     override suspend fun insertEvent(event: ReminderEvent) {
