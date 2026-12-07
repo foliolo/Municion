@@ -19,7 +19,10 @@ sealed interface DeleteAccountResult {
 class DeleteAccountUseCase(
     private val gateway: AccountGateway,
 ) {
-    suspend operator fun invoke(): DeleteAccountResult {
+    /** The re-authentication deleting the current account needs, or null when it needs none. */
+    fun requiredReauthentication(): ReauthMethod? = ReauthMethod.APPLE.takeIf { it in gateway.linkedMethods() }
+
+    suspend operator fun invoke(password: String? = null): DeleteAccountResult {
         if (ReauthMethod.APPLE in gateway.linkedMethods() && gateway.reauthenticateAndRevokeApple().isFailure) {
             return DeleteAccountResult.ReauthenticationFailed(ReauthMethod.APPLE)
         }

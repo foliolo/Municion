@@ -15,6 +15,13 @@ class FirebaseAccountGateway(
 
     override suspend fun reauthenticateAndRevokeApple(): Result<Unit> = socialAuthProvider.reauthenticateAndRevokeApple()
 
+    // Not called yet: DeleteAccountUseCase only re-authenticates Apple users until T33.
+    override suspend fun reauthenticateWithGoogle(): Result<Unit> =
+        Result.failure(UnsupportedOperationException("Google re-authentication"))
+
+    override suspend fun reauthenticateWithPassword(password: String): Result<Unit> =
+        Result.failure(UnsupportedOperationException("Password re-authentication"))
+
     override suspend fun deleteAccount(): Result<Unit> = authRepository.deleteAccount()
 
     private companion object {

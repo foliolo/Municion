@@ -25,9 +25,9 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T12 `LicenseRemindersTest`: editar deja solo los eventos nuevos y borra los del original, aunque sea tipo A → AC4
 - [x] T13 `LicenseRemindersTest`: borrar una licencia conserva los avisos de otra con la misma fecha → AC7
 - [x] T14 `CompraFormStateTest`: compra nueva sin tocar el lugar, o antigua con `tienda = null`, queda con «Tienda» → AC8, AC9
-- [ ] T15 `DeleteAccountUseCaseTest`: email reautentica con contraseña y Google con Google antes de borrar → AC13, AC14
-- [ ] T16 `DeleteAccountUseCaseTest`: reautenticación fallida o cancelada no borra y devuelve error → AC15
-- [ ] T17 `DeleteAccountUseCaseTest`: precedencia Apple, Google, contraseña (D3) → AC13, AC14, AC16
+- [x] T15 `DeleteAccountUseCaseTest`: email reautentica con contraseña y Google con Google antes de borrar → AC13, AC14
+- [x] T16 `DeleteAccountUseCaseTest`: reautenticación fallida o cancelada no borra y devuelve error → AC15
+- [x] T17 `DeleteAccountUseCaseTest`: precedencia Apple, Google, contraseña (D3) → AC13, AC14, AC16
 
 ## Fase 4 — Implementación (verde, luego refactor)
 - [ ] T18 Una constante para `31/12/3000` en `LicenciaFormState.kt:50`, `LicenciaFormViewModel.kt:182` y `LicenseReminders` (D9) → AC5

@@ -11,5 +11,10 @@ interface AccountGateway {
     /** A fresh Sign in with Apple, then a best-effort revocation of the Apple token. */
     suspend fun reauthenticateAndRevokeApple(): Result<Unit>
 
+    /** A fresh Google sign-in used to re-authenticate the current user. */
+    suspend fun reauthenticateWithGoogle(): Result<Unit>
+
+    suspend fun reauthenticateWithPassword(password: String): Result<Unit>
+
     suspend fun deleteAccount(): Result<Unit>
 }
