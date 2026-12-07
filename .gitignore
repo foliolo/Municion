@@ -768,3 +768,5 @@ debug-users-migration-TEMP.md
 
 # Local Codex / MCP config (contains API tokens — never commit)
 .codex/
+# sdd-flow: full Gradle logs from scripts/sdd/gradle-signal.sh
+.artifacts/

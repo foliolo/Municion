@@ -4,7 +4,8 @@ Project documentation that is **not** part of the public website.
 
 `docs/` is the GitHub Pages source (`master` branch, `/docs` path → https://foliolo.github.io/Municion/).
 Anything placed there is served as a public web page. It must contain only `index.md` and
-`privacy_policy.md`.
+`privacy_policy.md` — plus `docs/sdd/` and `docs/decisions/`, which sdd-flow hardcodes and
+`docs/_config.yml` excludes from the Jekyll build.
 
 Everything else — design notes, migration reports, ops runbooks, release paperwork — lives here.
 
