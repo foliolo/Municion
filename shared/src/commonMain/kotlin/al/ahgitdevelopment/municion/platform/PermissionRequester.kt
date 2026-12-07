@@ -2,9 +2,9 @@ package al.ahgitdevelopment.municion.platform
 
 import androidx.compose.runtime.Composable
 
-/** Runtime permissions Munición asks for on Android (iOS handles these via EventKit/APNs instead). */
+/** Runtime permissions Munición asks for. */
 enum class AppPermission {
-    /** WRITE_CALENDAR — licence-expiry reminders. */
+    /** Licence-expiry reminders: WRITE_CALENDAR on Android, full EventKit access on iOS. */
     CALENDAR,
 
     /** POST_NOTIFICATIONS — FCM notifications (Android 13+). */
@@ -27,8 +27,7 @@ object AlwaysGrantedPermissionRequester : PermissionRequester {
 
 /**
  * Remembers a [PermissionRequester] for [permission]. Android wires the system permission dialog;
- * iOS returns [AlwaysGrantedPermissionRequester] (calendar access is requested by EventKit and push
- * by APNs).
+ * iOS mirrors the EventKit status for the calendar and asks for push permission via APNs.
  */
 @Composable
 expect fun rememberPermissionRequester(permission: AppPermission): PermissionRequester
