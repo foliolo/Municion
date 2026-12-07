@@ -1,13 +1,13 @@
 # Tareas — Corrección de defectos para el reenvío a App Store
 
 - Spec: `specs/appstore-resubmission/spec.md` · Plan: `specs/appstore-resubmission/plan.md` · Log: `specs/appstore-resubmission/journal.md`
-- Estado: `aprobado`
+- Estado: `en-curso`
 
 Tests primero, en `shared/src/commonTest`; checks con `./scripts/sdd/gradle-signal.sh`. Tocar commonMain obliga a compilar iOS.
 Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin ramas nuevas.
 
 ## Fase 1 — Preparación
-- [ ] T1 Base: `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
+- [x] T1 Base: `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
 - [ ] T2 `LicenseRemindersTest` de caracterización con `FakeCalendarManager`: dos eventos 09:00, días 0 y −30, títulos y notas de hoy → R1, AC2

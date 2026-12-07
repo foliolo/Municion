@@ -91,6 +91,12 @@ Rama: se queda en `feature/kmp-migration` por instrucción del usuario. Sin Jira
 <Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
 el motivo.>
 
+### 2026-12-07 — Base antes de tocar código (T1)
+
+`./scripts/sdd/gradle-signal.sh :shared:testAndroidHostTest` en verde (BUILD SUCCESSFUL, 26 s) sobre
+`a852d36`: 15 tests, 0 fallos — `SyncIdGeneratorTest` 4, `SyncOutboxConfigTest` 5, `TolerantParsersTest` 6.
+`commonTest/.../domain/usecase/` existe pero está vacío.
+
 ## Deuda de diseño
 
 ### <YYYY-MM-DD> — <título corto>
