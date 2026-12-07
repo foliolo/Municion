@@ -2,6 +2,7 @@ package al.ahgitdevelopment.municion.auth
 
 import al.ahgitdevelopment.municion.domain.usecase.AccountGateway
 import al.ahgitdevelopment.municion.domain.usecase.ReauthMethod
+import dev.gitlive.firebase.auth.EmailAuthProvider
 
 /** [AccountGateway] over Firebase Auth (GitLive) and the platform social sign-in providers. */
 class FirebaseAccountGateway(
@@ -15,12 +16,14 @@ class FirebaseAccountGateway(
 
     override suspend fun reauthenticateAndRevokeApple(): Result<Unit> = socialAuthProvider.reauthenticateAndRevokeApple()
 
-    // Not called yet: DeleteAccountUseCase only re-authenticates Apple users until T33.
-    override suspend fun reauthenticateWithGoogle(): Result<Unit> =
-        Result.failure(UnsupportedOperationException("Google re-authentication"))
+    override suspend fun reauthenticateWithGoogle(): Result<Unit> = socialAuthProvider.reauthenticateWithGoogle()
 
-    override suspend fun reauthenticateWithPassword(password: String): Result<Unit> =
-        Result.failure(UnsupportedOperationException("Password re-authentication"))
+    override suspend fun reauthenticateWithPassword(password: String): Result<Unit> {
+        val email =
+            authRepository.getCurrentUser()?.email
+                ?: return Result.failure(IllegalStateException("No email to re-authenticate with"))
+        return authRepository.reauthenticate(EmailAuthProvider.credential(email, password))
+    }
 
     override suspend fun deleteAccount(): Result<Unit> = authRepository.deleteAccount()
 
