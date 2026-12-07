@@ -53,7 +53,7 @@ jobs:
         run: ./gradlew :androidApp:assembleDebug :shared:testAndroidHostTest
 
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -62,7 +62,7 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.4.app
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
       - name: Render local.properties
         run: |
           {
