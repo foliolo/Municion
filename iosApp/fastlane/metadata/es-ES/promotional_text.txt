@@ -1,1 +1,1 @@
-Controla tus cupos de munición, guías y licencias, recibe avisos de caducidad y revista de armas, y organiza tus tiradas. Hecho para cazadores y tiradores en España.
+Controla el cupo de munición de cada arma, la caducidad de tus licencias y tus tiradas. Hecho para cazadores y tiradores con licencia en España.

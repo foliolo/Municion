@@ -1,39 +1,30 @@
-The essential tool for gun owners, hunters and sport shooters in Spain.
+Tu Armería keeps your firearms paperwork on your iPhone: licences, firearm permits ("guías"), ammunition purchases and shooting sessions. Built for licensed hunters and sport shooters in Spain. The app interface is mainly in Spanish.
 
-Navigating Spanish firearms regulations can be complex, especially for expats and international shooters. Tu Armería (My Armory) is built specifically to help you manage your inventory and stay compliant with Spanish gun laws (Reglamento de Armas) — no more scribbling on the back of your permit.
+LICENCES
+• Record your Spanish firearms licences: A, B, C, D, E, F, AE, AER, collector's book, regional hunting and fishing licences, shooting federation licence and driving permit.
+• The expiry date is calculated automatically from the issue date according to the licence type, and you can adjust it.
+• Each licence shows at a glance whether it is active, how many days are left, or whether it has expired.
+• When you save a licence, the app adds its expiry date to your calendar, plus a reminder one month before.
 
-Whether you hold a D, E or F licence, the app helps you track your legal ammo limits, manage renewals and organise your shooting championships.
+FIREARMS
+• A record for each firearm: type, make, model, nickname, calibre, permit number, serial number and photo.
+• Ammunition quota per firearm, with a default based on the firearm type that you can customise.
+• A bar showing the remaining quota and the ammunition used for each firearm.
 
-DIGITAL FIREARM INVENTORY
-Securely digitise your gun safe. Organise every firearm (rifles, shotguns, handguns) in one place tailored to Spanish documentation.
-• Tech specs: make, model, calibre, serial number and photos.
-• Each firearm linked to its Spanish "Guía de Pertenencia" and licence type (B, C, D, E, F, AEM).
-• Sensitive data kept private on your device.
+AMMUNITION PURCHASES
+• Log each purchase against its firearm: brand, ammunition type, weight, units, price, date, place and a photo of the receipt.
+• Purchases at a gun shop count against the firearm's quota, and the app will not record a purchase that would exceed it.
+• Purchases at a shooting range do not count against the quota.
 
-AMMO QUOTA & STOCK TRACKER (Spain compliant)
-Spain enforces strict limits on ammunition purchase and storage. Stay on the right side of the law effortlessly:
-• Annual quota: track rounds bought against your legal yearly limit per firearm.
-• Purchases & usage: log every shop purchase and range session for a real-time balance.
-• Shooting-range purchases are automatically exempt from your quota, per Spanish regulation.
+SHOOTING SESSIONS
+• Keep a record of your sessions and competitions: description, location, date, category (national, regional, local) and discipline, with the score (precision up to 600 points, or IPSC as a percentage).
 
-RENEWAL & INSPECTION REMINDERS
-Never miss a deadline again:
-• Licence-expiry reminders adjusted to your licence type and age.
-• Mandatory inspections (Revista de Armas): get notified in advance to book with the Guardia Civil (Intervención de Armas).
-• Insurance & federation: track valid dates for hunting liability insurance and your federation card.
+YOUR DATA
+• Your data is stored on your iPhone and synced to your account in the cloud, so you can restore it on another device.
+• Once signed in, you can browse, create and edit records offline.
+• Sign in with email and password, with Apple or with Google. You can delete your account and data from Settings.
 
-CHAMPIONSHIPS & SHOOTING LOG
-For competitive shooters (IPSC, F-Class, Precision):
-• Event calendar for championships and club matches.
-• Activity record — essential for renewing the F licence (sport shooting).
-• Log scores and ammo usage for every session.
+REMOVE ADS
+The app is free and shows ads. The one-time "Remove Ads" purchase removes them for good, and you can restore it on any device.
 
-WHO IS IT FOR?
-• Expats & residents: simplify your Spanish gun paperwork.
-• Hunters: organise logistics for montería and small-game seasons.
-• Sport shooters: manage ammo consumption and competition calendars.
-
-WHY TU ARMERÍA?
-Generic gun apps from the US don't understand the Spanish "Guía" system or the strict ammo limits enforced by the Guardia Civil. Tu Armería does. It's your personal compliance assistant — plus it works offline and syncs your data securely to the cloud.
-
-Download Tu Armería today and master your gun ownership in Spain.
+Tu Armería is a personal organisation tool. It does not replace official documentation or guidance from the Guardia Civil.

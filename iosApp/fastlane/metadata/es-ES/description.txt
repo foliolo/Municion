@@ -1,39 +1,30 @@
-La herramienta definitiva para cazadores, tiradores y propietarios de armas en España.
+Tu Armería reúne en tu iPhone la documentación de tus armas: licencias, guías, compras de munición y tiradas. Pensada para cazadores y tiradores con licencia en España.
 
-Llevar al día tu munición, tus licencias y tus guías no debería ser un quebradero de cabeza. Tu Armería es la app pensada para cumplir con el Reglamento de Armas español y mantener tu documentación bajo control, sin depender de anotar nada a mano detrás de la guía.
+LICENCIAS
+• Registra tus licencias de armas: A, B, C, D, E, F, AE, AER, libro de coleccionista, licencias autonómicas de caza y pesca, licencia federativa de tiro y permiso de conducir.
+• La fecha de caducidad se calcula automáticamente según el tipo de licencia a partir de la fecha de expedición, y puedes ajustarla.
+• Cada licencia muestra de un vistazo si está activa, cuántos días le quedan o si ha caducado.
+• Al guardar una licencia, la app añade a tu calendario la fecha de caducidad y un aviso un mes antes.
 
-Tanto si tienes licencia D, E o F, te ayuda a controlar tus cupos de munición, gestionar renovaciones y organizar tus tiradas y campeonatos.
+GUÍAS Y ARMAS
+• Ficha de cada arma: tipo, marca, modelo, apodo, calibre, número de guía, número de serie y foto.
+• Cupo de munición por arma, con un valor por defecto según el tipo de arma que puedes personalizar.
+• Barra de cupo disponible y munición gastada en cada guía.
 
-INVENTARIO DIGITAL DE ARMAS
-Digitaliza tu armero de forma segura. Organiza todas tus armas (rifles, escopetas, armas cortas) en un único lugar adaptado a la documentación española.
-• Ficha técnica: marca, modelo, calibre, número de serie y fotos.
-• Cada arma vinculada a su Guía de Pertenencia y tipo de licencia (B, C, D, E, F, AEM).
-• Tus datos sensibles, protegidos en tu dispositivo.
+COMPRAS DE MUNICIÓN
+• Registra cada compra asociada a su arma: marca, tipo de munición, peso, unidades, precio, fecha, lugar y foto del ticket.
+• Las compras en armería descuentan del cupo del arma, y la app no permite registrar una compra que lo supere.
+• Las compras en campo de tiro no cuentan para el cupo.
 
-CONTROL DE CUPOS Y MUNICIÓN
-España aplica límites estrictos a la compra y tenencia de munición. Con Tu Armería los controlas sin esfuerzo:
-• Cupo anual: lleva la cuenta de los cartuchos comprados frente a tu límite legal por arma.
-• Compras y gasto: registra cada compra en armería y cada tirada para tener el saldo real al instante.
-• Las compras en campo de tiro quedan exentas del cupo automáticamente, según la normativa.
+TIRADAS
+• Guarda tus tiradas y competiciones: descripción, lugar, fecha, categoría (nacional, autonómica, local) y modalidad, con su puntuación (precisión hasta 600 puntos o IPSC en porcentaje).
 
-AVISOS DE CADUCIDAD Y RENOVACIÓN
-No vuelvas a pasarte una fecha. El sistema de recordatorios trabaja por ti:
-• Caducidad de licencias adaptada a tu tipo de licencia y edad.
-• Revista de armas: aviso con antelación para pedir cita con la Intervención de Armas de la Guardia Civil.
-• Seguro de caza y licencia federativa: controla sus fechas de validez.
+TUS DATOS
+• Los datos se guardan en tu iPhone y se sincronizan con tu cuenta en la nube, así puedes recuperarlos en otro dispositivo.
+• Después de iniciar sesión puedes consultar, crear y editar registros sin conexión.
+• Inicia sesión con correo y contraseña, con Apple o con Google. Puedes eliminar tu cuenta y tus datos desde Ajustes.
 
-TIRADAS Y COMPETICIONES
-Para el tirador deportivo (IPSC, Precisión, Recorridos):
-• Calendario de campeonatos y tiradas de tu club.
-• Registro de participación, imprescindible para renovar la licencia F.
-• Anota puntuaciones y munición gastada en cada sesión.
+SIN ANUNCIOS
+La app es gratuita y muestra anuncios. Con la compra única «Quitar anuncios» desaparecen para siempre, y puedes restaurarla en cualquier dispositivo.
 
-¿PARA QUIÉN ES?
-• Cazadores: organiza temporada, monterías y recargas.
-• Tiradores deportivos: controla el gasto de munición y tu calendario de competiciones.
-• Profesionales y propietarios: mantén toda tu documentación al día.
-
-¿POR QUÉ TU ARMERÍA?
-Las apps genéricas no entienden el sistema español de guías ni los cupos que controla la Guardia Civil. Tu Armería sí. Funciona como tu asistente personal de cumplimiento para que disfrutes del tiro y la caza sin preocupaciones legales. Además, funciona sin conexión y sincroniza tus datos de forma segura en la nube.
-
-Descarga Tu Armería y controla tu munición, tus armas y tus licencias en España.
+Tu Armería es una herramienta de organización personal. No sustituye a la documentación oficial ni a la información de la Guardia Civil.
