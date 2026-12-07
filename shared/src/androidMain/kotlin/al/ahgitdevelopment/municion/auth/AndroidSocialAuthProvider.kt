@@ -47,21 +47,30 @@ class AndroidSocialAuthProvider(
 
     override val isAppleAvailable: Boolean = false
 
-    override suspend fun signInWithGoogle(): Result<FirebaseUser> {
+    override suspend fun signInWithGoogle(): Result<FirebaseUser> =
+        withGoogle {
+            auth.signInWithCredential(googleCredential()).user ?: error("Google sign-in failed: user is null")
+        }
+
+    override suspend fun reauthenticateWithGoogle(): Result<Unit> =
+        withGoogle {
+            val user = auth.currentUser ?: error("No hay usuario para reautenticar.")
+            user.reauthenticate(googleCredential())
+        }
+
+    /** Runs [block] when Google is configured; a cancelled account picker is not reported as a crash. */
+    private suspend fun <T> withGoogle(block: suspend () -> T): Result<T> {
         if (!isGoogleAvailable) {
             return Result.failure(SocialAuthUnavailableException("Google no está configurado."))
         }
-
-        return runCatching {
-            val idToken = requestGoogleIdToken()
-            auth.signInWithCredential(GoogleAuthProvider.credential(idToken, null)).user
-                ?: error("Google sign-in failed: user is null")
-        }.onFailure { error ->
+        return runCatching { block() }.onFailure { error ->
             if (error !is GetCredentialCancellationException) {
                 crashReporter.recordException(error)
             }
         }
     }
+
+    private suspend fun googleCredential() = GoogleAuthProvider.credential(requestGoogleIdToken(), null)
 
     override suspend fun signInWithApple(): Result<FirebaseUser> =
         Result.failure(SocialAuthUnavailableException("Apple solo está disponible en iOS."))

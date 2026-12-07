@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.auth
 
 import al.ahgitdevelopment.municion.firebase.CrashReporter
+import dev.gitlive.firebase.auth.AuthCredential
 import dev.gitlive.firebase.auth.FirebaseAuth
 import dev.gitlive.firebase.auth.FirebaseUser
 import dev.gitlive.firebase.auth.GoogleAuthProvider
@@ -44,15 +45,24 @@ class IosSocialAuthProvider(
 
     override suspend fun signInWithGoogle(): Result<FirebaseUser> =
         runCatching {
-            val payload = awaitPayload(IosGoogleAuthBridge.signInHandler, "Google no está configurado.")
-            val parts = payload.split(GOOGLE_PAYLOAD_SEPARATOR)
-            val idToken = parts.firstOrNull().orEmpty()
-            val accessToken = parts.getOrNull(1).orEmpty().ifBlank { null }
-            require(idToken.isNotBlank()) { "Google no devolvió un token válido." }
-
-            auth.signInWithCredential(GoogleAuthProvider.credential(idToken, accessToken)).user
-                ?: error("Google sign-in failed: user is null")
+            auth.signInWithCredential(awaitGoogleCredential()).user ?: error("Google sign-in failed: user is null")
         }.onFailure { crashReporter.recordException(it) }
+
+    override suspend fun reauthenticateWithGoogle(): Result<Unit> =
+        runCatching {
+            val user = auth.currentUser ?: error("No hay usuario para reautenticar.")
+            user.reauthenticate(awaitGoogleCredential())
+        }.onFailure { crashReporter.recordException(it) }
+
+    /** Triggers a (fresh) Google sign-in through the Swift bridge and builds its Firebase credential. */
+    private suspend fun awaitGoogleCredential(): AuthCredential {
+        val payload = awaitPayload(IosGoogleAuthBridge.signInHandler, "Google no está configurado.")
+        val parts = payload.split(GOOGLE_PAYLOAD_SEPARATOR)
+        val idToken = parts.firstOrNull().orEmpty()
+        val accessToken = parts.getOrNull(1).orEmpty().ifBlank { null }
+        require(idToken.isNotBlank()) { "Google no devolvió un token válido." }
+        return GoogleAuthProvider.credential(idToken, accessToken)
+    }
 
     override suspend fun signInWithApple(): Result<FirebaseUser> =
         runCatching {

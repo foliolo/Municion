@@ -30,6 +30,12 @@ interface SocialAuthProvider {
      * (Apple sign-in is iOS only).
      */
     suspend fun reauthenticateAndRevokeApple(): Result<Unit>
+
+    /**
+     * Re-authenticates the current Google user with a fresh Google sign-in, which Firebase needs
+     * before deleting the account. Choosing a different Google account fails (user mismatch).
+     */
+    suspend fun reauthenticateWithGoogle(): Result<Unit>
 }
 
 class SocialAuthUnavailableException(
