@@ -2,6 +2,9 @@ package al.ahgitdevelopment.municion.ui.settings
 
 import al.ahgitdevelopment.municion.ads.rememberConsentOptions
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.auth_hide_password
+import al.ahgitdevelopment.municion.resources.auth_password_label
+import al.ahgitdevelopment.municion.resources.auth_show_password
 import al.ahgitdevelopment.municion.resources.cancelar
 import al.ahgitdevelopment.municion.resources.cd_profile_photo
 import al.ahgitdevelopment.municion.resources.delete
@@ -12,6 +15,7 @@ import al.ahgitdevelopment.municion.resources.remove_ads_title
 import al.ahgitdevelopment.municion.resources.settings_ads_removed_thanks
 import al.ahgitdevelopment.municion.resources.settings_delete_account
 import al.ahgitdevelopment.municion.resources.settings_delete_account_message
+import al.ahgitdevelopment.municion.resources.settings_delete_password_forgot
 import al.ahgitdevelopment.municion.resources.settings_deleting
 import al.ahgitdevelopment.municion.resources.settings_privacy_description
 import al.ahgitdevelopment.municion.resources.settings_privacy_options
@@ -39,6 +43,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -49,13 +54,18 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,6 +85,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,6 +116,7 @@ fun AccountSettingsContent(
 
     var showSignOut by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
+    var deleteNeedsPassword by remember { mutableStateOf(false) }
 
     LaunchedEffect(purchaseMessage) {
         purchaseMessage?.let {
@@ -129,7 +144,15 @@ fun AccountSettingsContent(
             onDismiss = { showSignOut = false },
         )
     }
-    if (showDelete) {
+    if (showDelete && deleteNeedsPassword) {
+        DeleteAccountPasswordDialog(
+            onConfirm = { password ->
+                showDelete = false
+                viewModel.deleteAccount(password)
+            },
+            onDismiss = { showDelete = false },
+        )
+    } else if (showDelete) {
         ConfirmDialog(
             title = stringResource(Res.string.settings_delete_account),
             message = stringResource(Res.string.settings_delete_account_message),
@@ -159,7 +182,10 @@ fun AccountSettingsContent(
             }
         },
         onSignOut = { showSignOut = true },
-        onDeleteAccount = { showDelete = true },
+        onDeleteAccount = {
+            deleteNeedsPassword = viewModel.deleteRequiresPassword()
+            showDelete = true
+        },
     )
 }
 
@@ -399,6 +425,94 @@ private fun ConfirmDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancelar)) } },
     )
+}
+
+/** Delete confirmation for email accounts: Firebase needs the password again before deleting. */
+@Composable
+private fun DeleteAccountPasswordDialog(
+    onConfirm: (password: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    DeleteAccountPasswordDialogContent(
+        password = password,
+        onPasswordChange = { password = it },
+        passwordVisible = passwordVisible,
+        onTogglePasswordVisibility = { passwordVisible = !passwordVisible },
+        onConfirm = { onConfirm(password) },
+        onDismiss = onDismiss,
+    )
+}
+
+@Composable
+private fun DeleteAccountPasswordDialogContent(
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    passwordVisible: Boolean,
+    onTogglePasswordVisibility: () -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.settings_delete_account)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(Res.string.settings_delete_account_message))
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = onPasswordChange,
+                    label = { Text(stringResource(Res.string.auth_password_label)) },
+                    singleLine = true,
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    trailingIcon = {
+                        IconButton(onClick = onTogglePasswordVisibility) {
+                            Icon(
+                                imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                contentDescription =
+                                    if (passwordVisible) {
+                                        stringResource(Res.string.auth_hide_password)
+                                    } else {
+                                        stringResource(Res.string.auth_show_password)
+                                    },
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    text = stringResource(Res.string.settings_delete_password_forgot),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                enabled = password.isNotEmpty(),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) { Text(stringResource(Res.string.delete)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancelar)) } },
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewDeleteAccountPasswordDialogContent() {
+    MunicionTheme {
+        DeleteAccountPasswordDialogContent(
+            password = "tirador2026",
+            onPasswordChange = {},
+            passwordVisible = false,
+            onTogglePasswordVisibility = {},
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
 }
 
 @Preview

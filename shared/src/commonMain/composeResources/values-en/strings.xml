@@ -324,7 +324,7 @@
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_sign_out_message">Are you sure you want to sign out? Local data on this device will be deleted.</string>
     <string name="settings_delete_account">Delete account</string>
-    <string name="settings_delete_account_message">This will permanently delete your account and all your data. This action cannot be undone.\n\nIf you signed in with Apple, you will be asked to sign in again to confirm.</string>
+    <string name="settings_delete_account_message">This will permanently delete your account and all your data. This action cannot be undone.\n\nIf your account uses a password, Google or Apple, you will be asked to sign in again to confirm.</string>
     <string name="settings_deleting">Deleting…</string>
     <string name="settings_purchase_success">Ads removed!</string>
     <string name="settings_purchase_not_completed">Purchase not completed</string>
@@ -334,6 +334,9 @@
     <string name="settings_restore_error">Could not restore the purchase</string>
     <string name="settings_delete_error_apple">Could not delete the account. Sign in with Apple again and retry.</string>
     <string name="settings_delete_error">Could not delete the account. Please try again.</string>
+    <string name="settings_delete_password_forgot">Forgot your password? Sign out and use “Forgot your password?” to reset it.</string>
+    <string name="settings_delete_error_password">Could not verify your password. Check it and try again; your account was not deleted.</string>
+    <string name="settings_delete_error_google">Could not verify your Google account. Your account was not deleted.</string>
 
     <!-- Calendar Permissions (v3.3.0) -->
     <string name="calendar_permission_granted">Calendar permission granted</string>

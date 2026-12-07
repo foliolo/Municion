@@ -336,7 +336,7 @@
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_sign_out_message">¿Seguro que quieres cerrar sesión? Se borrarán los datos locales de este dispositivo.</string>
     <string name="settings_delete_account">Eliminar cuenta</string>
-    <string name="settings_delete_account_message">Esto eliminará tu cuenta y todos tus datos de forma permanente. Esta acción no se puede deshacer.\n\nSi iniciaste sesión con Apple, se te pedirá iniciar sesión de nuevo para confirmarlo.</string>
+    <string name="settings_delete_account_message">Esto eliminará tu cuenta y todos tus datos de forma permanente. Esta acción no se puede deshacer.\n\nSi tu cuenta usa contraseña, Google o Apple, se te pedirá que vuelvas a identificarte para confirmarlo.</string>
     <string name="settings_deleting">Eliminando…</string>
     <string name="settings_purchase_success">¡Anuncios eliminados!</string>
     <string name="settings_purchase_not_completed">Compra no completada</string>
@@ -346,6 +346,9 @@
     <string name="settings_restore_error">No se pudo restaurar la compra</string>
     <string name="settings_delete_error_apple">No se pudo eliminar la cuenta. Vuelve a iniciar sesión con Apple e inténtalo de nuevo.</string>
     <string name="settings_delete_error">No se pudo eliminar la cuenta. Inténtalo de nuevo.</string>
+    <string name="settings_delete_password_forgot">¿No recuerdas tu contraseña? Cierra sesión y usa «¿Olvidaste tu contraseña?» para restablecerla.</string>
+    <string name="settings_delete_error_password">No se pudo verificar tu contraseña. Revísala e inténtalo de nuevo; tu cuenta no se ha eliminado.</string>
+    <string name="settings_delete_error_google">No se pudo verificar tu cuenta de Google. Tu cuenta no se ha eliminado.</string>
 
     <!-- Calendar Permissions (v3.3.0) -->
     <string name="calendar_permission_granted">Permiso de calendario concedido</string>

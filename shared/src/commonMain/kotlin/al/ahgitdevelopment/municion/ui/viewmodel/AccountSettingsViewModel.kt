@@ -9,6 +9,8 @@ import al.ahgitdevelopment.municion.domain.usecase.ReauthMethod
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.settings_delete_error
 import al.ahgitdevelopment.municion.resources.settings_delete_error_apple
+import al.ahgitdevelopment.municion.resources.settings_delete_error_google
+import al.ahgitdevelopment.municion.resources.settings_delete_error_password
 import al.ahgitdevelopment.municion.resources.settings_purchase_error
 import al.ahgitdevelopment.municion.resources.settings_purchase_not_completed
 import al.ahgitdevelopment.municion.resources.settings_purchase_success
@@ -47,7 +49,7 @@ class AccountSettingsViewModel(
     private val _purchaseMessage = MutableStateFlow<StringResource?>(null)
     val purchaseMessage: StateFlow<StringResource?> = _purchaseMessage.asStateFlow()
 
-    /** True while account deletion runs (the Apple re-login + revocation can take a moment). */
+    /** True while account deletion runs (re-authentication and Apple revocation can take a moment). */
     private val _deleteInFlight = MutableStateFlow(false)
     val deleteInFlight: StateFlow<Boolean> = _deleteInFlight.asStateFlow()
 
@@ -128,24 +130,24 @@ class AccountSettingsViewModel(
         }
     }
 
-    /** Deletes the account permanently (see [DeleteAccountUseCase]), then clears local data. */
-    fun deleteAccount() {
+    /** True when deleting the account needs the user's password (email accounts): ask for it first. */
+    fun deleteRequiresPassword(): Boolean = deleteAccountUseCase.requiredReauthentication() == ReauthMethod.PASSWORD
+
+    /**
+     * Deletes the account permanently (see [DeleteAccountUseCase]), then clears local data.
+     * [password] is required when [deleteRequiresPassword] is true.
+     */
+    fun deleteAccount(password: String? = null) {
         if (_deleteInFlight.value) return
         viewModelScope.launch {
             _deleteInFlight.value = true
             try {
-                when (val result = deleteAccountUseCase()) {
+                when (val result = deleteAccountUseCase(password)) {
                     DeleteAccountResult.Deleted -> {
                         clearLocalDataUseCase()
                         _uiState.value = AccountUiState.NotAuthenticated
                     }
-                    is DeleteAccountResult.ReauthenticationFailed ->
-                        _deleteMessage.value =
-                            if (result.method == ReauthMethod.APPLE) {
-                                Res.string.settings_delete_error_apple
-                            } else {
-                                Res.string.settings_delete_error
-                            }
+                    is DeleteAccountResult.ReauthenticationFailed -> _deleteMessage.value = result.method.failureMessage()
                     DeleteAccountResult.DeletionFailed -> _deleteMessage.value = Res.string.settings_delete_error
                 }
             } finally {
@@ -153,6 +155,13 @@ class AccountSettingsViewModel(
             }
         }
     }
+
+    private fun ReauthMethod.failureMessage(): StringResource =
+        when (this) {
+            ReauthMethod.APPLE -> Res.string.settings_delete_error_apple
+            ReauthMethod.GOOGLE -> Res.string.settings_delete_error_google
+            ReauthMethod.PASSWORD -> Res.string.settings_delete_error_password
+        }
 
     sealed class AccountUiState {
         data object Loading : AccountUiState()
