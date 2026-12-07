@@ -200,11 +200,12 @@ buildConfig {
     useKotlinOutput { internalVisibility = false }
 
     // iOS only. The Xcode Run Script Phase injects -PappBuildType=release for the Release
-    // configuration, which is what AdUnitIds.ios reads to pick live vs test AdMob units. Android
-    // does NOT use this: AdUnitIds.android keys off the APK's own FLAG_DEBUGGABLE, which no build
-    // can forget to set. Defaults to "debug" so a bare `./gradlew` never requests live ads.
-    val appBuildType = (project.findProperty("appBuildType") as String?) ?: "debug"
-    buildConfigField("BUILD_TYPE", appBuildType)
+    // configuration. The live/test choice for the iOS AdMob units is made HERE, at build time, so
+    // the App Store binary contains only the live unit ids and no runtime branch (App Review has
+    // flagged build-type switches compiled into the binary before). Android does NOT use this:
+    // AdUnitIds.android keys off the APK's own FLAG_DEBUGGABLE. Defaults to "debug" so a bare
+    // `./gradlew` never requests live ads.
+    val isIosRelease = (project.findProperty("appBuildType") as String?) == "release"
 
     // AdMob — per-platform unit ids (banner + native advanced). BuildConfig is common; the
     // per-platform selector lives in AdUnitIds (expect/actual). Field names mirror local.properties.
@@ -212,8 +213,15 @@ buildConfig {
     buildConfigField("ADMOB_BOTTOM_BANNER_ID_ANDROID", localProperty("ADMOB_BOTTOM_BANNER_ID_ANDROID"))
     buildConfigField("ADMOB_NATIVE_ADVANCED_ID_ANDROID", localProperty("ADMOB_NATIVE_ADVANCED_ID_ANDROID"))
     buildConfigField("ADMOB_APPLICATION_ID_IOS", localProperty("ADMOB_APPLICATION_ID_IOS"))
-    buildConfigField("ADMOB_BOTTOM_BANNER_ID_IOS", localProperty("ADMOB_BOTTOM_BANNER_ID_IOS"))
-    buildConfigField("ADMOB_NATIVE_ADVANCED_ID_IOS", localProperty("ADMOB_NATIVE_ADVANCED_ID_IOS"))
+    // Non-release iOS builds get Google's official iOS test units (AdMob invalid-traffic policy).
+    buildConfigField(
+        "ADMOB_BOTTOM_BANNER_ID_IOS",
+        if (isIosRelease) localProperty("ADMOB_BOTTOM_BANNER_ID_IOS") else "ca-app-pub-3940256099942544/2934735716",
+    )
+    buildConfigField(
+        "ADMOB_NATIVE_ADVANCED_ID_IOS",
+        if (isIosRelease) localProperty("ADMOB_NATIVE_ADVANCED_ID_IOS") else "ca-app-pub-3940256099942544/3986624511",
+    )
 
     // RevenueCat SDK keys (remove-ads entitlement).
     buildConfigField("REVENUECAT_PLAY_SDK_KEY", localProperty("REVENUECAT_PLAY_SDK_KEY"))
