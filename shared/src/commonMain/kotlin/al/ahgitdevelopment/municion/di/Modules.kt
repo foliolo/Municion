@@ -4,6 +4,7 @@ import al.ahgitdevelopment.municion.ads.RemoveAdsManager
 import al.ahgitdevelopment.municion.analytics.AnalyticsTracker
 import al.ahgitdevelopment.municion.analytics.FirebaseAnalyticsTracker
 import al.ahgitdevelopment.municion.auth.AuthViewModel
+import al.ahgitdevelopment.municion.auth.FirebaseAccountGateway
 import al.ahgitdevelopment.municion.auth.FirebaseAuthRepository
 import al.ahgitdevelopment.municion.data.local.room.MunicionDatabase
 import al.ahgitdevelopment.municion.data.local.room.buildMunicionDatabase
@@ -16,8 +17,10 @@ import al.ahgitdevelopment.municion.data.repository.TiradaRepository
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxDrainer
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
+import al.ahgitdevelopment.municion.domain.usecase.AccountGateway
 import al.ahgitdevelopment.municion.domain.usecase.ClearLocalDataUseCase
 import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
+import al.ahgitdevelopment.municion.domain.usecase.DeleteAccountUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteCompraUseCase
 import al.ahgitdevelopment.municion.domain.usecase.LicenseReminders
 import al.ahgitdevelopment.municion.domain.usecase.ReminderTitles
@@ -74,6 +77,7 @@ val dataModule =
         single<FirebaseDatabase> { Firebase.database }
         single<FirebaseAuth> { Firebase.auth }
         singleOf(::FirebaseAuthRepository)
+        singleOf(::FirebaseAccountGateway) bind AccountGateway::class
         singleOf(::CrashReporter)
         singleOf(::FirebaseAnalyticsTracker) bind AnalyticsTracker::class
         // Remove-ads entitlement via RevenueCat (purchases-kmp). Degrades to no-op until SDK keys
@@ -100,6 +104,7 @@ val dataModule =
         singleOf(::DeleteCompraUseCase)
         singleOf(::ClearLocalDataUseCase)
         singleOf(::SyncDataUseCase)
+        singleOf(::DeleteAccountUseCase)
         single { LicenseReminders(get(), get(), titles = ::reminderTitles) }
     }
 

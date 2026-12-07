@@ -14,9 +14,9 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T3 Port fino en `platform/CalendarManager.kt`; regla a `domain/usecase/LicenseReminders.kt` con títulos inyectados (D11) → R1
 - [x] T4 `AndroidCalendarManager.kt` e `IosCalendarManager.kt` implementan el port con las consultas y el emparejamiento de hoy → R1
 - [x] T5 `LicenciaFormViewModel` y `LicenciaViewModel` usan `LicenseReminders`; Koin en `dataModule`; T2 verde; commit propio → R1
-- [ ] T6 `DeleteAccountUseCaseTest` de caracterización con `FakeAccountGateway`: Apple reautentica, revoca y borra; anónimo borra directo → R2, AC16
-- [ ] T7 Port `AccountGateway`, `auth/FirebaseAccountGateway.kt` y `domain/usecase/DeleteAccountUseCase.kt` con el flujo de hoy → R2
-- [ ] T8 `AccountSettingsViewModel.deleteAccount` delega en el caso de uso; Koin en `dataModule`; T6 verde; commit propio → R2
+- [x] T6 `DeleteAccountUseCaseTest` de caracterización con `FakeAccountGateway`: Apple reautentica, revoca y borra; anónimo borra directo → R2, AC16
+- [x] T7 Port `AccountGateway`, `auth/FirebaseAccountGateway.kt` y `domain/usecase/DeleteAccountUseCase.kt` con el flujo de hoy → R2
+- [x] T8 `AccountSettingsViewModel.deleteAccount` delega en el caso de uso; Koin en `dataModule`; T6 verde; commit propio → R2
 
 ## Fase 3 — Tests (rojo)
 - [ ] T9 `LicenseRemindersTest` (verde antes y después): si el port falla o no hay acceso, crear y borrar no lanzan → AC19

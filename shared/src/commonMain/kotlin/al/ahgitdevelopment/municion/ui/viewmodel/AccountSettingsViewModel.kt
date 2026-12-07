@@ -2,8 +2,10 @@ package al.ahgitdevelopment.municion.ui.viewmodel
 
 import al.ahgitdevelopment.municion.ads.RemoveAdsManager
 import al.ahgitdevelopment.municion.auth.FirebaseAuthRepository
-import al.ahgitdevelopment.municion.auth.SocialAuthProvider
 import al.ahgitdevelopment.municion.domain.usecase.ClearLocalDataUseCase
+import al.ahgitdevelopment.municion.domain.usecase.DeleteAccountResult
+import al.ahgitdevelopment.municion.domain.usecase.DeleteAccountUseCase
+import al.ahgitdevelopment.municion.domain.usecase.ReauthMethod
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.settings_delete_error
 import al.ahgitdevelopment.municion.resources.settings_delete_error_apple
@@ -27,8 +29,8 @@ import org.jetbrains.compose.resources.StringResource
  */
 class AccountSettingsViewModel(
     private val authRepository: FirebaseAuthRepository,
-    private val socialAuthProvider: SocialAuthProvider,
     private val clearLocalDataUseCase: ClearLocalDataUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase,
     private val removeAdsManager: RemoveAdsManager,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<AccountUiState>(AccountUiState.Loading)
@@ -126,37 +128,26 @@ class AccountSettingsViewModel(
         }
     }
 
-    /**
-     * Deletes the account permanently. For users who signed in with Apple we first force a fresh
-     * Sign in with Apple to (a) satisfy Firebase's "recent login" requirement for deletion and
-     * (b) revoke the Apple token (Apple's account-deletion requirement). Cloud data (Realtime
-     * Database + Storage) is wiped server-side by the "Delete User Data" Firebase extension once
-     * the auth user is removed.
-     */
+    /** Deletes the account permanently (see [DeleteAccountUseCase]), then clears local data. */
     fun deleteAccount() {
         if (_deleteInFlight.value) return
         viewModelScope.launch {
             _deleteInFlight.value = true
             try {
-                val user = authRepository.getCurrentUser()
-                val isAppleUser = user?.providerData?.any { it.providerId == APPLE_PROVIDER_ID } == true
-
-                if (isAppleUser) {
-                    val reauth = socialAuthProvider.reauthenticateAndRevokeApple()
-                    if (reauth.isFailure) {
-                        _deleteMessage.value = Res.string.settings_delete_error_apple
-                        return@launch
+                when (val result = deleteAccountUseCase()) {
+                    DeleteAccountResult.Deleted -> {
+                        clearLocalDataUseCase()
+                        _uiState.value = AccountUiState.NotAuthenticated
                     }
+                    is DeleteAccountResult.ReauthenticationFailed ->
+                        _deleteMessage.value =
+                            if (result.method == ReauthMethod.APPLE) {
+                                Res.string.settings_delete_error_apple
+                            } else {
+                                Res.string.settings_delete_error
+                            }
+                    DeleteAccountResult.DeletionFailed -> _deleteMessage.value = Res.string.settings_delete_error
                 }
-
-                val deletion = authRepository.deleteAccount()
-                if (deletion.isFailure) {
-                    _deleteMessage.value = Res.string.settings_delete_error
-                    return@launch
-                }
-
-                clearLocalDataUseCase()
-                _uiState.value = AccountUiState.NotAuthenticated
             } finally {
                 _deleteInFlight.value = false
             }
