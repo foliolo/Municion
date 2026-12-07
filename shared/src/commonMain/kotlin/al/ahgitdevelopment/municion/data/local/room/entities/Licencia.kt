@@ -102,6 +102,9 @@ data class Licencia(
     fun getDescripcionCalendario(): String = "${nombre ?: "Licencia Tipo $tipo"}: $numLicencia"
 
     companion object {
+        /** Expiry stored for licences that never expire (type A) or were saved without one. */
+        const val NO_EXPIRY_DATE = "31/12/3000"
+
         fun empty() =
             Licencia(
                 tipo = 0,

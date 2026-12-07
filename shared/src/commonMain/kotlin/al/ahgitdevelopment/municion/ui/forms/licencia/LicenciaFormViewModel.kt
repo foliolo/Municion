@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.ui.forms.licencia
 
+import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
 import al.ahgitdevelopment.municion.data.repository.ImageFolder
 import al.ahgitdevelopment.municion.data.repository.ImageStorageRepository
 import al.ahgitdevelopment.municion.data.repository.LicenciaRepository
@@ -179,7 +180,7 @@ class LicenciaFormViewModel(
         val edad = s.edad.toIntOrNull() ?: 30
         val nueva =
             when (s.tipoLicencia) {
-                0 -> "31/12/3000"
+                0 -> Licencia.NO_EXPIRY_DATE
                 in 1..8 -> plusYearsDdMmYyyy(s.fechaExpedicion, 5)
                 in 9..11 -> endOfYearDdMmYyyy(s.fechaExpedicion)
                 12 -> {

@@ -47,7 +47,7 @@ data class LicenciaFormState(
             tipoPermisoConduccion = if (showPermisoConducir) tipoPermisoConducir else -1,
             edad = edad.toIntOrNull() ?: 30,
             fechaExpedicion = fechaExpedicion,
-            fechaCaducidad = fechaCaducidad.ifBlank { "31/12/3000" },
+            fechaCaducidad = fechaCaducidad.ifBlank { Licencia.NO_EXPIRY_DATE },
             numLicencia = numLicencia,
             numAbonado = if (showNumAbonado) numAbonado.toIntOrNull() ?: -1 else -1,
             numSeguro = if (showNumSeguro) numSeguro.ifBlank { null } else null,
