@@ -126,3 +126,15 @@ Aprobado por el usuario con todas las recomendaciones: Q1 sí (sin petición aut
 también en Android), Q2 sí («Permitir» abre Ajustes si ya se denegó), Q3 reautenticar siempre antes de
 borrar, diseño B (R1 + R2). La actualización de `docs/privacy_policy.md` (calendario, borrado de cuenta) va
 fuera de este spec, junto con los metadatos.
+
+## Hallazgo en simulador — 2026-12-07
+
+Con la build firmada en local (entitlements activos), borrar una licencia en iOS 27.2 SÍ muestra el diálogo
+de sistema «Allow Full Access / Don't Allow» aunque solo exista `NSCalendarsUsageDescription` y se use el
+`requestAccessToEntityType` deprecado. La hipótesis «el prompt nunca aparece» (AC1) queda matizada: el fallo
+puede estar en el momento en que se pide (solo al borrar, no al guardar) y no en la ausencia total del prompt.
+Los AC siguen siendo válidos; verificar en la tarea de simulador qué ocurre al GUARDAR una licencia nueva.
+
+## Gate tasks — 2026-12-07
+
+Aprobado por el usuario, con T40 (emulador Android para AC20) incluido.
