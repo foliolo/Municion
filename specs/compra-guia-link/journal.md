@@ -79,6 +79,20 @@ preveían sustituir `idPosGuia` por `guiaSyncId`. kmp-recipes / android-skills: 
 <Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
 el motivo.>
 
+### 2026-12-08 — T1 línea base de tests
+
+`:shared:testAndroidHostTest --rerun` en verde antes de tocar código: 46 tests, 0 fallos (SyncIdGenerator 4,
+SyncOutboxConfig 5, TolerantParsers 6, DeleteAccountUseCase 13, LicenseReminders 12, CompraFormState 6).
+
+### 2026-12-08 — T2 comprobación de A2 (`git log -S guiaSyncId`)
+
+A2 se sostiene. 3.3.0 (`493e76b`, «Database sync refactor») ya rellenaba `guiaSyncId` al guardar
+(`CompraRepository` de 3.3.0 lo toma de la guía padre; `LegacyConverter` lo deriva con `deterministicSyncId`).
+En 4.x, desde el primer formulario KMP (`2192803`, 2026-06-09), `CompraFormState.fromGuia` pone
+`guiaSyncId = guia.syncId` y `fromCompra` conserva `compra.guiaSyncId ?: guia.syncId`; `TolerantParsers.parseCompra`
+y `CompraDto` lo transportan. Ninguna versión 3.3+/4.x crea compras con `syncId` v4 sin enlace, salvo que la guía
+padre ya tuviera `syncId` en blanco (imposible: `saveGuia`/`updateGuia` lo rellenan).
+
 ## Deuda de diseño
 
 ### 2026-12-08 — `gastado` es un contador guardado, no un valor derivado

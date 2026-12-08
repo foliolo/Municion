@@ -1,14 +1,14 @@
 # Tareas — Enlace compra–guía estable entre dispositivos
 
 - Spec: `specs/compra-guia-link/spec.md` · Plan: `specs/compra-guia-link/plan.md` · Log: `specs/compra-guia-link/journal.md`
-- Estado: `aprobado`
+- Estado: `en-curso`
 
 Tests primero, en `shared/src/commonTest`; checks con `./scripts/sdd/gradle-signal.sh`. Todo en commonMain: compilar iOS.
 Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin ramas nuevas.
 
 ## Fase 1 — Preparación
-- [ ] T1 `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
-- [ ] T2 Comprobar A2 con `git log -S guiaSyncId`; resultado en `journal.md`
+- [x] T1 `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
+- [x] T2 Comprobar A2 con `git log -S guiaSyncId`; resultado en `journal.md`
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
 - [ ] T3 Puertos `domain/usecase/GuiaQuota.kt` (`guiaOf`, `adjustGastado`) y `domain/usecase/CompraStore.kt` → R1
