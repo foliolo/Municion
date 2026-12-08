@@ -19,6 +19,9 @@ interface CalendarManager {
     /** iOS requests EventKit access; Android reports whether WRITE_CALENDAR is currently granted. */
     suspend fun ensureAccess(): Boolean
 
+    /** Whether access is already granted, without ever showing a permission prompt. */
+    suspend fun hasAccess(): Boolean
+
     suspend fun insertEvent(event: ReminderEvent)
 
     /** Deletes every event on the day of [event] whose title and notes match it. */

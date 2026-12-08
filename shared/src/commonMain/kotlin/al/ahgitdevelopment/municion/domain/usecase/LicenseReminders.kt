@@ -44,7 +44,10 @@ class LicenseReminders(
         insert: List<ReminderEvent>,
     ) {
         if (delete.isEmpty() && insert.isEmpty()) return
-        if (!calendar.ensureAccess()) return
+        // Only creating reminders justifies a permission prompt. Deleting relies on access that is
+        // already granted, so deleting a licence or turning it into type A never shows the dialog.
+        val access = if (insert.isNotEmpty()) calendar.ensureAccess() else calendar.hasAccess()
+        if (!access) return
         delete.forEach { calendar.deleteEvents(it) }
         insert.forEach { calendar.insertEvent(it) }
     }

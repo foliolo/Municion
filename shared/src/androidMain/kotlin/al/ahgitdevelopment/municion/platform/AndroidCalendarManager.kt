@@ -23,7 +23,10 @@ import kotlin.time.ExperimentalTime
 class AndroidCalendarManager(
     private val context: Context,
 ) : CalendarManager {
-    override suspend fun ensureAccess(): Boolean =
+    override suspend fun ensureAccess(): Boolean = hasAccess()
+
+    // Android never prompts from here: the runtime grant is requested by the permission card.
+    override suspend fun hasAccess(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) ==
             PackageManager.PERMISSION_GRANTED
 

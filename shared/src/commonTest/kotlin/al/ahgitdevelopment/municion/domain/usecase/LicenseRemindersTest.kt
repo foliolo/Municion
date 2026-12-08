@@ -87,6 +87,34 @@ class LicenseRemindersTest {
         }
 
     @Test
+    fun `AC5 deleting a licence does not ask for calendar access`() =
+        runTest {
+            reminders.cancel(licenciaD)
+
+            assertEquals(0, calendar.accessRequests)
+        }
+
+    @Test
+    fun `AC5 editing a licence into type A does not ask for calendar access`() =
+        runTest {
+            reminders.schedule(licenciaA, previous = licenciaD)
+
+            assertEquals(0, calendar.accessRequests)
+        }
+
+    @Test
+    fun `AC4 deleting a licence with access already granted still removes its reminders`() =
+        runTest {
+            reminders.schedule(licenciaD)
+            val requestsAfterSave = calendar.accessRequests
+
+            reminders.cancel(licenciaD)
+
+            assertTrue(calendar.events.isEmpty())
+            assertEquals(requestsAfterSave, calendar.accessRequests)
+        }
+
+    @Test
     fun `AC5 a licence without expiry date creates no reminders`() =
         runTest {
             reminders.schedule(licenciaD.copy(fechaCaducidad = ""))

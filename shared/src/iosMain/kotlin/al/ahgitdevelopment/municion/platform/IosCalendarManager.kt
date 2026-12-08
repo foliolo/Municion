@@ -44,6 +44,9 @@ class IosCalendarManager : CalendarManager {
             else -> false
         }
 
+    override suspend fun hasAccess(): Boolean =
+        EKEventStore.authorizationStatusForEntityType(EKEntityType.EKEntityTypeEvent) == EKAuthorizationStatusFullAccess
+
     private suspend fun requestFullAccess(): Boolean =
         suspendCancellableCoroutine { cont ->
             store.requestFullAccessToEventsWithCompletion { granted, _ -> cont.resume(granted) }

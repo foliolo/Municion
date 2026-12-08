@@ -17,6 +17,8 @@ class FakeCalendarManager(
         return hasAccess
     }
 
+    override suspend fun hasAccess(): Boolean = hasAccess
+
     override suspend fun insertEvent(event: ReminderEvent) {
         failure?.let { throw it }
         events += event

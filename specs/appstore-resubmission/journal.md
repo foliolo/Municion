@@ -261,3 +261,9 @@ AC16 (Apple); AC18 depende de la región (no hay formulario de consentimiento en
   antes de insertar y el error quedaba silenciado: quedaban los eventos viejos y no se creaban los nuevos. Era una
   regresión de este spec (antes al menos se duplicaban). Arreglo: un único `delete(CONTENT_URI, selection, args)`.
 - Tras T42: dos ediciones seguidas dejan solo el último par; borrar la licencia borra sus eventos; tipo A no crea eventos.
+
+## Arreglos tras converge — 2026-12-08
+
+- Punto 1 de converge: `LicenseReminders` solo llama a `ensureAccess()` (que puede mostrar el diálogo) cuando hay avisos que crear; para solo borrar usa el nuevo `CalendarManager.hasAccess()`, que no pregunta. Tests: `AC5 deleting a licence does not ask for calendar access`, `AC5 editing a licence into type A does not ask for calendar access` y `AC4 deleting a licence with access already granted still removes its reminders` (rojo: 3 fallos de aserción con 76 tests; verde: 76/76).
+- Punto 2: eliminada la string `btn_tutorial_entrar` (es/en), sin usos.
+- ADR-0002 (acceso completo al calendario) y ADR-0003 (reautenticar siempre antes de borrar) en `docs/decisions/`.
