@@ -43,8 +43,8 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Release builds via Fastlane override these with -PappVersionCode/-PappVersionName.
-        versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 47
-        versionName = (project.findProperty("appVersionName") as String?) ?: "4.0.1"
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 48
+        versionName = (project.findProperty("appVersionName") as String?) ?: "4.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

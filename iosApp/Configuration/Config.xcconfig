@@ -12,12 +12,11 @@ PRODUCT_BUNDLE_IDENTIFIER=al.ahgitdevelopment.municion
 // iosApp/GoogleService-Info.plist.
 GOOGLE_REVERSED_CLIENT_ID=com.googleusercontent.apps.522449412724-pf4fl4rl2f3fpeae69b2k0qcuhdio69c
 
-CURRENT_PROJECT_VERSION=3
-MARKETING_VERSION=4.0.1
+CURRENT_PROJECT_VERSION=4
+MARKETING_VERSION=4.1.0
 
-// Simulator builds don't need code signing. Disabling it here stops the Kotlin framework
-// embed/sign phase (:shared:embedAndSignAppleFrameworkForXcode) from failing on the simulator once
-// the distribution certificate is installed (it would otherwise try to sign the framework with an
-// identity that isn't valid for the simulator). Device (iphoneos) signing is untouched, so
-// TestFlight/App Store archives are unaffected.
-CODE_SIGNING_ALLOWED[sdk=iphonesimulator*] = NO
+// Simulator signing lives in the target settings of the pbxproj, because they override this file:
+// CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = "-" (ad hoc) and DEVELOPMENT_TEAM[sdk=iphonesimulator*].
+// Don't disable simulator signing: without entitlements the app can't use the keychain and Firebase
+// Auth fails silently (error 17995). Ad hoc signing also keeps match's distribution identity out of
+// the Kotlin framework embed/sign phase. Device (iphoneos) signing is untouched.

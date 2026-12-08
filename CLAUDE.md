@@ -72,8 +72,10 @@ El build number lo calcula fastlane a partir de la tienda (último + 1).
   del target). Sin eso `BUILD_TYPE` queda en `debug` y la app sirve anuncios de test.
 - `buildConfig { packageName(...) }` de `:shared` debe ser `al.ahgitdevelopment.municion.shared`:
   si coincide con el namespace de `:androidApp`, `mergeDexRelease` falla (solo en release).
-- Simulador iOS: `CODE_SIGNING_ALLOWED[sdk=iphonesimulator*] = NO` en `Config.xcconfig`; no lo
-  quites o fallará "Compile Kotlin Framework" tras instalar certificados de `match`.
+- Simulador iOS: se firma *ad hoc* (`CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = "-"` y
+  `DEVELOPMENT_TEAM[sdk=iphonesimulator*]` en los ajustes del target en el pbxproj, que pisan el
+  xcconfig). No desactives la firma del simulador: sin entitlements no hay llavero y Firebase Auth
+  falla sin mostrar error (17995).
 - Navegación en iOS: no compares rutas por `qualifiedName`/strings (falló el FAB de guardar); usa
   el patrón `hasSaveCallback`.
 
