@@ -21,10 +21,10 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [x] T10 Quitar `GuiaRepository.increment/decrementGastado` y las consultas de R2, tras confirmar cero llamadores; commit propio → R1, R2
 
 ## Fase 3 — Tests (rojo)
-- [ ] T11 `SyncIdGeneratorTest`: `isDeterministic` cierto para `deterministicSyncId` y falso para `newSyncId` → AC2, AC3
-- [ ] T12 `data/sync/CompraGuiaLinkTest`: DTOs antiguos vía `TolerantParsers` (guía "6", `idPosGuia` 6) enlazan al `syncId` de la guía → AC2
-- [ ] T13 `CompraGuiaLinkTest`: compra v4 sin enlace con `idPosGuia` 6 da `null`; `idPosGuia` 0 da `null` → AC3
-- [ ] T14 `CompraGuiaLinkTest`: un `guiaSyncId` no vacío gana sobre `idPosGuia` → AC1
+- [x] T11 `SyncIdGeneratorTest`: `isDeterministic` cierto para `deterministicSyncId` y falso para `newSyncId` → AC2, AC3
+- [x] T12 `data/sync/CompraGuiaLinkTest`: DTOs antiguos vía `TolerantParsers` (guía "6", `idPosGuia` 6) enlazan al `syncId` de la guía → AC2
+- [x] T13 `CompraGuiaLinkTest`: compra v4 sin enlace con `idPosGuia` 6 da `null`; `idPosGuia` 0 da `null` → AC3
+- [x] T14 `CompraGuiaLinkTest`: un `guiaSyncId` no vacío gana sobre `idPosGuia` → AC1
 - [ ] T15 `CompraUseCasesTest`: guía con id local distinto de `idPosGuia` y mismo `syncId`; editar y borrar ajustan su cupo → AC1
 - [ ] T16 `CompraUseCasesTest`: otra guía con id local igual a `idPosGuia`; solo cambia el cupo de la enlazada → AC4
 - [ ] T17 `CompraUseCasesTest`: borrar compra de tienda sin guía la borra, ningún cupo cambia, devuelve `DeletedWithoutQuota` → AC5
@@ -34,8 +34,8 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [ ] T21 `CompraFormStateTest`: compra antigua sin `guiaSyncId` editada; `toCompra` lleva el `syncId` de la guía → AC8
 
 ## Fase 4 — Implementación (verde, luego refactor)
-- [ ] T22 `SyncIdGenerator.isDeterministic`: nibble de versión 3; T11 verde → AC2, AC3
-- [ ] T23 `data/sync/CompraGuiaLink.kt` con `guiaSyncIdOf` y los tres pasos del plan; T12–T14 verdes → AC1, AC2, AC3
+- [x] T22 `SyncIdGenerator.isDeterministic`: nibble de versión 3; T11 verde → AC2, AC3
+- [x] T23 `data/sync/CompraGuiaLink.kt` con `guiaSyncIdOf` y los tres pasos del plan; T12–T14 verdes → AC1, AC2, AC3
 - [ ] T24 `GuiaQuota.guiaOf` por defecto: regla + `guiaBySyncId`; repo y fake implementan solo `guiaBySyncId` (D6); T15–T16 verdes → AC1, AC4
 - [ ] T25 `DeleteCompraUseCase` devuelve `Result<DeleteCompraOutcome>`; tienda sin guía borra sin tocar cupo; T17 verde → AC5
 - [ ] T26 `purchase_deleted_quota_unchanged` y `purchase_guia_missing` en `values/strings.xml` y `values-en/strings.xml` → AC5, AC6, AC7

@@ -19,6 +19,7 @@ import kotlin.uuid.Uuid
 object SyncIdGenerator {
     private const val NAMESPACE = "municion:v1:"
     private val HEX = "0123456789abcdef".toCharArray()
+    private const val VERSION_NIBBLE = 14
 
     fun newSyncId(): String = Uuid.random().toString()
 
@@ -38,6 +39,9 @@ object SyncIdGenerator {
         if (syncId.isNullOrBlank()) return false
         return runCatching { Uuid.parse(syncId) }.isSuccess
     }
+
+    /** True for ids from [deterministicSyncId] (UUID v3): entities that predate random sync ids. */
+    fun isDeterministic(syncId: String): Boolean = runCatching { Uuid.parse(syncId) }.getOrNull()?.toString()?.get(VERSION_NIBBLE) == '3'
 
     private fun formatUuid(b: ByteArray): String {
         val sb = StringBuilder(36)

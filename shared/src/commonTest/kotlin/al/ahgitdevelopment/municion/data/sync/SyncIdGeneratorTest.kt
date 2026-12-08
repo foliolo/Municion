@@ -40,4 +40,17 @@ class SyncIdGeneratorTest {
         assertFalse(SyncIdGenerator.isValid(""))
         assertFalse(SyncIdGenerator.isValid(null))
     }
+
+    @Test
+    fun `compra-guia-link AC2 a sync id derived from a legacy id is deterministic`() {
+        assertTrue(SyncIdGenerator.isDeterministic(SyncIdGenerator.deterministicSyncId("Compra", 42)))
+        assertTrue(SyncIdGenerator.isDeterministic("D3675BB8-FD40-3472-A9E8-3655E7926B03"))
+    }
+
+    @Test
+    fun `compra-guia-link AC3 a random or invalid sync id is not deterministic`() {
+        assertFalse(SyncIdGenerator.isDeterministic(SyncIdGenerator.newSyncId()))
+        assertFalse(SyncIdGenerator.isDeterministic("not-a-uuid"))
+        assertFalse(SyncIdGenerator.isDeterministic(""))
+    }
 }
