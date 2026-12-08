@@ -210,3 +210,14 @@ comportamiento del campo en iOS): se verifica en simulador.
 T41 verificado en simulador: «a», «b», «c» → «abc»; con la contraseña correcta la cuenta de prueba se borra de
 Firebase Auth y la app vuelve al login (AC13). Pendientes de T39 sin credenciales en el simulador: AC14 (Google),
 AC16 (Apple); AC18 depende de la región (no hay formulario de consentimiento en este simulador); AC9 sin datos 3.x.
+
+## T40 — emulador Android (Pixel 8 Pro, Android 37), 2026-12-08
+
+- AC12: tras iniciar sesión no aparece la petición de notificaciones (POST_NOTIFICATIONS sin conceder).
+- AC20: la tarjeta aparece; «Allow» abre el diálogo del sistema; al conceder WRITE_CALENDAR la tarjeta desaparece.
+  Una licencia tipo B crea dos eventos a las 09:00 (caducidad y 30 días antes).
+- Defecto → T42: al EDITAR, `AndroidCalendarManager.deleteEvents` hacía `query` + borrado por id. La consulta exige
+  READ_CALENDAR y la app solo pide WRITE_CALENDAR, así que lanzaba `SecurityException`. `LicenseReminders` abortaba
+  antes de insertar y el error quedaba silenciado: quedaban los eventos viejos y no se creaban los nuevos. Era una
+  regresión de este spec (antes al menos se duplicaban). Arreglo: un único `delete(CONTENT_URI, selection, args)`.
+- Tras T42: dos ediciones seguidas dejan solo el último par; borrar la licencia borra sus eventos; tipo A no crea eventos.

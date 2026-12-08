@@ -55,4 +55,5 @@ Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin rama
 - [x] T38 El diff no añade ramas por entorno, build type, launch arguments ni flags de QA (App Store 5.6)
 - [x] T41 (hallado en T39) El campo de contraseña del borrado reordena lo tecleado en iOS ("abc"→"bca"): OutlinedSecureTextField + TextFieldState → AC13
 - [ ] T39 Simulador iOS (necesita aprobación), con borrado de cuentas email, Google y Apple → AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12, AC13, AC14, AC15, AC16, AC18, AC19
-- [ ] T40 Emulador Android (necesita aprobación): tarjeta de calendario y avisos como hoy → AC20
+- [x] T40 Emulador Android (necesita aprobación): tarjeta de calendario y avisos como hoy → AC20
+- [x] T42 (hallado en T40) Android: `deleteEvents` consultaba el calendario (necesita READ_CALENDAR) y al editar no se creaban los eventos nuevos → borrado por selección con WRITE_CALENDAR → AC4, AC20

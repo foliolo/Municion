@@ -1,7 +1,6 @@
 package al.ahgitdevelopment.municion.platform
 
 import android.Manifest
-import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
@@ -18,7 +17,8 @@ import kotlin.time.ExperimentalTime
 
 /**
  * Android [CalendarManager] backed by [CalendarContract]: inserts one-hour events in the primary
- * calendar and deletes them by matching title and description within the event's day.
+ * calendar and deletes them by matching title and description within the event's day, using only
+ * WRITE_CALENDAR (a selection delete; querying would need READ_CALENDAR).
  */
 class AndroidCalendarManager(
     private val context: Context,
@@ -48,19 +48,14 @@ class AndroidCalendarManager(
             val day = event.start.date
             val start = day.atTime(LocalTime(0, 0)).toEpochMillis()
             val end = day.atTime(LocalTime(23, 59, 59)).toEpochMillis()
-            val projection = arrayOf(CalendarContract.Events._ID)
             val selection =
                 "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ? AND " +
                     "${CalendarContract.Events.TITLE} = ? AND ${CalendarContract.Events.DESCRIPTION} = ?"
             val args = arrayOf(start.toString(), end.toString(), event.title, event.notes)
-            context.contentResolver
-                .query(CalendarContract.Events.CONTENT_URI, projection, selection, args, null)
-                ?.use { cursor ->
-                    while (cursor.moveToNext()) {
-                        val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, cursor.getLong(0))
-                        context.contentResolver.delete(uri, null, null)
-                    }
-                }
+            // One delete with a selection, never query + delete-by-id: the app only holds WRITE_CALENDAR
+            // (what the permission card requests), and querying the provider needs READ_CALENDAR. The
+            // query threw SecurityException, so editing a licence left the old events and created none.
+            context.contentResolver.delete(CalendarContract.Events.CONTENT_URI, selection, args)
         }
     }
 
