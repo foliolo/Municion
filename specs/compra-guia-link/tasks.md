@@ -46,9 +46,9 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [x] T31 `NavRoutes.kt`: `CompraForm(compraId: Int? = null, guiaId: Int? = null)`; `ComprasScreen.kt:82` pasa solo `compraId` → AC1
 
 ## Fase 5 — Validación
-- [ ] T32 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
-- [ ] T33 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
-- [ ] T34 Strings nuevas en `values/` y `values-en/`; `@Preview` solo si se extrae un composable sin estado
-- [ ] T35 El diff no añade código de solo-QA ni ramas por entorno (App Store 5.6)
+- [x] T32 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
+- [x] T33 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
+- [x] T34 Strings nuevas en `values/` y `values-en/`; `@Preview` solo si se extrae un composable sin estado
+- [x] T35 El diff no añade código de solo-QA ni ramas por entorno (App Store 5.6)
 - [x] T36 ADR en `docs/decisions/`: enlace compra–guía por `syncId`, derivado al leer en compras antiguas (D1–D3)
 - [ ] T37 Simulador iOS (necesita aprobación), cuenta demo: instalación limpia; salir, entrar, editar y borrar una compra; borrar una sin guía (D7) → AC1, AC5, AC12

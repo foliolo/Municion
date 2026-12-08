@@ -93,6 +93,34 @@ En 4.x, desde el primer formulario KMP (`2192803`, 2026-06-09), `CompraFormState
 y `CompraDto` lo transportan. Ninguna versión 3.3+/4.x crea compras con `syncId` v4 sin enlace, salvo que la guía
 padre ya tuviera `syncId` en blanco (imposible: `saveGuia`/`updateGuia` lo rellenan).
 
+### 2026-12-08 — implement: rojo → verde
+
+- R1 (T7–T8): 11 tests de caracterización contra los puertos; no podían ejecutarse contra el código previo
+  (A3: los casos de uso exigían repositorios con `FirebaseDatabase`). En verde al cerrar T9 (57 tests).
+- Rojo (T11–T21), con stubs `TODO()` solo para compilar: 73 tests, 15 fallos. `NotImplementedError` en
+  `isDeterministic`, `guiaSyncIdOf`, `notice()`, `saveBlocker` y `fromCompra(…, null)`. Los tres de casos
+  de uso fallan por la resolución por id local: AC1 `updated.isSuccess` falso (guía no encontrada), AC4
+  `expected:<650> but was:<600>` (el cupo cambió en la otra guía), AC5 `expected:<DeletedWithoutQuota> but
+  was:<Deleted>` (descontó de la guía que coincide por id local).
+- T21 (AC8) en verde desde el principio: `fromCompra` ya guardaba `compra.guiaSyncId ?: guia.syncId`. Se
+  queda como guarda; T28 lo cambia a `guia?.syncId ?: compra.guiaSyncId`, equivalente con la regla.
+- Verde: T22–T23 → 7 tests; T24–T27 → 69 con el formulario aparte (commit comprobado aislado); T28 → 73/73.
+- Orden: T26 (strings) se hizo en la fase de rojo, porque `Res.string.*` debe existir para compilar T18/T20.
+  El cambio de firma de `DeleteCompraUseCase` a `Result<DeleteCompraOutcome>` también, para que compilara
+  T17; el comportamiento (tienda sin guía) llegó en T25.
+- Nombres: los tests de este spec empiezan por `compra-guia-link` para no confundirse con los `AC8`/`AC9`/
+  `AC17` de `appstore-resubmission` en `CompraFormStateTest`.
+
+### 2026-12-08 — implement: decisiones menores
+
+- `CompraViewModel.deleteCompra`: con `DeletedWithoutQuota` el aviso sustituye al «Compra eliminada»
+  (un solo snackbar; el texto empieza por «Compra eliminada.»). `run` pasa a apoyarse en `launchOperation`.
+- `CompraFormScreen`: la línea de cupo se extrajo a `CompraQuotaInfo` (sin estado, con dos `@Preview`) y usa
+  el string existente `info_available_quota` en lugar del texto escrito a mano: ahora dice «… unidades».
+- `GuiaRepository.getGuiaBySyncId` (sin otros llamadores) pasa a ser el `guiaBySyncId` del puerto.
+- T35: `git diff fb5f616` de `shared/androidApp/iosApp` sin `BuildConfig`, tipo de build, launch arguments,
+  entorno, región ni fecha; solo coinciden las `@Preview`.
+
 ## Deuda de diseño
 
 ### 2026-12-08 — `gastado` es un contador guardado, no un valor derivado
