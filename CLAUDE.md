@@ -69,7 +69,8 @@ El build number lo calcula fastlane a partir de la tienda (último + 1).
   demo, lectura de launch arguments o variables de entorno, interruptores en runtime). Gatearlo en
   runtime no basta: si se compila, Apple lo ve. Ya provocó un rechazo 5.6.
 - El framework iOS que embebe Xcode se compila con `-PappBuildType=release` en Release (Run Script
-  del target). Sin eso `BUILD_TYPE` queda en `debug` y la app sirve anuncios de test.
+  del target). Esa propiedad decide en compilación qué ids de AdMob entran en `BuildConfig`: sin ella
+  el binario lleva los ids de test de Google y la app sirve anuncios de test.
 - `buildConfig { packageName(...) }` de `:shared` debe ser `al.ahgitdevelopment.municion.shared`:
   si coincide con el namespace de `:androidApp`, `mergeDexRelease` falla (solo en release).
 - Simulador iOS: se firma *ad hoc* (`CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = "-"` y
