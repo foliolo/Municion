@@ -175,3 +175,16 @@ Aprobado por el usuario con todas las recomendaciones: Q1 (bloquear guardar comp
 ## Gate tasks — 2026-12-08
 
 Aprobado por el usuario con las recomendaciones: D6 (la regla en un método por defecto de GuiaQuota sobre guiaBySyncId), D7 (buscar una compra huérfana en la cuenta demo; si no hay, no comprobado), T36 (ADR en docs/decisions/). T37 (simulador iOS) aprobada.
+
+## T37 — simulador iOS (iPhone 17 Pro Max, iOS 27.2), 2026-12-08
+
+- AC1, instalación limpia: guías 1–3. La compra Norma muestra «Available quota: 200 / 200 units». Al pasar de 40 a 41
+  unidades y guardar sale «Compra actualizada» y solo El Certero pasa de 40 a 41.
+- AC1, tras cerrar sesión y volver a entrar: Room renumera las guías a 4–5–6 y las compras siguen con `id_pos_guia`
+  1–2–3, que era el escenario del bug. La compra muestra su cupo (no «0 / 0»), se guarda de vuelta a 40 y El Certero
+  vuelve a 40. La cuenta demo queda como estaba.
+- AC12: una compra temporal de 5 uds. en tienda sobre Harry pasa su gastado de 50 a 55. Al borrarla sale «Compra
+  eliminada» y vuelve a 50.
+- D7 (AC5–AC7): no comprobado en dispositivo. La cuenta demo ya no tiene compras huérfanas (se borraron con tombstone
+  el 2026-12-07). Lo cubren T17, T18 y T20.
+- Los snackbars («Compra actualizada», «Compra eliminada») se ven: la duda del plan queda resuelta.
