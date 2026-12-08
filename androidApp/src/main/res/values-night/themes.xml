@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Same as the Compose theme background in dark mode (md_theme_dark_background). -->
-    <color name="splash_background">#141310</color>
+    <color name="window_background">#141310</color>
+
+    <style name="Theme.Municion" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
 </resources>

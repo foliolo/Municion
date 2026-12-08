@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Same as the Compose theme background (md_theme_light_background). -->
-    <color name="splash_background">#FDF9F3</color>
+    <color name="window_background">#FDF9F3</color>
+
+    <!-- App theme. The window background matches the Compose theme, so nothing lighter or darker
+         shows through before the first frame or while the window resizes (keyboard, rotation). -->
+    <style name="Theme.Municion" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
 
     <!-- Launch theme of MainActivity: the system splash (AndroidX SplashScreen API) stays until the
-         session is known, then switches to the regular theme (specs/arranque-sin-sesion). -->
+         session is known, then switches to the app theme (specs/arranque-sin-sesion). -->
     <style name="Theme.Municion.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
-        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
-        <item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item>
+        <item name="windowSplashScreenBackground">@color/window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Municion</item>
     </style>
 </resources>
