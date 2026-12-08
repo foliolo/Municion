@@ -239,6 +239,9 @@ platform :ios do
       skip_binary_upload: true,
       skip_metadata: false,
       skip_screenshots: skip_screenshots,
+      # Replace the version's screenshots instead of appending: deliver otherwise keeps the old
+      # ones (and fails past 10 per device size), which is how outdated screenshots stayed live.
+      overwrite_screenshots: !skip_screenshots,
       submit_for_review: false,
       automatic_release: false,
       precheck_include_in_app_purchases: false,
