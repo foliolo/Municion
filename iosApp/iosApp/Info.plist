@@ -11,8 +11,6 @@
 		<string>es</string>
 		<string>en</string>
 	</array>
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-8582752139018186~9726993961</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -24,18 +22,16 @@
 			</array>
 		</dict>
 	</array>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-8582752139018186~9726993961</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Se usa para crear en tu calendario los recordatorios de caducidad de tus licencias, y para borrarlos cuando editas o eliminas una licencia.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Se usa para adjuntar fotos a tus armas, licencias y compras.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Se usa para hacer fotos de tus armas, licencias y compras.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Se usa para adjuntar fotos a tus armas, licencias y compras.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Se usa para mostrar anuncios más relevantes.</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-	</array>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
@@ -239,5 +235,18 @@
 			<string>3qcr597p9d.skadnetwork</string>
 		</dict>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<false/>
+	</dict>
 </dict>
 </plist>
