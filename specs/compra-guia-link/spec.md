@@ -1,7 +1,7 @@
 # Spec — Enlace compra–guía estable entre dispositivos
 
 - Slug: `compra-guia-link`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: `n/a`
 - Tipo: bug
 - Plataformas: Android · iOS (reproducido en el simulador de iOS el 2026-12-07)

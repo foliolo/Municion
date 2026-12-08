@@ -1,7 +1,7 @@
 # Tareas — Enlace compra–guía estable entre dispositivos
 
 - Spec: `specs/compra-guia-link/spec.md` · Plan: `specs/compra-guia-link/plan.md` · Log: `specs/compra-guia-link/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Tests primero, en `shared/src/commonTest`; checks con `./scripts/sdd/gradle-signal.sh`. Todo en commonMain: compilar iOS.
 Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin ramas nuevas.

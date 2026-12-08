@@ -1,7 +1,7 @@
 # Plan — Enlace compra–guía estable entre dispositivos
 
 - Spec: `specs/compra-guia-link/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: Una regla única enlaza cada compra con su guía por `syncId` (derivado para compras antiguas). Los casos de uso
 y el formulario la usan a través de dos puertos nuevos. Sin migración Room, sin tocar parser, merge ni outbox.

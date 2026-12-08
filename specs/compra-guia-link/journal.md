@@ -150,6 +150,52 @@ externalizar. Este spec solo externaliza los textos nuevos. Disparador: cualquie
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-08
+
+Revisado sobre `0558e2b`, con el diff `177f5f0..2990776`. `appstore-resubmission` (`ba6ad7a`), el arreglo del
+calendario Android (`c445dd7`) y el Fastfile (`0558e2b`) no se tratan como alcance de este spec.
+
+- Checks, con `gradle-signal.sh`, todos en verde:
+  - `:shared:testAndroidHostTest --rerun`: 73 tests y 0 fallos. Este spec aporta 27: `CompraUseCasesTest` 14,
+    `CompraGuiaLinkTest` 5, `CompraFormStateTest` 4, `SyncIdGeneratorTest` 2 y `CompraDeleteNoticeTest` 2.
+  - `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64 --rerun` (6 avisos previos de
+    `getOrThrow`/`runCatching` sin usar, ninguno nuevo), `:androidApp:assembleDebug` y `:shared:ktlintCheck`.
+  - `spec-lint`: ok, 0 avisos.
+- Sync:
+  - Room sigue en la versión 33, sin cambios en entidades ni esquemas.
+  - En `data/sync/` solo se añade `CompraGuiaLink.kt` y `SyncIdGenerator.isDeterministic`. `TolerantParsers`,
+    `SyncOutboxDrainer`, `SyncOutboxEnqueuer` y `FirebaseDtos` no cambian.
+  - El formato de subida no cambia: `toCompra()` sigue escribiendo `idPosGuia` con el id local, y una compra
+    antigua editada sube además con `guiaSyncId`, que es lo que pide AC8.
+- Gastado: las tres escrituras pasan por `GuiaRepository.adjustGastado` (`:91-102`), por `syncId` y con
+  mínimo 0, igual que el antiguo `decrementGastado`. `UpdateCompraUseCase` resuelve la guía por `newCompra`,
+  que lleva el `syncId` de la guía que el formulario resolvió para la compra original: es la misma guía.
+- Trazabilidad por criterio:
+  - AC1 → `GuiaQuota.kt:13` y `CompraFormViewModel.kt:77` (tests `CompraUseCasesTest` AC1 y
+    `CompraFormStateTest` AC1). Se vio en el simulador (T37).
+  - AC2 y AC3 → `CompraGuiaLink.kt:17-23` y `SyncIdGenerator.kt:44` (`CompraGuiaLinkTest`, `SyncIdGeneratorTest`).
+  - AC4 → `CreateCompraUseCase.kt:29/41` y `UpdateCompraUseCase.kt:21/53` (`CompraUseCasesTest` AC4).
+  - AC5 → `DeleteCompraUseCase.kt:33-40`, `CompraViewModel.kt:59-64/100` y `ComprasScreen.kt:68-73`
+    (`CompraUseCasesTest` AC5, `CompraDeleteNoticeTest`).
+  - AC6 → `CompraFormState.kt:112` y `CompraFormScreen.kt:200-218`, con dos `@Preview`. AC7 →
+    `CompraFormState.kt:69` y `CompraFormViewModel.kt:110`. AC8 → `CompraFormState.kt:111`.
+  - AC9–AC13 → caracterización R1 en `CompraUseCasesTest`. AC12 también se vio en el simulador (T37).
+  - R1 → `di/Modules.kt` (`bind GuiaQuota`/`bind CompraStore`). R2 → métodos quitados de `CompraDao` y `GuiaDao`,
+    sin llamadores.
+- Diseño:
+  - Sin `shortcut:`, `runBlocking`/`GlobalScope`, colores fijos, ramas por entorno (5.6) ni código generado
+    editado. No se borra ni debilita ningún test.
+  - Strings emparejadas en `values/` y `values-en/` (D5).
+- Observación, no bloqueante: `CompraViewModel.deleteNotice` es un `StateFlow`. Si se borra una segunda compra
+  sin guía mientras sigue visible el aviso de la primera, el valor no cambia y ese borrado no muestra mensaje
+  propio. Es el mismo texto que ya está en pantalla. Arreglo de una línea: poner el aviso a `null` al empezar
+  `deleteCompra`.
+- No comprobado:
+  - AC5–AC7 en el dispositivo (D7): la cuenta demo no tiene compras sin guía. Los cubren T17, T18 y T20.
+  - Que `CompraFormViewModel.save` corte con `saveBlocker`: solo se ve leyendo el código, porque los VMs no se
+    instancian en test.
+- No se añaden tareas. Veredicto: convergido. `spec.md`, `plan.md` y `tasks.md` pasan a `implementado`.
+
 ## Excepciones
 
 <Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del
