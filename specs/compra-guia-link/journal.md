@@ -234,3 +234,7 @@ Aprobado por el usuario con las recomendaciones: D6 (la regla en un método por 
 - D7 (AC5–AC7): no comprobado en dispositivo. La cuenta demo ya no tiene compras huérfanas (se borraron con tombstone
   el 2026-12-07). Lo cubren T17, T18 y T20.
 - Los snackbars («Compra actualizada», «Compra eliminada») se ven: la duda del plan queda resuelta.
+
+## Arreglo tras converge — 2026-12-08
+
+- «Estaría bien» 1: `CompraViewModel.deleteCompra` limpia `_deleteNotice` antes de borrar, para que un segundo borrado sin guía vuelva a mostrar el aviso (StateFlow descarta valores iguales). Sin test de host: los ViewModels no se instancian en `commonTest`; verificado leyendo el código.

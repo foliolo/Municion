@@ -58,6 +58,9 @@ class CompraViewModel(
 
     fun deleteCompra(compra: Compra) =
         launchOperation {
+            // StateFlow drops equal values: clear the previous notice so deleting a second purchase
+            // without its guía shows the message again instead of being silently swallowed.
+            _deleteNotice.value = null
             val notice = deleteCompraUseCase(compra, currentUserId.currentUserId()).getOrThrow().notice()
             _deleteNotice.value = notice
             if (notice == null) EntityUiState.Success("Compra eliminada") else EntityUiState.Idle
