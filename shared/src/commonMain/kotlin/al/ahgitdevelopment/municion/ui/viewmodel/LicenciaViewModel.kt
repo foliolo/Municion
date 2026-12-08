@@ -20,9 +20,10 @@ class LicenciaViewModel(
     private val crashReporter: CrashReporter,
     private val licenseReminders: LicenseReminders,
 ) : ViewModel() {
-    val licencias: StateFlow<List<Licencia>> =
+    /** `null` until the database answers for the first time: the list must not look empty before. */
+    val licencias: StateFlow<List<Licencia>?> =
         licenciaRepository.licencias
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val needsAttentionCount: StateFlow<Int> =
         licenciaRepository.needsAttentionCount

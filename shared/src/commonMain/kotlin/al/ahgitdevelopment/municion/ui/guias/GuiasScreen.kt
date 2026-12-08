@@ -10,7 +10,7 @@ import al.ahgitdevelopment.municion.resources.dialog_delete_guide_title
 import al.ahgitdevelopment.municion.resources.empty_no_guides
 import al.ahgitdevelopment.municion.ui.components.DataQualityBanner
 import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
-import al.ahgitdevelopment.municion.ui.components.EmptyState
+import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
 import al.ahgitdevelopment.municion.ui.viewmodel.GuiaViewModel
@@ -86,7 +86,7 @@ fun GuiasContent(
 
 @Composable
 fun GuiasListContent(
-    guias: List<Guia>,
+    guias: List<Guia>?,
     onItemClick: (Guia) -> Unit,
     onDeleteClick: (Guia) -> Unit,
     onImageClick: ((String) -> Unit)? = null,
@@ -94,9 +94,7 @@ fun GuiasListContent(
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    if (guias.isEmpty()) {
-        EmptyState(message = stringResource(Res.string.empty_no_guides), modifier = modifier.fillMaxSize())
-    } else {
+    ListPhaseContent(items = guias, emptyMessage = stringResource(Res.string.empty_no_guides), modifier = modifier) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
@@ -106,7 +104,7 @@ fun GuiasListContent(
                     DataQualityBanner(count = needsAttentionCount, entityLabel = "guía")
                 }
             }
-            itemsWithNativeAds(items = guias, nativeAds = nativeAds, key = { it.id }) { guia ->
+            itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { guia ->
                 GuiaItem(
                     guia = guia,
                     onClick = { onItemClick(guia) },

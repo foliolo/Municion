@@ -10,7 +10,7 @@ import al.ahgitdevelopment.municion.resources.dialog_delete_purchase_title
 import al.ahgitdevelopment.municion.resources.empty_no_purchases
 import al.ahgitdevelopment.municion.ui.components.DataQualityBanner
 import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
-import al.ahgitdevelopment.municion.ui.components.EmptyState
+import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.viewmodel.CompraViewModel
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
@@ -95,7 +95,7 @@ fun ComprasContent(
 
 @Composable
 fun ComprasListContent(
-    compras: List<Compra>,
+    compras: List<Compra>?,
     onItemClick: (Compra) -> Unit,
     onDeleteClick: (Compra) -> Unit,
     onImageClick: (String) -> Unit = {},
@@ -103,9 +103,7 @@ fun ComprasListContent(
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    if (compras.isEmpty()) {
-        EmptyState(message = stringResource(Res.string.empty_no_purchases), modifier = modifier.fillMaxSize())
-    } else {
+    ListPhaseContent(items = compras, emptyMessage = stringResource(Res.string.empty_no_purchases), modifier = modifier) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
@@ -115,7 +113,7 @@ fun ComprasListContent(
                     DataQualityBanner(count = needsAttentionCount, entityLabel = "compra")
                 }
             }
-            itemsWithNativeAds(items = compras, nativeAds = nativeAds, key = { it.id }) { compra ->
+            itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { compra ->
                 CompraItem(
                     compra = compra,
                     onClick = { onItemClick(compra) },

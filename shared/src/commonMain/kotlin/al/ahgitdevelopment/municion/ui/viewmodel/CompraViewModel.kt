@@ -28,9 +28,10 @@ class CompraViewModel(
     private val currentUserId: CurrentUserIdProvider,
     private val crashReporter: CrashReporter,
 ) : ViewModel() {
-    val compras: StateFlow<List<Compra>> =
+    /** `null` until the database answers for the first time: the list must not look empty before. */
+    val compras: StateFlow<List<Compra>?> =
         compraRepository.compras
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val needsAttentionCount: StateFlow<Int> =
         compraRepository.needsAttentionCount

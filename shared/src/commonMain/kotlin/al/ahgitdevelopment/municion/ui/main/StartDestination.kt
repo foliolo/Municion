@@ -18,3 +18,12 @@ fun startDestinationFor(gate: AuthGate): Route? =
         AuthGate.NEEDS_MIGRATION -> Migration
         AuthGate.SIGNED_IN -> Licencias
     }
+
+/**
+ * Root screen to navigate to when the session gate goes from [previous] to [current], or `null` to
+ * stay put. The gate that chose the start destination must not navigate again.
+ */
+fun rootNavigationFor(
+    previous: AuthGate,
+    current: AuthGate,
+): Route? = if (previous == current) null else startDestinationFor(current)

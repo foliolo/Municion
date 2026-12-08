@@ -6,11 +6,13 @@ import al.ahgitdevelopment.municion.resources.section_competiciones_title
 import al.ahgitdevelopment.municion.resources.section_compras_title
 import al.ahgitdevelopment.municion.resources.section_guias_title
 import al.ahgitdevelopment.municion.resources.section_licencias_title
+import al.ahgitdevelopment.municion.ui.main.routeName
 import al.ahgitdevelopment.municion.ui.navigation.Compras
 import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.Route
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
@@ -28,9 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -52,9 +52,17 @@ data class BottomNavItem(
     val label: StringResource,
 )
 
-/** Bottom navigation with the four main tabs. Hidden on form/settings screens. */
+/**
+ * Bottom navigation with the four main tabs. Stateless: MainScreen decides when it is shown
+ * (`chromeFor`) and which route is current, so the bar is complete on the very first frame instead
+ * of waiting for the NavController to report its first entry.
+ */
 @Composable
-fun MunicionBottomBar(navController: NavHostController) {
+fun MunicionBottomBar(
+    currentRoute: String?,
+    onTabClick: (Route) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val items =
         listOf(
             BottomNavItem(Licencias, IconSource.Vector(Icons.Default.Badge), Res.string.section_licencias_title),
@@ -63,12 +71,8 @@ fun MunicionBottomBar(navController: NavHostController) {
             BottomNavItem(Tiradas, IconSource.Drawable(Res.drawable.outline_social_leaderboard_24), Res.string.section_competiciones_title),
         )
 
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-    val showBottomBar = items.any { it.route::class.qualifiedName == currentRoute }
-    if (!showBottomBar) return
-
     NavigationBar(
+        modifier = modifier,
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         windowInsets = NavigationBarDefaults.windowInsets,
@@ -84,14 +88,8 @@ fun MunicionBottomBar(navController: NavHostController) {
                 label = {
                     Text(stringResource(item.label), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 },
-                selected = currentRoute == item.route::class.qualifiedName,
-                onClick = {
-                    navController.navigate(item.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                selected = currentRoute == item.route.routeName,
+                onClick = { onTabClick(item.route) },
                 colors =
                     NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -102,5 +100,13 @@ fun MunicionBottomBar(navController: NavHostController) {
                     ),
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewMunicionBottomBar() {
+    MunicionTheme {
+        MunicionBottomBar(currentRoute = Guias.routeName, onTabClick = {})
     }
 }

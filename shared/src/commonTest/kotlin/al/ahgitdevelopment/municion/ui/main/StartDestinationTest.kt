@@ -40,4 +40,20 @@ class StartDestinationTest {
     fun `AC3 a legacy anonymous account starts on migration`() {
         assertEquals(Migration, startDestinationFor(AuthGate.NEEDS_MIGRATION))
     }
+
+    @Test
+    fun `AC9 the gate that chose the start destination does not navigate again`() {
+        AuthGate.entries.forEach { gate -> assertNull(rootNavigationFor(previous = gate, current = gate), "$gate") }
+    }
+
+    @Test
+    fun `AC13 signing in navigates once to licencias`() {
+        assertEquals(Licencias, rootNavigationFor(previous = AuthGate.SIGNED_OUT, current = AuthGate.SIGNED_IN))
+        assertEquals(Licencias, rootNavigationFor(previous = AuthGate.NEEDS_MIGRATION, current = AuthGate.SIGNED_IN))
+    }
+
+    @Test
+    fun `AC13 signing out navigates once to login`() {
+        assertEquals(Login, rootNavigationFor(previous = AuthGate.SIGNED_IN, current = AuthGate.SIGNED_OUT))
+    }
 }

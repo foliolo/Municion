@@ -10,7 +10,7 @@ import al.ahgitdevelopment.municion.resources.dialog_delete_competition_title
 import al.ahgitdevelopment.municion.resources.empty_no_competitions
 import al.ahgitdevelopment.municion.ui.components.DataQualityBanner
 import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
-import al.ahgitdevelopment.municion.ui.components.EmptyState
+import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
 import al.ahgitdevelopment.municion.ui.viewmodel.TiradaViewModel
@@ -86,16 +86,14 @@ fun TiradasContent(
 
 @Composable
 fun TiradasListContent(
-    tiradas: List<Tirada>,
+    tiradas: List<Tirada>?,
     onItemClick: (Tirada) -> Unit,
     onDeleteClick: (Tirada) -> Unit,
     nativeAds: List<NativeAdHandle> = emptyList(),
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    if (tiradas.isEmpty()) {
-        EmptyState(message = stringResource(Res.string.empty_no_competitions), modifier = modifier.fillMaxSize())
-    } else {
+    ListPhaseContent(items = tiradas, emptyMessage = stringResource(Res.string.empty_no_competitions), modifier = modifier) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
@@ -105,7 +103,7 @@ fun TiradasListContent(
                     DataQualityBanner(count = needsAttentionCount, entityLabel = "tirada")
                 }
             }
-            itemsWithNativeAds(items = tiradas, nativeAds = nativeAds, key = { it.id }) { tirada ->
+            itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { tirada ->
                 TiradaItem(
                     tirada = tirada,
                     onClick = { onItemClick(tirada) },

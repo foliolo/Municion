@@ -1,25 +1,20 @@
 package al.ahgitdevelopment.municion.ui.main
 
 import al.ahgitdevelopment.municion.ads.AdaptiveBanner
-import al.ahgitdevelopment.municion.auth.AuthViewModel
+import al.ahgitdevelopment.municion.auth.AuthGate
 import al.ahgitdevelopment.municion.ui.components.MunicionBottomBar
 import al.ahgitdevelopment.municion.ui.components.MunicionFAB
 import al.ahgitdevelopment.municion.ui.components.MunicionTopBar
 import al.ahgitdevelopment.municion.ui.compras.GuiaSelectionDialog
 import al.ahgitdevelopment.municion.ui.guias.LicenciaSelectionDialog
 import al.ahgitdevelopment.municion.ui.navigation.CompraForm
-import al.ahgitdevelopment.municion.ui.navigation.Compras
 import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
-import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
-import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.Login
-import al.ahgitdevelopment.municion.ui.navigation.Migration
 import al.ahgitdevelopment.municion.ui.navigation.MunicionNavHost
 import al.ahgitdevelopment.municion.ui.navigation.Route
 import al.ahgitdevelopment.municion.ui.navigation.Settings
 import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
-import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import al.ahgitdevelopment.municion.ui.viewmodel.GuiaViewModel
 import al.ahgitdevelopment.municion.ui.viewmodel.MainViewModel
 import androidx.compose.animation.AnimatedVisibility
@@ -43,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -55,14 +51,14 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @Composable
 fun MainScreen(
-    authState: AuthViewModel.AuthState,
+    gate: AuthGate,
     navController: NavHostController = rememberNavController(),
     viewModel: MainViewModel = koinViewModel(),
     guiaViewModel: GuiaViewModel = koinViewModel(),
 ) {
     // Computed once from the resolved session: App only composes MainScreen after it is known, and
     // later login/logout transitions go through the LaunchedEffect below. Login is a safe fallback.
-    val startDestination: Route = remember { startDestinationFor(authState.gate) ?: Login }
+    val startDestination: Route = remember { startDestinationFor(gate) ?: Login }
 
     val scope = rememberCoroutineScope()
     val syncState by viewModel.syncState.collectAsStateWithLifecycle()
@@ -70,39 +66,33 @@ fun MainScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
+    // Until the NavController reports its first entry, what is on screen is the start destination:
+    // the chrome must match it from the very first frame.
+    val currentRoute = navBackStackEntry?.destination?.route ?: startDestination.routeName
 
     var formSaveCallback by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showLicenciaDialog by remember { mutableStateOf(false) }
     var showGuiaDialog by remember { mutableStateOf(false) }
 
     val licencias by guiaViewModel.licencias.collectAsStateWithLifecycle()
-    val guias by guiaViewModel.guias.collectAsStateWithLifecycle()
+    val loadedGuias by guiaViewModel.guias.collectAsStateWithLifecycle()
+    val guias = loadedGuias.orEmpty()
 
-    // Auth-driven navigation (login / logout / migration).
-    LaunchedEffect(authState) {
-        when (authState) {
-            is AuthViewModel.AuthState.NotAuthenticated, is AuthViewModel.AuthState.Error ->
-                navController.navigate(Login) { popUpTo(0) { inclusive = true } }
-            is AuthViewModel.AuthState.RequiresMigration ->
-                navController.navigate(Migration) { popUpTo(0) { inclusive = true } }
-            is AuthViewModel.AuthState.Authenticated -> {
-                val r = navController.currentDestination?.route
-                if (r == Login::class.qualifiedName || r == Migration::class.qualifiedName) {
-                    navController.navigate(Licencias) { popUpTo(0) { inclusive = true } }
-                }
-                viewModel.initSync()
-            }
-            else -> Unit
-        }
+    // Auth-driven navigation (login / logout / migration), only when the gate CHANGES. The gate that
+    // chose the start destination is already on screen: navigating to it again rebuilt the login
+    // behind a blank frame.
+    var routedGate by remember { mutableStateOf(gate) }
+    LaunchedEffect(gate) {
+        val root = rootNavigationFor(previous = routedGate, current = gate)
+        routedGate = gate
+        if (root != null) navController.navigate(root) { popUpTo(0) { inclusive = true } }
+    }
+    // Initial sync when a signed-in session starts: at launch, or right after signing in.
+    LaunchedEffect(gate) {
+        if (gate == AuthGate.SIGNED_IN) viewModel.initSync()
     }
 
-    val isAuthScreen = currentRoute in authScreenRoutes
-    val showTopBar = !isAuthScreen
-    val showBottomBar = currentRoute in listScreenRoutes
-    val showFab =
-        !isAuthScreen &&
-            (currentRoute in listScreenRoutes || formSaveCallback != null)
+    val chrome = chromeFor(currentRoute, hasSaveCallback = formSaveCallback != null, showAds = showAds)
 
     if (showLicenciaDialog) {
         LicenciaSelectionDialog(
@@ -137,7 +127,7 @@ fun MainScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            if (showTopBar) {
+            if (chrome.topBar) {
                 MunicionTopBar(
                     currentRoute = currentRoute,
                     syncState = syncState,
@@ -151,7 +141,7 @@ fun MainScreen(
             Column {
                 // Single persistent banner above the bottom nav, shown everywhere except the auth flow
                 // (Login/Migration) and gated by the remove-ads entitlement.
-                if (!isAuthScreen && showAds) {
+                if (chrome.banner) {
                     // The bottom nav consumes the navigation-bar inset; when it is hidden (settings/forms)
                     // the banner is the bottom-most element and must apply the inset itself, otherwise the
                     // system 3-button nav bar draws on top of it.
@@ -159,20 +149,29 @@ fun MainScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .then(if (showBottomBar) Modifier else Modifier.navigationBarsPadding()),
+                                .then(if (chrome.bottomBar) Modifier else Modifier.navigationBarsPadding()),
                     )
                 }
                 AnimatedVisibility(
-                    visible = showBottomBar,
+                    visible = chrome.bottomBar,
                     enter = slideInVertically(initialOffsetY = { it }),
                     exit = slideOutVertically(targetOffsetY = { it }),
                 ) {
-                    MunicionBottomBar(navController = navController)
+                    MunicionBottomBar(
+                        currentRoute = currentRoute,
+                        onTabClick = { tab ->
+                            navController.navigate(tab) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                    )
                 }
             }
         },
         floatingActionButton = {
-            if (showFab) {
+            if (chrome.fab) {
                 MunicionFAB(
                     currentRoute = currentRoute,
                     onAddLicencia = { navController.navigate(LicenciaForm()) },
@@ -208,12 +207,3 @@ fun MainScreen(
         )
     }
 }
-
-private val authScreenRoutes = setOf(Login::class.qualifiedName, Migration::class.qualifiedName)
-private val listScreenRoutes =
-    setOf(
-        Licencias::class.qualifiedName,
-        Guias::class.qualifiedName,
-        Compras::class.qualifiedName,
-        Tiradas::class.qualifiedName,
-    )

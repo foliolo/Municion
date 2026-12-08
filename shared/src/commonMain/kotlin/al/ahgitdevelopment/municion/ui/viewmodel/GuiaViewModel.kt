@@ -25,9 +25,10 @@ class GuiaViewModel(
     private val currentUserId: CurrentUserIdProvider,
     private val crashReporter: CrashReporter,
 ) : ViewModel() {
-    val guias: StateFlow<List<Guia>> =
+    /** `null` until the database answers for the first time: the list must not look empty before. */
+    val guias: StateFlow<List<Guia>?> =
         guiaRepository.guias
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val needsAttentionCount: StateFlow<Int> =
         guiaRepository.needsAttentionCount

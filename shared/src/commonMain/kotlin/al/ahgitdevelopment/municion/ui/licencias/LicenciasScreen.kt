@@ -10,7 +10,7 @@ import al.ahgitdevelopment.municion.resources.dialog_delete_license_title
 import al.ahgitdevelopment.municion.resources.empty_no_licenses
 import al.ahgitdevelopment.municion.ui.components.DataQualityBanner
 import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
-import al.ahgitdevelopment.municion.ui.components.EmptyState
+import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
 import al.ahgitdevelopment.municion.ui.viewmodel.LicenciaViewModel
@@ -86,16 +86,14 @@ fun LicenciasContent(
 
 @Composable
 fun LicenciasListContent(
-    licencias: List<Licencia>,
+    licencias: List<Licencia>?,
     onItemClick: (Licencia) -> Unit,
     onDeleteClick: (Licencia) -> Unit,
     nativeAds: List<NativeAdHandle> = emptyList(),
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    if (licencias.isEmpty()) {
-        EmptyState(message = stringResource(Res.string.empty_no_licenses), modifier = modifier.fillMaxSize())
-    } else {
+    ListPhaseContent(items = licencias, emptyMessage = stringResource(Res.string.empty_no_licenses), modifier = modifier) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
@@ -105,7 +103,7 @@ fun LicenciasListContent(
                     DataQualityBanner(count = needsAttentionCount, entityLabel = "licencia")
                 }
             }
-            itemsWithNativeAds(items = licencias, nativeAds = nativeAds, key = { it.id }) { licencia ->
+            itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { licencia ->
                 LicenciaItem(
                     licencia = licencia,
                     onClick = { onItemClick(licencia) },

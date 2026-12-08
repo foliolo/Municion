@@ -18,9 +18,10 @@ class TiradaViewModel(
     private val currentUserId: CurrentUserIdProvider,
     private val crashReporter: CrashReporter,
 ) : ViewModel() {
-    val tiradas: StateFlow<List<Tirada>> =
+    /** `null` until the database answers for the first time: the list must not look empty before. */
+    val tiradas: StateFlow<List<Tirada>?> =
         tiradaRepository.tiradas
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val needsAttentionCount: StateFlow<Int> =
         tiradaRepository.needsAttentionCount

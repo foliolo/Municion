@@ -26,7 +26,7 @@ fun App() {
         if (authState.gate == AuthGate.UNKNOWN) {
             StartupScreen()
         } else {
-            MainScreen(authState = authState)
+            MainScreen(gate = authState.gate)
         }
     }
 }
