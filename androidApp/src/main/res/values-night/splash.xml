@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as the Compose theme background in dark mode (md_theme_dark_background). -->
+    <color name="splash_background">#141310</color>
+</resources>

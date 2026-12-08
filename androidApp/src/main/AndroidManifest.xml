@@ -38,6 +38,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.Municion.Starting"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

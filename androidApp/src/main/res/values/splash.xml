@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as the Compose theme background (md_theme_light_background). -->
+    <color name="splash_background">#FDF9F3</color>
+
+    <!-- Launch theme of MainActivity: the system splash (AndroidX SplashScreen API) stays until the
+         session is known, then switches to the regular theme (specs/arranque-sin-sesion). -->
+    <style name="Theme.Municion.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item>
+    </style>
+</resources>

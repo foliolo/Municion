@@ -108,6 +108,8 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    // System splash kept on screen until the session is known (specs/arranque-sin-sesion).
+    implementation(libs.androidx.core.splashscreen)
 
     // Koin BOM aligns koin-android's version (the catalog entry is versionless).
     implementation(project.dependencies.platform(libs.koin.bom))
