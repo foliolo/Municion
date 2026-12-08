@@ -11,13 +11,13 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [x] T2 Comprobar A2 con `git log -S guiaSyncId`; resultado en `journal.md`
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
-- [ ] T3 Puertos `domain/usecase/GuiaQuota.kt` (`guiaOf`, `adjustGastado`) y `domain/usecase/CompraStore.kt` → R1
-- [ ] T4 `GuiaRepository`: `guiaOf` por `idPosGuia` como hoy, `adjustGastado` por `syncId` con mínimo 0; `CompraRepository` implementa `CompraStore` → R1
-- [ ] T5 `di/Modules.kt`: `bind GuiaQuota::class` y `bind CompraStore::class` → R1
-- [ ] T6 `commonTest/fakes/FakeGuiaQuota.kt` y `FakeCompraStore.kt`; el fake resuelve por id local, como hoy → R1
-- [ ] T7 `CompraUseCasesTest` de caracterización: crear en tienda descuenta y rechaza el exceso; campo de tiro no toca cupo → R1, AC9, AC10
-- [ ] T8 `CompraUseCasesTest` de caracterización: cuatro transiciones al editar; borrar devuelve unidades; guía borrada como hoy → R1, AC11, AC12, AC13
-- [ ] T9 Los tres casos de uso dependen solo de los puertos; T7–T8 verdes; commit propio → R1
+- [x] T3 Puertos `domain/usecase/GuiaQuota.kt` (`guiaOf`, `adjustGastado`) y `domain/usecase/CompraStore.kt` → R1
+- [x] T4 `GuiaRepository`: `guiaOf` por `idPosGuia` como hoy, `adjustGastado` por `syncId` con mínimo 0; `CompraRepository` implementa `CompraStore` → R1
+- [x] T5 `di/Modules.kt`: `bind GuiaQuota::class` y `bind CompraStore::class` → R1
+- [x] T6 `commonTest/fakes/FakeGuiaQuota.kt` y `FakeCompraStore.kt`; el fake resuelve por id local, como hoy → R1
+- [x] T7 `CompraUseCasesTest` de caracterización: crear en tienda descuenta y rechaza el exceso; campo de tiro no toca cupo → R1, AC9, AC10
+- [x] T8 `CompraUseCasesTest` de caracterización: cuatro transiciones al editar; borrar devuelve unidades; guía borrada como hoy → R1, AC11, AC12, AC13
+- [x] T9 Los tres casos de uso dependen solo de los puertos; T7–T8 verdes; commit propio → R1
 - [ ] T10 Quitar `GuiaRepository.increment/decrementGastado` y las consultas de R2, tras confirmar cero llamadores; commit propio → R1, R2
 
 ## Fase 3 — Tests (rojo)

@@ -1,8 +1,6 @@
 package al.ahgitdevelopment.municion.domain.usecase
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
-import al.ahgitdevelopment.municion.data.repository.CompraRepository
-import al.ahgitdevelopment.municion.data.repository.GuiaRepository
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 
 /**
@@ -12,8 +10,8 @@ import al.ahgitdevelopment.municion.firebase.CrashReporter
  * bought AT THE SHOOTING RANGE (campo de tiro) does not (consumed on site).
  */
 class CreateCompraUseCase(
-    private val compraRepository: CompraRepository,
-    private val guiaRepository: GuiaRepository,
+    private val compraStore: CompraStore,
+    private val guiaQuota: GuiaQuota,
     private val crashReporter: CrashReporter,
 ) {
     companion object {
@@ -28,7 +26,7 @@ class CreateCompraUseCase(
     ): Result<Long> =
         try {
             val guia =
-                guiaRepository.getGuiaById(compra.idPosGuia)
+                guiaQuota.guiaOf(compra)
                     ?: return Result.failure(IllegalArgumentException("Guía no encontrada: ${compra.idPosGuia}"))
 
             val contabilizaCupo = !isCompraCampoTiro(compra.tienda)
@@ -38,9 +36,9 @@ class CreateCompraUseCase(
                 )
             }
 
-            val compraId = compraRepository.saveCompra(compra, userId).getOrThrow()
+            val compraId = compraStore.saveCompra(compra, userId).getOrThrow()
             if (contabilizaCupo) {
-                guiaRepository.incrementGastado(guia.id, compra.unidades, userId).getOrThrow()
+                guiaQuota.adjustGastado(guia.syncId, compra.unidades, userId).getOrThrow()
             }
             Result.success(compraId)
         } catch (e: Exception) {

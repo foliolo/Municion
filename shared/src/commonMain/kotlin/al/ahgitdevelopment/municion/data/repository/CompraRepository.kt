@@ -8,6 +8,7 @@ import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
 import al.ahgitdevelopment.municion.data.sync.SyncScheduler
 import al.ahgitdevelopment.municion.data.sync.TolerantParsers
+import al.ahgitdevelopment.municion.domain.usecase.CompraStore
 import al.ahgitdevelopment.municion.domain.usecase.ParseError
 import al.ahgitdevelopment.municion.domain.usecase.SyncResultWithErrors
 import al.ahgitdevelopment.municion.firebase.CrashReporter
@@ -21,7 +22,7 @@ class CompraRepository(
     private val rtdb: MunicionRtdbDatasource,
     private val crashReporter: CrashReporter,
     private val syncScheduler: SyncScheduler,
-) {
+) : CompraStore {
     val compras: Flow<List<Compra>> = compraDao.getAllComprasFlow()
     val needsAttentionCount: Flow<Int> = compraDao.countNeedsAttentionFlow()
 
@@ -31,9 +32,9 @@ class CompraRepository(
 
     suspend fun getCompraBySyncId(syncId: String): Compra? = compraDao.getCompraBySyncId(syncId)
 
-    suspend fun saveCompra(
+    override suspend fun saveCompra(
         compra: Compra,
-        userId: String? = null,
+        userId: String?,
     ): Result<Long> =
         runCatching {
             val stamped =
@@ -49,9 +50,9 @@ class CompraRepository(
             rowId
         }.onFailure { crashReporter.recordException(it) }
 
-    suspend fun updateCompra(
+    override suspend fun updateCompra(
         compra: Compra,
-        userId: String? = null,
+        userId: String?,
     ): Result<Unit> =
         runCatching {
             val stamped =
@@ -64,9 +65,9 @@ class CompraRepository(
             syncScheduler.requestImmediateDrain()
         }.onFailure { crashReporter.recordException(it) }
 
-    suspend fun deleteCompra(
+    override suspend fun deleteCompra(
         compra: Compra,
-        userId: String? = null,
+        userId: String?,
     ): Result<Unit> =
         runCatching {
             val now = nowMillis()

@@ -19,9 +19,11 @@ import al.ahgitdevelopment.municion.data.sync.SyncOutboxDrainer
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
 import al.ahgitdevelopment.municion.domain.usecase.AccountGateway
 import al.ahgitdevelopment.municion.domain.usecase.ClearLocalDataUseCase
+import al.ahgitdevelopment.municion.domain.usecase.CompraStore
 import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteAccountUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteCompraUseCase
+import al.ahgitdevelopment.municion.domain.usecase.GuiaQuota
 import al.ahgitdevelopment.municion.domain.usecase.LicenseReminders
 import al.ahgitdevelopment.municion.domain.usecase.ReminderTitles
 import al.ahgitdevelopment.municion.domain.usecase.SyncDataUseCase
@@ -94,8 +96,8 @@ val dataModule =
         // Repositories
         singleOf(::FirebaseImageStorageRepository) bind ImageStorageRepository::class
         singleOf(::LicenciaRepository)
-        singleOf(::GuiaRepository)
-        singleOf(::CompraRepository)
+        singleOf(::GuiaRepository) bind GuiaQuota::class
+        singleOf(::CompraRepository) bind CompraStore::class
         singleOf(::TiradaRepository)
 
         // Use cases

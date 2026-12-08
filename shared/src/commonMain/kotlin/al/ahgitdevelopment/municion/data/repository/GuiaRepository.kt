@@ -2,12 +2,14 @@ package al.ahgitdevelopment.municion.data.repository
 
 import al.ahgitdevelopment.municion.data.local.room.dao.GuiaDao
 import al.ahgitdevelopment.municion.data.local.room.dao.SyncOperationDao
+import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
 import al.ahgitdevelopment.municion.data.sync.SyncScheduler
 import al.ahgitdevelopment.municion.data.sync.TolerantParsers
+import al.ahgitdevelopment.municion.domain.usecase.GuiaQuota
 import al.ahgitdevelopment.municion.domain.usecase.ParseError
 import al.ahgitdevelopment.municion.domain.usecase.SyncResultWithErrors
 import al.ahgitdevelopment.municion.firebase.CrashReporter
@@ -21,7 +23,7 @@ class GuiaRepository(
     private val rtdb: MunicionRtdbDatasource,
     private val crashReporter: CrashReporter,
     private val syncScheduler: SyncScheduler,
-) {
+) : GuiaQuota {
     val guias: Flow<List<Guia>> = guiaDao.getAllGuiasFlow()
     val needsAttentionCount: Flow<Int> = guiaDao.countNeedsAttentionFlow()
 
@@ -83,6 +85,22 @@ class GuiaRepository(
                 )
             guiaDao.update(tombstoned)
             enqueuer.enqueueUpsert(tombstoned, userId)
+            syncScheduler.requestImmediateDrain()
+        }.onFailure { crashReporter.recordException(it) }
+
+    override suspend fun guiaOf(compra: Compra): Guia? = guiaDao.getGuiaById(compra.idPosGuia)
+
+    /** Adjusts the spent quota by [delta], never below zero, and re-enqueues the updated guía. */
+    override suspend fun adjustGastado(
+        guiaSyncId: String,
+        delta: Int,
+        userId: String?,
+    ): Result<Unit> =
+        runCatching {
+            val guia = guiaDao.getGuiaBySyncId(guiaSyncId) ?: error("Guía no encontrada: $guiaSyncId")
+            val updated = guia.copy(gastado = (guia.gastado + delta).coerceAtLeast(0), updatedAt = nowMillis())
+            guiaDao.update(updated)
+            enqueuer.enqueueUpsert(updated, userId)
             syncScheduler.requestImmediateDrain()
         }.onFailure { crashReporter.recordException(it) }
 
