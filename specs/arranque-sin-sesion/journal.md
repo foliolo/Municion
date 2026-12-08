@@ -54,3 +54,7 @@ Diseño aprobado por el usuario («Me parece buena propuesta. Impleméntala y co
 
 - T1 rojo: 6 tests de `StartDestinationTest` fallan con `NotImplementedError` (declaraciones vacías). T2 verde: 82/82.
 - T3–T6 hechos; T7: ktlint, `testAndroidHostTest --rerun` (82), Android, iOS (`--rerun`), `assembleDebug` y build de simulador sin parámetros OK; la app iOS lleva `UILaunchScreen` con `LaunchBackground` y `LaunchLogo` en `Assets.car`.
+
+## T8 — simulador iOS (iPhone 17 Pro Max, iOS 27.2), 2026-12-08
+
+Instalación limpia sin sesión (llavero del simulador reseteado). Vídeo del arranque muestreado cada 100 ms (74 fotogramas): ninguno tiene la barra superior ni la navegación inferior verdes de las listas (AC1, AC2). Secuencia: inicio → launch screen (fondo crema, logo redondeado centrado) → `StartupScreen` idéntica → login (AC5). En modo oscuro el arranque usa el fondo `#141310` (AC6). En el simulador en frío (Debug), la pantalla de arranque dura unos 4 s hasta que Firebase responde. AC8 (volver de segundo plano) no se ha probado en dispositivo: el gate nunca vuelve a UNKNOWN tras resolverse. T9 (Android físico) lo verifica el usuario.

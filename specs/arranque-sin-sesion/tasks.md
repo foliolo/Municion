@@ -10,5 +10,5 @@
 - [x] T5 Android: `core-splashscreen`, `Theme.Municion.Starting` (día/noche) en `MainActivity`, `installSplashScreen` + keep condition → AC4, AC6
 - [x] T6 iOS: `LaunchBackground`, `LaunchLogo` (redondeado, 96 pt) y `UILaunchScreen` en `Info.plist` → AC5, AC6
 - [x] T7 Checks rápidos + build de simulador iOS sin parámetros → todos
-- [ ] T8 Simulador iOS (aprobado): instalación limpia sin sesión → arranque → login, sin Licencias; modo oscuro → AC1, AC2, AC5, AC6
+- [x] T8 Simulador iOS (aprobado): instalación limpia sin sesión → arranque → login, sin Licencias; modo oscuro → AC1, AC2, AC5, AC6
 - [ ] T9 Android físico (lo verifica el usuario): splash hasta el login, sin Licencias → AC4
