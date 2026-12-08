@@ -1,7 +1,7 @@
 # Tareas — Corrección de defectos para el reenvío a App Store
 
 - Spec: `specs/appstore-resubmission/spec.md` · Plan: `specs/appstore-resubmission/plan.md` · Log: `specs/appstore-resubmission/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Tests primero, en `shared/src/commonTest`; checks con `./scripts/sdd/gradle-signal.sh`. Tocar commonMain obliga a compilar iOS.
 Strings en `values/` (es) y `values-en/`. Rama `feature/kmp-migration`, sin ramas nuevas.

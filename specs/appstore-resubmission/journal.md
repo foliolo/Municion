@@ -155,6 +155,46 @@ qué esperó, y el disparador para revisarlo.>
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-08
+
+Revisado sobre `c445dd7`, con el diff `a852d36..HEAD`. Los commits de `compra-guia-link`
+(`c67a16c..63b6887`) no se tratan como alcance de este spec. Solo se comprobó que AC8, AC9 y AC17 siguen
+cumpliéndose sobre su versión de `CompraFormViewModel.initialize`.
+
+- Checks, con `gradle-signal.sh`, todos en verde:
+  - `:shared:ktlintCheck --rerun` y `:shared:compileAndroidMain`.
+  - `:shared:compileKotlinIosSimulatorArm64 --rerun`: compila de nuevo, 14 s.
+  - `:androidApp:assembleDebug`.
+  - `:shared:testAndroidHostTest --rerun`: 73 tests y 0 fallos. Este spec aporta 31:
+    `LicenseRemindersTest` 12, `DeleteAccountUseCaseTest` 13 y 6 de `CompraFormStateTest`.
+- Trazabilidad por criterio:
+  - AC2, AC4, AC5, AC7 y AC19 → `LicenseReminders.kt:30-50`.
+  - AC3 → `IosCalendarManager.kt:61`. AC1 → `IosCalendarManager.kt:40-50` e `Info.plist:27`.
+  - AC6 → `PermissionRequester.ios.kt:33-57` y `LicenciaFormScreen.kt:225`.
+  - AC8 y AC9 → `CompraFormState.kt:73` y `CompraFormViewModel.kt:82`. AC17 → `CreateCompraUseCase.kt:20`.
+  - AC10 y AC11 → `AccountSettingsScreen.kt:236-250` y `:274`. AC12: no queda ningún
+    `requestAuthorization`, `registerForRemoteNotifications` ni `AppPermission.NOTIFICATIONS`.
+  - AC13–AC16 → `DeleteAccountUseCase.kt:25-44`, `FirebaseAccountGateway.kt`,
+    `AndroidSocialAuthProvider.kt:55` e `IosSocialAuthProvider.kt:51`. AC20 →
+    `AndroidCalendarManager.kt:46-59`, solo en el emulador (T40).
+- Diseño:
+  - Sin `shortcut:`, sin ramas por entorno, build type ni launch arguments (5.6) y sin tests borrados
+    ni debilitados.
+  - Strings emparejadas en `values/` y `values-en/`, y `@Preview` de la tarjeta, del diálogo y de
+    Ajustes.
+- Observación 1, no bloqueante: `LicenseReminders.update` pide acceso aunque solo vaya a borrar. En iOS,
+  con el permiso sin decidir, borrar una licencia o editar una de tipo A muestra el diálogo de acceso
+  completo sin crear ningún aviso.
+- Observación 2, no bloqueante: `btn_tutorial_entrar` sigue sin usos en los dos `strings.xml`.
+- AC20 y las implementaciones de plataforma de AC14 no tienen test en `commonTest`, igual que los AC de
+  `Excepciones`. Se cubren en el dispositivo.
+- Pendiente de T39 en el dispositivo, que necesita aprobación:
+  - AC14 (Google, en iOS y en Android) y AC16 (Apple), sin cuentas en el simulador.
+  - AC6, rama «denegado → Ajustes»: no consta en el journal.
+  - AC18 depende de la región y AC9 necesita datos de 3.x.
+- No se añaden tareas. Veredicto: convergido. `spec.md`, `plan.md` y `tasks.md` pasan a `implementado`.
+  T39 queda abierta porque no está completa.
+
 ## Excepciones
 
 ### 2026-12-07 — AC de UI y plataforma sin test en commonTest

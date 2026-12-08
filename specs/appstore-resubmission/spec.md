@@ -1,7 +1,7 @@
 # Spec — Corrección de defectos para el reenvío a App Store
 
 - Slug: `appstore-resubmission`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: `n/a`
 - Tipo: bug
 - Plataformas: iOS, que es lo que ve el revisor; Android comparte todo salvo AC1, AC3 y AC6

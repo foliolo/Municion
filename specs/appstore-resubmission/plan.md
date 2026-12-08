@@ -1,7 +1,7 @@
 # Plan — Corrección de defectos para el reenvío a App Store
 
 - Spec: `specs/appstore-resubmission/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: corregir los seis defectos con dos refactors que crean costuras testeables (R1 avisos de calendario, R2 borrado de cuenta); el resto son cambios in situ y borrados.
 
