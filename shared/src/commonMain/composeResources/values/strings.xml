@@ -309,6 +309,8 @@
     <string name="error_insufficient_quota_generic">Cupo insuficiente para esta compra.</string>
     <string name="error_guide_not_found">Guía no encontrada</string>
     <string name="error_guide_not_found_detail">Error: La guía seleccionada ya no existe.</string>
+    <string name="purchase_deleted_quota_unchanged">Compra eliminada. El cupo no se ha ajustado porque su guía no está en este dispositivo.</string>
+    <string name="purchase_guia_missing">La guía de esta compra no está en este dispositivo. No se puede guardar, pero sí eliminar.</string>
 
     <!-- Compose TopBar and Navigation (v3.0.0) -->
     <string name="action_sync">Sincronizar</string>

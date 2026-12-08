@@ -1,6 +1,5 @@
 package al.ahgitdevelopment.municion.fakes
 
-import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.domain.usecase.GuiaQuota
 
@@ -12,7 +11,7 @@ class FakeGuiaQuota(
 
     fun guia(syncId: String): Guia = guias.single { it.syncId == syncId }
 
-    override suspend fun guiaOf(compra: Compra): Guia? = guias.find { it.id == compra.idPosGuia }
+    override suspend fun guiaBySyncId(syncId: String): Guia? = guias.find { it.syncId == syncId }
 
     override suspend fun adjustGastado(
         guiaSyncId: String,

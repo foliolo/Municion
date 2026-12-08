@@ -25,10 +25,10 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [x] T12 `data/sync/CompraGuiaLinkTest`: DTOs antiguos vía `TolerantParsers` (guía "6", `idPosGuia` 6) enlazan al `syncId` de la guía → AC2
 - [x] T13 `CompraGuiaLinkTest`: compra v4 sin enlace con `idPosGuia` 6 da `null`; `idPosGuia` 0 da `null` → AC3
 - [x] T14 `CompraGuiaLinkTest`: un `guiaSyncId` no vacío gana sobre `idPosGuia` → AC1
-- [ ] T15 `CompraUseCasesTest`: guía con id local distinto de `idPosGuia` y mismo `syncId`; editar y borrar ajustan su cupo → AC1
-- [ ] T16 `CompraUseCasesTest`: otra guía con id local igual a `idPosGuia`; solo cambia el cupo de la enlazada → AC4
-- [ ] T17 `CompraUseCasesTest`: borrar compra de tienda sin guía la borra, ningún cupo cambia, devuelve `DeletedWithoutQuota` → AC5
-- [ ] T18 Test del aviso en `commonTest/ui/viewmodel/`: `DeletedWithoutQuota` da `purchase_deleted_quota_unchanged`; `Deleted`, ninguno → AC5
+- [x] T15 `CompraUseCasesTest`: guía con id local distinto de `idPosGuia` y mismo `syncId`; editar y borrar ajustan su cupo → AC1
+- [x] T16 `CompraUseCasesTest`: otra guía con id local igual a `idPosGuia`; solo cambia el cupo de la enlazada → AC4
+- [x] T17 `CompraUseCasesTest`: borrar compra de tienda sin guía la borra, ningún cupo cambia, devuelve `DeletedWithoutQuota` → AC5
+- [x] T18 Test del aviso en `commonTest/ui/viewmodel/`: `DeletedWithoutQuota` da `purchase_deleted_quota_unchanged`; `Deleted`, ninguno → AC5
 - [ ] T19 `CompraFormStateTest`: `fromCompra` rellena los campos con y sin guía; sin guía marca `guiaMissing` → AC1, AC6
 - [ ] T20 `CompraFormStateTest`: con `guiaMissing`, la comprobación de guardado bloquea con `purchase_guia_missing` → AC7
 - [ ] T21 `CompraFormStateTest`: compra antigua sin `guiaSyncId` editada; `toCompra` lleva el `syncId` de la guía → AC8
@@ -36,10 +36,10 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T22 `SyncIdGenerator.isDeterministic`: nibble de versión 3; T11 verde → AC2, AC3
 - [x] T23 `data/sync/CompraGuiaLink.kt` con `guiaSyncIdOf` y los tres pasos del plan; T12–T14 verdes → AC1, AC2, AC3
-- [ ] T24 `GuiaQuota.guiaOf` por defecto: regla + `guiaBySyncId`; repo y fake implementan solo `guiaBySyncId` (D6); T15–T16 verdes → AC1, AC4
-- [ ] T25 `DeleteCompraUseCase` devuelve `Result<DeleteCompraOutcome>`; tienda sin guía borra sin tocar cupo; T17 verde → AC5
-- [ ] T26 `purchase_deleted_quota_unchanged` y `purchase_guia_missing` en `values/strings.xml` y `values-en/strings.xml` → AC5, AC6, AC7
-- [ ] T27 Función pura de resultado a `StringResource`; `CompraViewModel.deleteCompra` emite el aviso; `ComprasScreen` lo muestra; T18 verde → AC5
+- [x] T24 `GuiaQuota.guiaOf` por defecto: regla + `guiaBySyncId`; repo y fake implementan solo `guiaBySyncId` (D6); T15–T16 verdes → AC1, AC4
+- [x] T25 `DeleteCompraUseCase` devuelve `Result<DeleteCompraOutcome>`; tienda sin guía borra sin tocar cupo; T17 verde → AC5
+- [x] T26 `purchase_deleted_quota_unchanged` y `purchase_guia_missing` en `values/strings.xml` y `values-en/strings.xml` → AC5, AC6, AC7
+- [x] T27 Función pura de resultado a `StringResource`; `CompraViewModel.deleteCompra` emite el aviso; `ComprasScreen` lo muestra; T18 verde → AC5
 - [ ] T28 `CompraFormState`: `fromCompra(compra, guia: Guia?)`, `guiaMissing`, comprobación de guardado, `syncId` de la guía; T19–T21 verdes → AC6, AC7, AC8
 - [ ] T29 `CompraFormViewModel.initialize`: en edición carga la compra y luego `guiaOf`; con `guiaMissing` no guarda y avisa → AC1, AC6, AC7
 - [ ] T30 `CompraFormScreen.kt`: con `guiaMissing` muestra `purchase_guia_missing` en lugar del cupo `0 / 0` → AC6

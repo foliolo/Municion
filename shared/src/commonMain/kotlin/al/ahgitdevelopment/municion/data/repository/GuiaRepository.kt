@@ -2,7 +2,6 @@ package al.ahgitdevelopment.municion.data.repository
 
 import al.ahgitdevelopment.municion.data.local.room.dao.GuiaDao
 import al.ahgitdevelopment.municion.data.local.room.dao.SyncOperationDao
-import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
@@ -31,7 +30,7 @@ class GuiaRepository(
 
     suspend fun getGuiaById(id: Int): Guia? = guiaDao.getGuiaById(id)
 
-    suspend fun getGuiaBySyncId(syncId: String): Guia? = guiaDao.getGuiaBySyncId(syncId)
+    override suspend fun guiaBySyncId(syncId: String): Guia? = guiaDao.getGuiaBySyncId(syncId)
 
     suspend fun getGuiaByNumero(numGuia: String): Guia? = guiaDao.getGuiaByNumero(numGuia)
 
@@ -87,8 +86,6 @@ class GuiaRepository(
             enqueuer.enqueueUpsert(tombstoned, userId)
             syncScheduler.requestImmediateDrain()
         }.onFailure { crashReporter.recordException(it) }
-
-    override suspend fun guiaOf(compra: Compra): Guia? = guiaDao.getGuiaById(compra.idPosGuia)
 
     /** Adjusts the spent quota by [delta], never below zero, and re-enqueues the updated guía. */
     override suspend fun adjustGastado(

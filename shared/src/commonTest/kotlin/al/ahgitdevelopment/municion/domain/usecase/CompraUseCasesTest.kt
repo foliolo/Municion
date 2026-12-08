@@ -163,11 +163,60 @@ class CompraUseCasesTest {
             assertEquals(500, quota.guia(GUIA_SYNC_ID).gastado)
         }
 
+    // The guías were downloaded again (clean install, another device, new session): new local ids.
+
+    @Test
+    fun `compra-guia-link AC1 a purchase finds its guia by its link after the guias are downloaded again`() =
+        runTest {
+            val quota = FakeGuiaQuota(guia.copy(id = 1))
+            val store = FakeCompraStore(compra)
+
+            val updated = UpdateCompraUseCase(store, quota, crashReporter)(compra, compra.copy(unidades = 150), USER)
+            assertTrue(updated.isSuccess)
+            assertEquals(650, quota.guia(GUIA_SYNC_ID).gastado)
+
+            val deleted = DeleteCompraUseCase(store, quota, crashReporter)(compra.copy(unidades = 150), USER)
+            assertEquals(DeleteCompraOutcome.Deleted, deleted.getOrNull())
+            assertTrue(store.compras.isEmpty())
+            assertEquals(500, quota.guia(GUIA_SYNC_ID).gastado)
+        }
+
+    @Test
+    fun `compra-guia-link AC4 only the linked guia quota changes when another guia has its local id`() =
+        runTest {
+            val quota = FakeGuiaQuota(otherGuia, guia.copy(id = 2))
+            val store = FakeCompraStore(compra)
+
+            val updated = UpdateCompraUseCase(store, quota, crashReporter)(compra, compra.copy(unidades = 150), USER)
+            assertTrue(updated.isSuccess)
+            assertEquals(650, quota.guia(GUIA_SYNC_ID).gastado)
+            assertEquals(300, quota.guia(OTHER_GUIA_SYNC_ID).gastado)
+
+            val deleted = DeleteCompraUseCase(store, quota, crashReporter)(compra.copy(unidades = 150), USER)
+            assertTrue(deleted.isSuccess)
+            assertEquals(500, quota.guia(GUIA_SYNC_ID).gastado)
+            assertEquals(300, quota.guia(OTHER_GUIA_SYNC_ID).gastado)
+        }
+
+    @Test
+    fun `compra-guia-link AC5 a store purchase whose guia is missing is deleted without touching any quota`() =
+        runTest {
+            val quota = FakeGuiaQuota(otherGuia)
+            val store = FakeCompraStore(compra)
+
+            val result = DeleteCompraUseCase(store, quota, crashReporter)(compra, USER)
+
+            assertEquals(DeleteCompraOutcome.DeletedWithoutQuota, result.getOrNull())
+            assertTrue(store.compras.isEmpty())
+            assertEquals(300, quota.guia(OTHER_GUIA_SYNC_ID).gastado)
+        }
+
     private companion object {
         const val USER = "user-1"
         const val TIENDA = "Tienda"
         const val CAMPO_DE_TIRO = "Campo de tiro"
         val GUIA_SYNC_ID = SyncIdGenerator.deterministicSyncId("Guia", 6)
+        const val OTHER_GUIA_SYNC_ID = "c4f1e2d3-a5b6-4c7d-8e9f-0a1b2c3d4e5f"
 
         val guia =
             Guia(
@@ -200,6 +249,9 @@ class CompraUseCasesTest {
                 tienda = TIENDA,
                 syncId = "6f1c2e0a-8f4b-4c1d-9a7e-2b3c4d5e6f70",
             )
+
+        /** A different guía that happens to have the purchase's local guía id. */
+        val otherGuia = guia.copy(numGuia = "G-9", gastado = 300, syncId = OTHER_GUIA_SYNC_ID)
 
         val rangeCompra = compra.copy(id = 4, tienda = CAMPO_DE_TIRO, syncId = "0a9b8c7d-6e5f-4a3b-8c1d-0e9f8a7b6c5d")
     }
