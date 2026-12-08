@@ -1,0 +1,119 @@
+# Journal — Enlace compra–guía estable entre dispositivos
+
+Log de solo-añadir de esta feature. Nada aquí es normativo: lo son el spec, el plan y las tareas. Aquí
+vive todo lo que si no los inflaría, para que sigan siendo baratos de releer. Los agentes lo leen por
+secciones, nunca entero.
+
+Añade las entradas al final de su sección. Nunca reescribas ni borres una anterior: táchala si resultó
+ser incorrecta y di por qué.
+
+## Descubrimiento
+
+### 2026-12-08 — define
+
+Raíz: `shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`.
+
+**Camino de los datos del enlace**
+
+- `data/local/room/entities/Compra.kt`: `idPosGuia: Int` (columna `id_pos_guia`, indexada) y `guiaSyncId: String?`
+  (columna `guia_sync_id`, indexada). `Guia.kt`: `id` autoincremental + `syncId` (índice único).
+- Subida: `SyncOutboxEnqueuer` serializa la entidad entera (incluido `id` local) y `SyncOutboxDrainer.process`
+  la escribe con `MunicionRtdbDatasource.writeGuia/writeCompra` en `users/{uid}/db/{col}/{syncId}`. Consecuencia:
+  el campo `id` de una guía en Firebase pasa a ser el id local del último dispositivo 4.x que la subió (p. ej. tras
+  un `incrementGastado`). Por eso casar compras antiguas con el `id` remoto de la guía no es fiable (D1).
+- Bajada: `SyncDataUseCase.syncFromFirebase` lanza las cuatro colecciones en paralelo (`async`). `GuiaRepository` y
+  `CompraRepository.syncFromFirebase` insertan con `parsed.copy(id = 0)` si no hay local → ids nuevos 1..n.
+  Solo hacen upsert si `parsed.updatedAt > local.updatedAt`: rellenar el enlace en el parser no curaría filas ya
+  descargadas con el mismo `updatedAt` (uno de los motivos de D2).
+- `data/sync/TolerantParsers.parseCompra`: copia `idPosGuia` y `guiaSyncId` (`nb()` → `null` si en blanco).
+  `resolveSyncId`: `dto.syncId` válido → clave UUID → `deterministicSyncId(tipo, dto.id ?: clave.toInt())`.
+  Las guías antiguas (clave Int, sin `syncId`) obtienen `deterministicSyncId("Guia", id)`, igual que en
+  `MIGRATION_32_33` (`data/local/room/MunicionDatabase.kt:341-385`), que además enlazó
+  `guia_sync_id` vía `g.id = compras.id_pos_guia` en las instalaciones que migraron desde 3.x.
+- `SyncIdGenerator`: `newSyncId()` = UUID v4 aleatorio; `deterministicSyncId` = UUID v3 (MD5 de
+  `municion:v1:<tabla>:<id>`), con golden tests en `SyncIdGeneratorTest` (`"Guia", 1` → `f052a6d9-…`).
+  El nibble de versión distingue una entidad antigua (v3) de una creada en 3.3+/4.x (v4): base de D3.
+
+**Consumidores del enlace por id local (los 5 sitios)**
+
+- `domain/usecase/CreateCompraUseCase.kt:31` `getGuiaById(compra.idPosGuia)`; `:43` `incrementGastado(guia.id)`.
+- `domain/usecase/UpdateCompraUseCase.kt:23` `getGuiaById(newCompra.idPosGuia)`; `:55/:57` increment/decrement.
+- `domain/usecase/DeleteCompraUseCase.kt:20` `decrementGastado(compra.idPosGuia, …).getOrThrow()` antes de borrar:
+  si la guía no está, `GuiaRepository.decrementGastado` lanza `error("Guía no encontrada")` y la compra no se borra.
+- `ui/forms/compra/CompraFormViewModel.kt:71` `getGuiaById(guiaId) ?: return@launch` → estado vacío
+  («Cupo disponible 0 / 0», sin calibre), y `save()` falla en el caso de uso.
+- `ui/compras/ComprasScreen.kt:82` navega con `CompraForm(compraId, guiaId = it.idPosGuia)`.
+- `ui/forms/compra/CompraFormState.kt:98` `guiaSyncId = compra.guiaSyncId ?: guia.syncId`: si la guía se resolvió
+  mal por colisión de ids, una edición persiste el enlace equivocado (fuera de alcance, irreversible sin datos extra).
+- Creación: `ui/main/MainScreen.kt:125` `CompraForm(guiaId = guia.id)` con la guía elegida en la lista; correcto en
+  el dispositivo. `CompraFormState.fromGuia` pone `guiaSyncId = guia.syncId` (base de A2).
+
+**Código muerto por id local (R2)**: `CompraDao.getComprasByGuiaFlow/getComprasByGuia/countComprasByGuia/
+getTotalUnidadesByGuia`, `CompraRepository.getComprasByGuia` y `GuiaDao.updateGastado/incrementGastado/
+decrementGastado` no tienen llamadores. `CompraDao.getComprasByGuiaSyncId` tampoco; se deja (no usa id local).
+`GuiaDao.resetAllGastado` tampoco se llama (reinicio anual pendiente, fuera de alcance).
+
+**Testabilidad**: `GuiaRepository`/`CompraRepository` son clases finales que exigen `MunicionRtdbDatasource`, y esta
+exige un `FirebaseDatabase` de GitLive: no se pueden construir en `commonTest`. Mokkery está sin `allOpen`.
+Precedente de costura: `domain/usecase/AccountGateway.kt` + `commonTest/fakes/FakeAccountGateway.kt`.
+Los VMs de compra dependen de repositorios concretos → se prueba la lógica pura (estado del formulario, mapeo de avisos).
+
+**Mensajes**: `CompraViewModel.run` ya convierte el fallo de borrado en `EntityUiState.Error` y `ComprasContent`
+muestra `"Error: …"` por snackbar. Leyendo el código el mensaje debería verse; en el simulador no se vio. Sin explicar
+(¿snackbar tapado por el banner o la barra inferior?). Los textos de estos VMs están en español a mano (deuda previa).
+`values/strings.xml` es español (idioma por defecto) y `values-en/` inglés: el repo invierte la convención de la regla
+de oro 1; los textos nuevos siguen al repo (D5).
+
+**Conocimiento previo**: engram sin observaciones aplicables (proyecto y transversal; #572–#579 son logs de build).
+Memoria `project_compra_guia_link_bug` (reproducción con la cuenta demo: guías con `id` remoto 6, 7, 2 → locales
+1, 2, 3; compras con `idPosGuia` 6/7 y `guia_sync_id` vacío). `internal-docs/SYNC_REDESIGN.md` §2 BUG #11 y §4.2 ya
+preveían sustituir `idPosGuia` por `guiaSyncId`. kmp-recipes / android-skills: no aplican.
+
+**No comprobado**: el `syncId` real de las guías de la cuenta demo (A1); el historial de `guiaSyncId` en
+`CompraFormState` (A2); si 3.3.0 llegó a producción (si llegó, sus compras ya traen `guiaSyncId`).
+
+## Hallazgos
+
+### <YYYY-MM-DD> — <título corto>
+
+<Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
+el motivo.>
+
+## Deuda de diseño
+
+### 2026-12-08 — `gastado` es un contador guardado, no un valor derivado
+
+`Guia.gastado` se incrementa y decrementa en cada operación de compra y se sincroniza como campo (gana la última
+escritura). Dos dispositivos editando a la vez, o un fallo entre guardar la compra y ajustar el cupo (las dos
+escrituras no son atómicas en `CreateCompraUseCase`/`DeleteCompraUseCase`), lo desvían. Derivarlo (suma de
+compras de tienda del año) lo arreglaría y resolvería también el reinicio anual, que hoy nunca se aplica
+(`GuiaDao.resetAllGastado` sin llamadores). Esperó porque cambia la semántica de un campo que leen clientes 3.x.
+Disparador: ticket del reinicio anual del cupo.
+
+### 2026-12-08 — textos en español escritos a mano en los VMs de compra
+
+`CompraViewModel` y `CompraFormViewModel` emiten mensajes como `"Compra eliminada"` o `"Introduce el calibre"` sin
+externalizar. Este spec solo externaliza los textos nuevos. Disparador: cualquier cambio de i18n en formularios.
+
+## Cambios tras la aprobación
+
+### <YYYY-MM-DD> — <qué cambió>
+
+<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+## Hallazgos de converge
+
+### <YYYY-MM-DD>
+
+<Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
+checks y qué huecos se añadieron a `tasks.md`.>
+
+## Excepciones
+
+<Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del
+repositorio que bloquean un check van aquí, para no confundirlos con deuda de esta feature. También los
+checks de dispositivo que el usuario no aprobó, con el comando exacto.>
+
+## Gate define — 2026-12-08
+
+Aprobado por el usuario con todas las recomendaciones: Q1 (bloquear guardar compra sin guía, con aviso; borrar siempre posible), D1 (derivar el enlace legacy al leer), D2 (sin migración de Room ni escritura en el parser), D3 (solo derivar en compras con syncId v3), opción B (R1 puertos, R2 quitar consultas por id local).
