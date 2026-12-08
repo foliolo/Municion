@@ -1,7 +1,7 @@
 # Spec — Arranque sin saltos antes de conocer la sesión
 
 - Slug: `arranque-sin-sesion`
-- Estado: `aprobado`
+- Estado: `en-curso`
 - Ticket: `n/a`
 - Tipo: bug
 - Plataformas: Android · iOS
@@ -39,11 +39,22 @@ arreglado, la app muestra una pantalla de arranque continua hasta saber si hay s
 - [ ] AC6 CUANDO el sistema está en modo oscuro ENTONCES splash, launch screen y pantalla de arranque usan el
   fondo oscuro del tema.
 
+- [ ] AC9 CUANDO se resuelve la sesión ENTONCES la primera pantalla se compone una sola vez: sin renavegar a
+  ella y sin pantalla en blanco intermedia.
+- [ ] AC10 CUANDO el NavController aún no ha informado del destino actual ENTONCES barras, FAB y banner son los
+  del destino inicial desde el primer fotograma (ninguno en login; todos en las listas, sin animación de entrada).
+- [ ] AC11 CUANDO una lista aún no ha recibido sus datos de la base de datos ENTONCES no se muestra el mensaje de
+  lista vacía.
+- [ ] AC12 CUANDO se dibuja el logo de arranque (splash Android, launch screen iOS, pantalla de arranque y login)
+  ENTONCES es el mismo recurso ya renderizado por densidad (96 dp, esquinas de 20 dp), sin reescalar en ejecución.
+
 ### Sin cambios (debe seguir funcionando)
 
 - [ ] AC7 CUANDO se inicia sesión o se cierra ENTONCES la navegación a Licencias o al login funciona como hoy.
 - [ ] AC8 CUANDO la app vuelve de segundo plano ENTONCES no vuelve a mostrarse la pantalla de arranque.
+- [ ] AC13 CUANDO se inicia o se cierra sesión con la app abierta ENTONCES se navega una sola vez a Licencias o
+  al login, y la sincronización inicial se lanza al entrar con sesión.
 
 ## Preguntas abiertas
 
-- Ninguna (diseño aprobado por el usuario el 2026-12-08).
+- Ninguna (diseño aprobado el 2026-12-08; AC9–AC13 añadidos por `change` ese mismo día a petición del usuario).

@@ -1,7 +1,7 @@
 # Plan — Arranque sin saltos antes de conocer la sesión
 
 - Spec: `specs/arranque-sin-sesion/spec.md`
-- Estado: `aprobado`
+- Estado: `en-curso`
 
 Resumen: la regla de la primera pantalla pasa a una función pura testeable sin rama por defecto; mientras la
 sesión es desconocida no se monta el NavHost; Android usa la API SplashScreen y iOS un launch screen idéntico a
@@ -21,6 +21,30 @@ la pantalla de arranque de Compose.
 - iOS: `Assets.xcassets` con `LaunchBackground` (claro/oscuro) y `LaunchLogo` (logo redondeado, 96 pt a @1x/@2x/@3x);
   `UILaunchScreen` en `Info.plist` con `UIColorName`/`UIImageName`, sin respetar safe area (centro de pantalla,
   como el `Box` de Compose); `INFOPLIST_KEY_UILaunchScreen_Generation = NO`.
+
+### Cambio 2026-12-08: arranque medido fotograma a fotograma (AC9–AC13)
+
+Grabando el arranque y leyendo todos los fotogramas (no un muestreo) aparecieron cuatro defectos más:
+
+- Renavegación: `LaunchedEffect(authState)` se ejecuta también en la primera composición y hace
+  `navigate(Login) { popUpTo(0) }` aunque el destino inicial ya es el login: login (65 ms) → blanco (190 ms) → login.
+  Arreglo: `rootNavigationFor(previous, current)` devuelve ruta solo cuando el gate CAMBIA; `initSync()` se lanza
+  al entrar en SIGNED_IN (`LaunchedEffect(gate)`).
+- Cromo: con `currentRoute == null` (primeros fotogramas) no se reconocía pantalla de auth y se pintaba el hueco
+  del banner sobre el login; con sesión, la barra superior y la inferior aparecían en fotogramas distintos.
+  Arreglo: `chromeFor(route, hasSaveCallback, showAds)` puro (ruta desconocida → nada) y
+  `currentRoute ?: startDestination.routeName`.
+- Lista vacía: los ViewModels de lista arrancan con `emptyList()` y la pantalla mostraba «No hay licencias» un
+  fotograma antes de la primera emisión de Room. Arreglo: flujos `List<T>?` (null = aún sin datos) y
+  `listPhaseOf(items)` (LOADING no pinta nada).
+- Logo: Compose dibujaba `drawable/app_logo.png` (1024 px, tratado como mdpi) a 96 dp con filtro bilineal →
+  dentado; el splash de Android ampliaba el foreground de 108 dp a 240 dp. El original real es de 512 px (el de
+  1024 es una ampliación). Arreglo: `scripts/branding/render-app-logo.swift` genera el logo de 96 dp con esquinas
+  de 20 dp para mdpi–xxxhdpi (remuestreo de alta calidad) y lo escribe en composeResources (`app_logo_rounded`),
+  en el `res` de Android (`splash_logo` + `splash_icon.xml`, 96 dp centrado en 288 dp, sin fondo de icono) y en
+  `LaunchLogo` de iOS. El máster de 1024 px sale del binario (pasa a `scripts/branding/`).
+- Android: `Theme.Municion` (fondo de ventana = fondo del tema, día/noche) como tema de la app y
+  `postSplashScreenTheme`, para que no asome una ventana blanca en modo oscuro.
 
 ## Conocimiento reutilizable
 
@@ -51,6 +75,8 @@ la pantalla de arranque de Compose.
 ## Estrategia de test
 
 - `commonTest`: `StartDestinationTest` (AC1–AC3 con `AuthGate`; `Loading`, `NotAuthenticated` y `Error` → gate).
+  `StartDestinationTest` (AC9, AC13 con `rootNavigationFor`), `ScreenChromeTest` (AC10), `ListPhaseTest` (AC11).
+- Dispositivo: vídeo del arranque leído fotograma a fotograma en simulador iOS y emulador Android (AC9–AC12).
 - Dispositivo: simulador iOS, instalación limpia sin sesión (AC1, AC2, AC5, AC6); Android físico lo verifica el
   usuario (AC4).
 - Checks rápidos de los Guardarraíles.

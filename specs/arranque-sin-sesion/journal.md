@@ -58,3 +58,25 @@ Diseño aprobado por el usuario («Me parece buena propuesta. Impleméntala y co
 ## T8 — simulador iOS (iPhone 17 Pro Max, iOS 27.2), 2026-12-08
 
 Instalación limpia sin sesión (llavero del simulador reseteado). Vídeo del arranque muestreado cada 100 ms (74 fotogramas): ninguno tiene la barra superior ni la navegación inferior verdes de las listas (AC1, AC2). Secuencia: inicio → launch screen (fondo crema, logo redondeado centrado) → `StartupScreen` idéntica → login (AC5). En modo oscuro el arranque usa el fondo `#141310` (AC6). En el simulador en frío (Debug), la pantalla de arranque dura unos 4 s hasta que Firebase responde. AC8 (volver de segundo plano) no se ha probado en dispositivo: el gate nunca vuelve a UNKNOWN tras resolverse. T9 (Android físico) lo verifica el usuario.
+
+## Cambio — 2026-12-08 (verificación del usuario en dispositivo)
+
+El usuario probó en Android físico y en el simulador de iPhone e informó de dos cosas: el icono del splash se ve
+pixelado y, tras el arreglo, el login «parpadea dos veces». Pidió revisar a fondo el flujo de inicio y la primera
+navegación.
+
+Método: grabación de vídeo del simulador (`simctl io … recordVideo`) y un lector de TODOS los fotogramas
+(`.artifacts/tools/storyboard.swift`) que agrupa fotogramas iguales en segmentos. El muestreo cada 100 ms de T8 no
+veía transiciones de 1–4 fotogramas: T8 dio por bueno AC2 con un método insuficiente.
+
+Línea base sin sesión: arranque (2,8 s) → login con hueco de banner (3 fotogramas, 65 ms) → pantalla en blanco
+(4 fotogramas, 190 ms) → login. Línea base con sesión: arranque → «No licenses registered» sin barras (1 fotograma)
+→ lista con barra superior (6 fotogramas) → aparece la barra inferior → banner → anuncio nativo.
+
+Logo: `ic_launcher-playstore.png` (512 px, en `develop` y en la carpeta de releases) es el original; `app_logo.png`
+y el AppIcon de iOS (1024 px) son ampliaciones suavizadas con fondo morado. No hay fuente de más resolución. En
+components-resources 1.12.2 un drawable sin calificador se trata como mdpi y no se amplía (CMP-5657): el dentado
+viene de reducir 1024 → 288 px con filtro bilineal al dibujar.
+
+Causas y arreglos: ver «Cambio 2026-12-08» en plan.md. AC9–AC13 y T10–T18 añadidos; el usuario lo pidió
+explícitamente, así que el cambio queda aprobado.
