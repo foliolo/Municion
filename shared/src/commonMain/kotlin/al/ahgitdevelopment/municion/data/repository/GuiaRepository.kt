@@ -104,34 +104,6 @@ class GuiaRepository(
             syncScheduler.requestImmediateDrain()
         }.onFailure { crashReporter.recordException(it) }
 
-    /** Increments the spent quota and re-enqueues the updated guia (called by Compra use cases). */
-    suspend fun incrementGastado(
-        id: Int,
-        cantidad: Int,
-        userId: String? = null,
-    ): Result<Unit> =
-        runCatching {
-            val guia = guiaDao.getGuiaById(id) ?: error("Guía no encontrada: $id")
-            val updated = guia.copy(gastado = guia.gastado + cantidad, updatedAt = nowMillis())
-            guiaDao.update(updated)
-            enqueuer.enqueueUpsert(updated, userId)
-            syncScheduler.requestImmediateDrain()
-        }.onFailure { crashReporter.recordException(it) }
-
-    /** Decrements the spent quota (rollback), never below zero. */
-    suspend fun decrementGastado(
-        id: Int,
-        cantidad: Int,
-        userId: String? = null,
-    ): Result<Unit> =
-        runCatching {
-            val guia = guiaDao.getGuiaById(id) ?: error("Guía no encontrada: $id")
-            val updated = guia.copy(gastado = (guia.gastado - cantidad).coerceAtLeast(0), updatedAt = nowMillis())
-            guiaDao.update(updated)
-            enqueuer.enqueueUpsert(updated, userId)
-            syncScheduler.requestImmediateDrain()
-        }.onFailure { crashReporter.recordException(it) }
-
     suspend fun syncFromFirebase(userId: String): Result<SyncResultWithErrors> =
         runCatching {
             crashReporter.setUserId(userId)

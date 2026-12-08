@@ -18,7 +18,7 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [x] T7 `CompraUseCasesTest` de caracterización: crear en tienda descuenta y rechaza el exceso; campo de tiro no toca cupo → R1, AC9, AC10
 - [x] T8 `CompraUseCasesTest` de caracterización: cuatro transiciones al editar; borrar devuelve unidades; guía borrada como hoy → R1, AC11, AC12, AC13
 - [x] T9 Los tres casos de uso dependen solo de los puertos; T7–T8 verdes; commit propio → R1
-- [ ] T10 Quitar `GuiaRepository.increment/decrementGastado` y las consultas de R2, tras confirmar cero llamadores; commit propio → R1, R2
+- [x] T10 Quitar `GuiaRepository.increment/decrementGastado` y las consultas de R2, tras confirmar cero llamadores; commit propio → R1, R2
 
 ## Fase 3 — Tests (rojo)
 - [ ] T11 `SyncIdGeneratorTest`: `isDeterministic` cierto para `deterministicSyncId` y falso para `newSyncId` → AC2, AC3

@@ -59,24 +59,6 @@ interface GuiaDao {
     @Update
     suspend fun update(guia: Guia)
 
-    @Query("UPDATE guias SET gastado = :gastado WHERE id = :id")
-    suspend fun updateGastado(
-        id: Int,
-        gastado: Int,
-    )
-
-    @Query("UPDATE guias SET gastado = gastado + :cantidad WHERE id = :id")
-    suspend fun incrementGastado(
-        id: Int,
-        cantidad: Int,
-    )
-
-    @Query("UPDATE guias SET gastado = MAX(0, gastado - :cantidad) WHERE id = :id")
-    suspend fun decrementGastado(
-        id: Int,
-        cantidad: Int,
-    )
-
     @Query("UPDATE guias SET gastado = 0")
     suspend fun resetAllGastado()
 

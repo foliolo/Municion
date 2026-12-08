@@ -26,8 +26,6 @@ class CompraRepository(
     val compras: Flow<List<Compra>> = compraDao.getAllComprasFlow()
     val needsAttentionCount: Flow<Int> = compraDao.countNeedsAttentionFlow()
 
-    fun getComprasByGuia(guiaId: Int): Flow<List<Compra>> = compraDao.getComprasByGuiaFlow(guiaId)
-
     suspend fun getCompraById(id: Int): Compra? = compraDao.getCompraById(id)
 
     suspend fun getCompraBySyncId(syncId: String): Compra? = compraDao.getCompraBySyncId(syncId)

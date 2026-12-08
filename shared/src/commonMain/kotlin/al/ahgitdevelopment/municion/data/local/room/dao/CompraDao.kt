@@ -22,12 +22,6 @@ interface CompraDao {
     @Query("SELECT * FROM compras ORDER BY fecha DESC")
     suspend fun getAllComprasIncludingDeleted(): List<Compra>
 
-    @Query("SELECT * FROM compras WHERE id_pos_guia = :guiaId AND deleted = 0 ORDER BY fecha DESC")
-    fun getComprasByGuiaFlow(guiaId: Int): Flow<List<Compra>>
-
-    @Query("SELECT * FROM compras WHERE id_pos_guia = :guiaId AND deleted = 0 ORDER BY fecha DESC")
-    suspend fun getComprasByGuia(guiaId: Int): List<Compra>
-
     @Query("SELECT * FROM compras WHERE guia_sync_id = :guiaSyncId AND deleted = 0 ORDER BY fecha DESC")
     suspend fun getComprasByGuiaSyncId(guiaSyncId: String): List<Compra>
 
@@ -37,14 +31,8 @@ interface CompraDao {
     @Query("SELECT * FROM compras WHERE sync_id = :syncId")
     suspend fun getCompraBySyncId(syncId: String): Compra?
 
-    @Query("SELECT COUNT(*) FROM compras WHERE id_pos_guia = :guiaId AND deleted = 0")
-    suspend fun countComprasByGuia(guiaId: Int): Int
-
     @Query("SELECT COUNT(*) FROM compras WHERE deleted = 0")
     suspend fun getCount(): Int
-
-    @Query("SELECT SUM(unidades) FROM compras WHERE id_pos_guia = :guiaId AND deleted = 0")
-    suspend fun getTotalUnidadesByGuia(guiaId: Int): Int?
 
     @Query("SELECT sync_id, updated_at, deleted FROM compras")
     suspend fun getAllSyncMetadata(): List<CompraSyncMeta>
