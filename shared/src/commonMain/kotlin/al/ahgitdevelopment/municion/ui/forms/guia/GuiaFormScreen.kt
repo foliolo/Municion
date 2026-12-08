@@ -4,6 +4,7 @@ import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.calibres
 import al.ahgitdevelopment.municion.resources.tipo_armas
 import al.ahgitdevelopment.municion.ui.components.DropdownField
+import al.ahgitdevelopment.municion.ui.components.FabClearance
 import al.ahgitdevelopment.municion.ui.components.ImagePickerField
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import org.jetbrains.compose.resources.stringArrayResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -36,7 +36,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun GuiaFormScreen(
     guiaId: Int?,
     tipoLicencia: Int,
-    navController: NavHostController,
+    onSaved: (message: String) -> Unit,
     snackbarHostState: SnackbarHostState,
     onRegisterSaveCallback: ((() -> Unit)?) -> Unit,
     viewModel: GuiaFormViewModel = koinViewModel(),
@@ -54,9 +54,9 @@ fun GuiaFormScreen(
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is FormUiState.Saved -> {
-                snackbarHostState.showSnackbar(s.message)
+                // Back to the list at once: MainScreen shows the message over it.
                 viewModel.resetUiState()
-                navController.popBackStack()
+                onSaved(s.message)
             }
             is FormUiState.Error -> {
                 snackbarHostState.showSnackbar(s.message)
@@ -74,7 +74,7 @@ fun GuiaFormScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FabClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ImagePickerField(

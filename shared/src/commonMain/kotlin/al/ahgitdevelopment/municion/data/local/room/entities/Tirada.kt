@@ -114,3 +114,11 @@ data class Tirada(
         private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
     }
 }
+
+/** Shooting records from the most recent date to the oldest; see `TiradaOrderTest`. */
+fun List<Tirada>.newestFirst(): List<Tirada> =
+    sortedWith(
+        // `fecha` is dd/MM/yyyy text, so neither SQL nor a string sort can order it by date.
+        compareByDescending<Tirada, LocalDate?>(nullsFirst()) { it.fechaDate() }
+            .thenByDescending { it.id },
+    )

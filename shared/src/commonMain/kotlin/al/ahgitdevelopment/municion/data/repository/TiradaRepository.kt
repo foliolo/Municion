@@ -3,6 +3,7 @@ package al.ahgitdevelopment.municion.data.repository
 import al.ahgitdevelopment.municion.data.local.room.dao.SyncOperationDao
 import al.ahgitdevelopment.municion.data.local.room.dao.TiradaDao
 import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
+import al.ahgitdevelopment.municion.data.local.room.entities.newestFirst
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
@@ -13,6 +14,7 @@ import al.ahgitdevelopment.municion.domain.usecase.SyncResultWithErrors
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.util.nowMillis
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class TiradaRepository(
     private val tiradaDao: TiradaDao,
@@ -22,7 +24,7 @@ class TiradaRepository(
     private val crashReporter: CrashReporter,
     private val syncScheduler: SyncScheduler,
 ) {
-    val tiradas: Flow<List<Tirada>> = tiradaDao.getAllTiradasFlow()
+    val tiradas: Flow<List<Tirada>> = tiradaDao.getAllTiradasFlow().map { it.newestFirst() }
     val needsAttentionCount: Flow<Int> = tiradaDao.countNeedsAttentionFlow()
 
     suspend fun getTiradaById(id: Int): Tirada? = tiradaDao.getTiradaById(id)

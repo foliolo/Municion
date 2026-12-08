@@ -31,6 +31,7 @@ fun MunicionNavHost(
     innerPadding: PaddingValues,
     snackbarHostState: SnackbarHostState,
     onRegisterSaveCallback: ((() -> Unit)?) -> Unit,
+    onFormSaved: (message: String) -> Unit,
     startDestination: Route = Licencias,
     modifier: Modifier = Modifier,
 ) {
@@ -64,7 +65,7 @@ fun MunicionNavHost(
         composable<LicenciaForm> { entry ->
             LicenciaFormScreen(
                 licenciaId = entry.toRoute<LicenciaForm>().licenciaId,
-                navController = navController,
+                onSaved = onFormSaved,
                 snackbarHostState = snackbarHostState,
                 onRegisterSaveCallback = onRegisterSaveCallback,
             )
@@ -74,7 +75,7 @@ fun MunicionNavHost(
             GuiaFormScreen(
                 guiaId = route.guiaId,
                 tipoLicencia = route.tipoLicencia,
-                navController = navController,
+                onSaved = onFormSaved,
                 snackbarHostState = snackbarHostState,
                 onRegisterSaveCallback = onRegisterSaveCallback,
             )
@@ -84,7 +85,7 @@ fun MunicionNavHost(
             CompraFormScreen(
                 compraId = route.compraId,
                 guiaId = route.guiaId,
-                navController = navController,
+                onSaved = onFormSaved,
                 snackbarHostState = snackbarHostState,
                 onRegisterSaveCallback = onRegisterSaveCallback,
             )
@@ -92,7 +93,7 @@ fun MunicionNavHost(
         composable<TiradaForm> { entry ->
             TiradaFormScreen(
                 tiradaId = entry.toRoute<TiradaForm>().tiradaId,
-                navController = navController,
+                onSaved = onFormSaved,
                 snackbarHostState = snackbarHostState,
                 onRegisterSaveCallback = onRegisterSaveCallback,
             )

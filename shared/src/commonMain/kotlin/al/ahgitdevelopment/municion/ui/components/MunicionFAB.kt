@@ -13,7 +13,14 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Bottom space a scrolling screen leaves under its last item so that it can scroll above the FAB:
+ * the Scaffold puts the 56 dp FAB 16 dp above the content bottom, plus 16 dp of air.
+ */
+val FabClearance = 88.dp
 
 /**
  * Unified dynamic FAB: Add on the list tabs (entity-specific callback), Save on form screens

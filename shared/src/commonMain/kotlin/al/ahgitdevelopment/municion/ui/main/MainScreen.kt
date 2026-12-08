@@ -203,6 +203,11 @@ fun MainScreen(
             innerPadding = innerPadding,
             snackbarHostState = snackbarHostState,
             onRegisterSaveCallback = { formSaveCallback = it },
+            onFormSaved = { message ->
+                navController.popBackStack()
+                // This scope outlives the form, so the message stays on screen over the list.
+                scope.launch { snackbarHostState.showSnackbar(message) }
+            },
             startDestination = startDestination,
         )
     }

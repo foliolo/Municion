@@ -10,6 +10,7 @@ import al.ahgitdevelopment.municion.resources.dialog_delete_license_title
 import al.ahgitdevelopment.municion.resources.empty_no_licenses
 import al.ahgitdevelopment.municion.ui.components.DataQualityBanner
 import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
+import al.ahgitdevelopment.municion.ui.components.FabClearance
 import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
@@ -96,7 +97,7 @@ fun LicenciasListContent(
     ListPhaseContent(items = licencias, emptyMessage = stringResource(Res.string.empty_no_licenses), modifier = modifier) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
-            contentPadding = PaddingValues(vertical = 8.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = FabClearance),
         ) {
             if (needsAttentionCount > 0) {
                 item(key = "data_quality_banner") {

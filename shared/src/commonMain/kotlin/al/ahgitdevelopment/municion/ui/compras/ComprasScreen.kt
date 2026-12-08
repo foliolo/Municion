@@ -10,6 +10,7 @@ import al.ahgitdevelopment.municion.resources.dialog_delete_purchase_title
 import al.ahgitdevelopment.municion.resources.empty_no_purchases
 import al.ahgitdevelopment.municion.ui.components.DataQualityBanner
 import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
+import al.ahgitdevelopment.municion.ui.components.FabClearance
 import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.viewmodel.CompraViewModel
@@ -106,7 +107,7 @@ fun ComprasListContent(
     ListPhaseContent(items = compras, emptyMessage = stringResource(Res.string.empty_no_purchases), modifier = modifier) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
-            contentPadding = PaddingValues(vertical = 8.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = FabClearance),
         ) {
             if (needsAttentionCount > 0) {
                 item(key = "data_quality_banner") {

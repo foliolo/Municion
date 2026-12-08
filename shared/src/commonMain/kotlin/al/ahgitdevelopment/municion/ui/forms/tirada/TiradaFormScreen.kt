@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.resources.categoria_tirada
 import al.ahgitdevelopment.municion.resources.modalidad_tirada
 import al.ahgitdevelopment.municion.ui.components.DatePickerField
 import al.ahgitdevelopment.municion.ui.components.DropdownField
+import al.ahgitdevelopment.municion.ui.components.FabClearance
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,14 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import org.jetbrains.compose.resources.stringArrayResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun TiradaFormScreen(
     tiradaId: Int?,
-    navController: NavHostController,
+    onSaved: (message: String) -> Unit,
     snackbarHostState: SnackbarHostState,
     onRegisterSaveCallback: ((() -> Unit)?) -> Unit,
     viewModel: TiradaFormViewModel = koinViewModel(),
@@ -49,9 +49,9 @@ fun TiradaFormScreen(
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is FormUiState.Saved -> {
-                snackbarHostState.showSnackbar(s.message)
+                // Back to the list at once: MainScreen shows the message over it.
                 viewModel.resetUiState()
-                navController.popBackStack()
+                onSaved(s.message)
             }
             is FormUiState.Error -> {
                 snackbarHostState.showSnackbar(s.message)
@@ -69,7 +69,7 @@ fun TiradaFormScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FabClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OutlinedTextField(
