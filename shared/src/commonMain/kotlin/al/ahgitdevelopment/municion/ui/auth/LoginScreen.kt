@@ -3,7 +3,7 @@ package al.ahgitdevelopment.municion.ui.auth
 import al.ahgitdevelopment.municion.auth.SocialLoginAvailability
 import al.ahgitdevelopment.municion.auth.SocialLoginProvider
 import al.ahgitdevelopment.municion.resources.Res
-import al.ahgitdevelopment.municion.resources.app_logo
+import al.ahgitdevelopment.municion.resources.app_logo_rounded
 import al.ahgitdevelopment.municion.resources.app_name
 import al.ahgitdevelopment.municion.resources.auth_apple_button
 import al.ahgitdevelopment.municion.resources.auth_confirm_password_label
@@ -26,6 +26,7 @@ import al.ahgitdevelopment.municion.resources.auth_toggle_to_login
 import al.ahgitdevelopment.municion.resources.auth_toggle_to_register
 import al.ahgitdevelopment.municion.resources.ic_apple
 import al.ahgitdevelopment.municion.resources.ic_google
+import al.ahgitdevelopment.municion.ui.main.StartupLogoSize
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.LoginViewModel
 import androidx.compose.foundation.Image
@@ -40,7 +41,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -68,9 +68,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -179,13 +177,9 @@ private fun LoginContent(
         verticalArrangement = Arrangement.Center,
     ) {
         Image(
-            painter = painterResource(Res.drawable.app_logo),
+            painter = painterResource(Res.drawable.app_logo_rounded),
             contentDescription = stringResource(Res.string.auth_logo_content_description),
-            contentScale = ContentScale.Fit,
-            modifier =
-                Modifier
-                    .size(96.dp)
-                    .clip(RoundedCornerShape(20.dp)),
+            modifier = Modifier.size(StartupLogoSize),
         )
         Spacer(Modifier.height(16.dp))
         Text(

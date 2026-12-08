@@ -1,26 +1,27 @@
 package al.ahgitdevelopment.municion.ui.main
 
 import al.ahgitdevelopment.municion.resources.Res
-import al.ahgitdevelopment.municion.resources.app_logo
+import al.ahgitdevelopment.municion.resources.app_logo_rounded
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 
-/** Logo size and corner radius, shared with the iOS launch screen image (`LaunchLogo`, 96 pt). */
-private val LogoSize = 96.dp
-private val LogoCorner = 20.dp
+/**
+ * Size of the startup logo. `app_logo_rounded` is pre-rendered at this size for every density, with
+ * its rounded corners baked in (scripts/branding/render-app-logo.swift), and the very same pixels
+ * are the iOS launch image and the Android splash icon: nothing rescales it at runtime.
+ */
+val StartupLogoSize = 96.dp
 
 /**
  * Shown while the session is still unknown. Mirrors the native launch screens: the theme background
@@ -34,9 +35,9 @@ fun StartupScreen(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(Res.drawable.app_logo),
+            painter = painterResource(Res.drawable.app_logo_rounded),
             contentDescription = null,
-            modifier = Modifier.size(LogoSize).clip(RoundedCornerShape(LogoCorner)),
+            modifier = Modifier.size(StartupLogoSize),
         )
     }
 }
