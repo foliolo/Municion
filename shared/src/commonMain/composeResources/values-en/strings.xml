@@ -156,7 +156,6 @@
     <string name="login_text_info">Please enter at least 6 digits</string>
     <string name="description_login_button">Login Button</string>
 
-    <string name="btn_tutorial_entrar">Enter</string>
 
     <!-- Security Question -->
     <string name="settings_title_security_question">Security Question</string>
