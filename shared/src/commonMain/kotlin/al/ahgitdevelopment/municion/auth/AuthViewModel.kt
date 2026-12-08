@@ -39,6 +39,16 @@ class AuthViewModel(
     }
 
     sealed class AuthState {
+        /** Which kind of first screen this state leads to (see `startDestinationFor`). */
+        val gate: AuthGate
+            get() =
+                when (this) {
+                    Loading -> AuthGate.UNKNOWN
+                    NotAuthenticated, is Error -> AuthGate.SIGNED_OUT
+                    is RequiresMigration -> AuthGate.NEEDS_MIGRATION
+                    is Authenticated -> AuthGate.SIGNED_IN
+                }
+
         data object Loading : AuthState()
 
         data object NotAuthenticated : AuthState()
@@ -56,3 +66,6 @@ class AuthViewModel(
         ) : AuthState()
     }
 }
+
+/** Coarse session state that decides the first screen. UNKNOWN until Firebase answers. */
+enum class AuthGate { UNKNOWN, SIGNED_OUT, NEEDS_MIGRATION, SIGNED_IN }

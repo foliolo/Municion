@@ -60,12 +60,9 @@ fun MainScreen(
     viewModel: MainViewModel = koinViewModel(),
     guiaViewModel: GuiaViewModel = koinViewModel(),
 ) {
-    val startDestination: Route =
-        when {
-            authState is AuthViewModel.AuthState.NotAuthenticated || authState is AuthViewModel.AuthState.Error -> Login
-            authState is AuthViewModel.AuthState.RequiresMigration -> Migration
-            else -> Licencias
-        }
+    // Computed once from the resolved session: App only composes MainScreen after it is known, and
+    // later login/logout transitions go through the LaunchedEffect below. Login is a safe fallback.
+    val startDestination: Route = remember { startDestinationFor(authState.gate) ?: Login }
 
     val scope = rememberCoroutineScope()
     val syncState by viewModel.syncState.collectAsStateWithLifecycle()

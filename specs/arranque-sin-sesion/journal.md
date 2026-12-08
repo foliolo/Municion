@@ -49,3 +49,8 @@ checks de dispositivo que el usuario no aprobó, con el comando exacto.>
 ## Gate — 2026-12-08
 
 Diseño aprobado por el usuario («Me parece buena propuesta. Impleméntala y corrige ambas plataformas»): API SplashScreen en Android, launch screen + pantalla de arranque idénticos en iOS, regla de primera pantalla sin rama por defecto. Spec, plan y tasks se escriben ya aprobados.
+
+## Implementación — 2026-12-08
+
+- T1 rojo: 6 tests de `StartDestinationTest` fallan con `NotImplementedError` (declaraciones vacías). T2 verde: 82/82.
+- T3–T6 hechos; T7: ktlint, `testAndroidHostTest --rerun` (82), Android, iOS (`--rerun`), `assembleDebug` y build de simulador sin parámetros OK; la app iOS lleva `UILaunchScreen` con `LaunchBackground` y `LaunchLogo` en `Assets.car`.
