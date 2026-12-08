@@ -24,6 +24,8 @@
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-8582752139018186~9726993961</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Se usa para crear en tu calendario los recordatorios de caducidad de tus licencias, y para borrarlos cuando editas o eliminas una licencia.</string>
 	<key>NSCameraUsageDescription</key>
