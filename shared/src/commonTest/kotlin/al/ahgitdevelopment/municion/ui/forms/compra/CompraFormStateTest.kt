@@ -2,9 +2,13 @@ package al.ahgitdevelopment.municion.ui.forms.compra
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
+import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.purchase_guia_missing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CompraFormStateTest {
@@ -53,6 +57,55 @@ class CompraFormStateTest {
         val state = CompraFormState.fromCompra(compra.copy(tienda = CAMPO_DE_TIRO), guia).withDefaultTienda(LUGARES)
 
         assertEquals(CAMPO_DE_TIRO, state.tienda)
+    }
+
+    // compra-guia-link tests carry the slug: the AC8/AC9/AC17 tests above belong to appstore-resubmission.
+
+    @Test
+    fun `compra-guia-link AC1 editing a purchase with its guia fills the fields and the quota`() {
+        val state = CompraFormState.fromCompra(compra, guia)
+
+        assertFalse(state.guiaMissing)
+        assertEquals("Fiocchi", state.marca)
+        assertEquals("100", state.unidades)
+        assertEquals(guia.disponible() + compra.unidades, state.cupoDisponible)
+        assertEquals(guia.cupo, state.cupoTotal)
+        assertNull(state.saveBlocker)
+    }
+
+    @Test
+    fun `compra-guia-link AC6 a purchase whose guia is missing still shows its data and flags the guia`() {
+        val state = CompraFormState.fromCompra(compra, guia = null)
+
+        assertTrue(state.guiaMissing)
+        assertTrue(state.isEditing)
+        assertEquals(compra.id, state.compraId)
+        assertEquals("12", state.calibre1)
+        assertEquals("Fiocchi", state.marca)
+        assertEquals("Plomo", state.tipo)
+        assertEquals("32", state.peso)
+        assertEquals("100", state.unidades)
+        assertEquals("01/12/2026", state.fecha)
+        assertEquals(TIENDA, state.tienda)
+    }
+
+    @Test
+    fun `compra-guia-link AC7 a purchase whose guia is missing cannot be saved`() {
+        val state = CompraFormState.fromCompra(compra, guia = null)
+
+        assertEquals(Res.string.purchase_guia_missing, state.saveBlocker)
+    }
+
+    @Test
+    fun `compra-guia-link AC8 an edited legacy purchase is saved with a stable link to its guia`() {
+        val legacyGuia = guia.copy(id = 1, syncId = SyncIdGenerator.deterministicSyncId("Guia", 6))
+        val legacyCompra =
+            compra.copy(idPosGuia = 6, guiaSyncId = null, syncId = SyncIdGenerator.deterministicSyncId("Compra", 3))
+
+        val saved = CompraFormState.fromCompra(legacyCompra, legacyGuia).copy(unidades = "120").toCompra()
+
+        assertEquals(legacyGuia.syncId, saved.guiaSyncId)
+        assertEquals(120, saved.unidades)
     }
 
     private companion object {

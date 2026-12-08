@@ -1,11 +1,14 @@
 package al.ahgitdevelopment.municion.ui.forms.compra
 
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.info_available_quota
 import al.ahgitdevelopment.municion.resources.lugar_compra
+import al.ahgitdevelopment.municion.resources.purchase_guia_missing
 import al.ahgitdevelopment.municion.ui.components.DatePickerField
 import al.ahgitdevelopment.municion.ui.components.DropdownField
 import al.ahgitdevelopment.municion.ui.components.ImagePickerField
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +22,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,16 +31,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun CompraFormScreen(
     compraId: Int?,
-    guiaId: Int,
+    guiaId: Int?,
     navController: NavHostController,
     snackbarHostState: SnackbarHostState,
     onRegisterSaveCallback: ((() -> Unit)?) -> Unit,
@@ -85,12 +91,7 @@ fun CompraFormScreen(
             label = "Foto de la compra",
         )
 
-        // Available quota info
-        Text(
-            text = "Cupo disponible: ${state.cupoDisponible} / ${state.cupoTotal}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (state.excedeCupo) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-        )
+        CompraQuotaInfo(state)
 
         // Calibre 1 (inherited from the guía, read-only)
         OutlinedTextField(
@@ -191,5 +192,52 @@ fun CompraFormScreen(
             onOptionSelected = viewModel::onTienda,
             error = state.tiendaError,
         )
+    }
+}
+
+/** Available quota for the purchase, or why there is none: its guía is not on this device. */
+@Composable
+private fun CompraQuotaInfo(
+    state: CompraFormState,
+    modifier: Modifier = Modifier,
+) {
+    if (state.guiaMissing) {
+        Text(
+            text = stringResource(Res.string.purchase_guia_missing),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = modifier,
+        )
+    } else {
+        Text(
+            text = stringResource(Res.string.info_available_quota, state.cupoDisponible, state.cupoTotal),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (state.excedeCupo) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            modifier = modifier,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewCompraQuotaInfo() {
+    MunicionTheme {
+        Surface {
+            CompraQuotaInfo(
+                CompraFormState(marca = "Fiocchi", unidades = "100", tienda = "Tienda", cupoDisponible = 500, cupoTotal = 1000),
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewCompraQuotaInfoGuiaMissing() {
+    MunicionTheme {
+        Surface {
+            CompraQuotaInfo(
+                CompraFormState(marca = "Fiocchi", unidades = "100", tienda = "Tienda", isEditing = true, guiaMissing = true),
+            )
+        }
     }
 }

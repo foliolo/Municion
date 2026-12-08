@@ -48,11 +48,14 @@ data class GuiaForm(
     val tipoLicencia: Int = -1,
 ) : Route
 
-/** [guiaId] is the parent guía (always required, for quota validation). */
+/**
+ * Edit passes only [compraId]: the form finds the purchase's guía by its link. Create passes only
+ * [guiaId], the local id of the guía just picked on this device.
+ */
 @Serializable
 data class CompraForm(
     val compraId: Int? = null,
-    val guiaId: Int,
+    val guiaId: Int? = null,
 ) : Route
 
 @Serializable

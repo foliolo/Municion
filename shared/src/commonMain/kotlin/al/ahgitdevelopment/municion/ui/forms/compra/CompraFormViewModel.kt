@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 /**
  * ViewModel for the Compra form.
@@ -59,21 +60,25 @@ class CompraFormViewModel(
     }
 
     /**
-     * Loads the purchase (edit) or prefills a new one from its guía. [lugares] are the purchase-place
-     * options shown by the form; the first one ("Tienda") is the default when the purchase has none.
+     * Loads the purchase [compraId] and then its guía (edit), or prefills a new purchase from the guía
+     * [guiaId] just picked on this device (create). [lugares] are the purchase-place options shown by
+     * the form; the first one ("Tienda") is the default when the purchase has none.
      */
     fun initialize(
         compraId: Int?,
-        guiaId: Int,
+        guiaId: Int?,
         lugares: List<String>,
     ) {
         viewModelScope.launch {
-            val guia = guiaRepository.getGuiaById(guiaId) ?: return@launch
-            val compra = compraId?.takeIf { it > 0 }?.let { compraRepository.getCompraById(it) }
-            oldCompra = compra
             val loaded =
-                compra?.let { CompraFormState.fromCompra(it, guia) }
-                    ?: CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy())
+                if (compraId != null && compraId > 0) {
+                    val compra = compraRepository.getCompraById(compraId) ?: return@launch
+                    oldCompra = compra
+                    CompraFormState.fromCompra(compra, guiaRepository.guiaOf(compra))
+                } else {
+                    val guia = guiaId?.let { guiaRepository.getGuiaById(it) } ?: return@launch
+                    CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy())
+                }
             _state.value = loaded.withDefaultTienda(lugares)
         }
     }
@@ -102,6 +107,10 @@ class CompraFormViewModel(
 
     fun save() {
         val s = _state.value
+        s.saveBlocker?.let { blocker ->
+            viewModelScope.launch { _uiState.value = FormUiState.Error(getString(blocker)) }
+            return
+        }
         var hasErrors = false
         if (s.calibre1.isBlank()) {
             _state.update { it.copy(calibre1Error = "Introduce el calibre") }

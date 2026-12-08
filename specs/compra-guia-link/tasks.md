@@ -29,9 +29,9 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [x] T16 `CompraUseCasesTest`: otra guía con id local igual a `idPosGuia`; solo cambia el cupo de la enlazada → AC4
 - [x] T17 `CompraUseCasesTest`: borrar compra de tienda sin guía la borra, ningún cupo cambia, devuelve `DeletedWithoutQuota` → AC5
 - [x] T18 Test del aviso en `commonTest/ui/viewmodel/`: `DeletedWithoutQuota` da `purchase_deleted_quota_unchanged`; `Deleted`, ninguno → AC5
-- [ ] T19 `CompraFormStateTest`: `fromCompra` rellena los campos con y sin guía; sin guía marca `guiaMissing` → AC1, AC6
-- [ ] T20 `CompraFormStateTest`: con `guiaMissing`, la comprobación de guardado bloquea con `purchase_guia_missing` → AC7
-- [ ] T21 `CompraFormStateTest`: compra antigua sin `guiaSyncId` editada; `toCompra` lleva el `syncId` de la guía → AC8
+- [x] T19 `CompraFormStateTest`: `fromCompra` rellena los campos con y sin guía; sin guía marca `guiaMissing` → AC1, AC6
+- [x] T20 `CompraFormStateTest`: con `guiaMissing`, la comprobación de guardado bloquea con `purchase_guia_missing` → AC7
+- [x] T21 `CompraFormStateTest`: compra antigua sin `guiaSyncId` editada; `toCompra` lleva el `syncId` de la guía → AC8
 
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T22 `SyncIdGenerator.isDeterministic`: nibble de versión 3; T11 verde → AC2, AC3
@@ -40,10 +40,10 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [x] T25 `DeleteCompraUseCase` devuelve `Result<DeleteCompraOutcome>`; tienda sin guía borra sin tocar cupo; T17 verde → AC5
 - [x] T26 `purchase_deleted_quota_unchanged` y `purchase_guia_missing` en `values/strings.xml` y `values-en/strings.xml` → AC5, AC6, AC7
 - [x] T27 Función pura de resultado a `StringResource`; `CompraViewModel.deleteCompra` emite el aviso; `ComprasScreen` lo muestra; T18 verde → AC5
-- [ ] T28 `CompraFormState`: `fromCompra(compra, guia: Guia?)`, `guiaMissing`, comprobación de guardado, `syncId` de la guía; T19–T21 verdes → AC6, AC7, AC8
-- [ ] T29 `CompraFormViewModel.initialize`: en edición carga la compra y luego `guiaOf`; con `guiaMissing` no guarda y avisa → AC1, AC6, AC7
-- [ ] T30 `CompraFormScreen.kt`: con `guiaMissing` muestra `purchase_guia_missing` en lugar del cupo `0 / 0` → AC6
-- [ ] T31 `NavRoutes.kt`: `CompraForm(compraId: Int? = null, guiaId: Int? = null)`; `ComprasScreen.kt:82` pasa solo `compraId` → AC1
+- [x] T28 `CompraFormState`: `fromCompra(compra, guia: Guia?)`, `guiaMissing`, comprobación de guardado, `syncId` de la guía; T19–T21 verdes → AC6, AC7, AC8
+- [x] T29 `CompraFormViewModel.initialize`: en edición carga la compra y luego `guiaOf`; con `guiaMissing` no guarda y avisa → AC1, AC6, AC7
+- [x] T30 `CompraFormScreen.kt`: con `guiaMissing` muestra `purchase_guia_missing` en lugar del cupo `0 / 0` → AC6
+- [x] T31 `NavRoutes.kt`: `CompraForm(compraId: Int? = null, guiaId: Int? = null)`; `ComprasScreen.kt:82` pasa solo `compraId` → AC1
 
 ## Fase 5 — Validación
 - [ ] T32 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde

@@ -3,11 +3,14 @@ package al.ahgitdevelopment.municion.ui.forms.compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.purchase_guia_missing
+import org.jetbrains.compose.resources.StringResource
 
 /**
- * Compra form state. The purchase is always tied to a parent [Guia] (via [guiaId], which becomes
- * [Compra.idPosGuia]). Image upload is deferred — [imagePath]/[fotoUrl]/[storagePath] are preserved
- * across edits.
+ * Compra form state. The purchase is tied to a parent [Guia] by [guiaSyncId]; [guiaId] (the guía's
+ * local id) becomes [Compra.idPosGuia]. Image upload is deferred — [imagePath]/[fotoUrl]/[storagePath]
+ * are preserved across edits.
  *
  * Spanish law: ammunition bought IN A STORE counts against the annual quota; ammunition bought AT
  * THE SHOOTING RANGE ("campo de tiro") does not (consumed on site). [excedeCupo] respects this.
@@ -36,6 +39,8 @@ data class CompraFormState(
     val fotoUrl: String? = null,
     val storagePath: String? = null,
     val isEditing: Boolean = false,
+    /** Editing a purchase whose guía is not on this device: shown, but not saved. */
+    val guiaMissing: Boolean = false,
     // Validation errors
     val calibre1Error: String? = null,
     val marcaError: String? = null,
@@ -59,6 +64,10 @@ data class CompraFormState(
             val unidadesInt = unidades.toIntOrNull() ?: 0
             return unidadesInt > cupoDisponible
         }
+
+    /** Why this purchase cannot be saved regardless of its fields, or null when it can. */
+    val saveBlocker: StringResource?
+        get() = if (guiaMissing) Res.string.purchase_guia_missing else null
 
     /** This state with [tienda] set to the default place when it has none; [options] come from `lugar_compra`. */
     fun withDefaultTienda(options: List<String>): CompraFormState =
@@ -86,16 +95,21 @@ data class CompraFormState(
         )
 
     companion object {
-        /** Initial state for editing an existing purchase, with quota context from the parent guía. */
+        /**
+         * Initial state for editing an existing purchase, with quota context from its [guia]. Without
+         * a guía on this device the fields are still filled, and [guiaMissing] blocks saving.
+         */
         fun fromCompra(
             compra: Compra,
-            guia: Guia,
+            guia: Guia?,
         ): CompraFormState =
             CompraFormState(
                 compraId = compra.id,
                 syncId = compra.syncId,
-                guiaId = guia.id,
-                guiaSyncId = compra.guiaSyncId ?: guia.syncId,
+                guiaId = guia?.id ?: compra.idPosGuia,
+                // The resolved guía's syncId, so an edited legacy purchase is saved with a stable link.
+                guiaSyncId = guia?.syncId ?: compra.guiaSyncId,
+                guiaMissing = guia == null,
                 calibre1 = compra.calibre1,
                 calibre2 = compra.calibre2 ?: "",
                 showCalibre2 = !compra.calibre2.isNullOrBlank(),
@@ -113,9 +127,10 @@ data class CompraFormState(
                 // When editing, only add back the original units if they counted against the quota.
                 // Shooting-range purchases never subtracted, so there is nothing to recover.
                 cupoDisponible =
-                    guia.disponible() +
-                        if (CreateCompraUseCase.isCompraCampoTiro(compra.tienda)) 0 else compra.unidades,
-                cupoTotal = guia.cupo,
+                    guia?.let {
+                        it.disponible() + if (CreateCompraUseCase.isCompraCampoTiro(compra.tienda)) 0 else compra.unidades
+                    } ?: 0,
+                cupoTotal = guia?.cupo ?: 0,
                 isEditing = true,
             )
 

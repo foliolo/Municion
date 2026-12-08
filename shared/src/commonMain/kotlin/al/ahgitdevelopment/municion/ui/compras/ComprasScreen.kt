@@ -88,7 +88,7 @@ fun ComprasContent(
         compras = compras,
         nativeAds = nativeAds,
         needsAttentionCount = needsAttentionCount,
-        onItemClick = { navController.navigate(CompraForm(compraId = it.id, guiaId = it.idPosGuia)) },
+        onItemClick = { navController.navigate(CompraForm(compraId = it.id)) },
         onDeleteClick = { compraToDelete = it },
     )
 }
