@@ -117,3 +117,19 @@ checks de dispositivo que el usuario no aprobó, con el comando exacto.>
 ## Gate define — 2026-12-08
 
 Aprobado por el usuario con todas las recomendaciones: Q1 (bloquear guardar compra sin guía, con aviso; borrar siempre posible), D1 (derivar el enlace legacy al leer), D2 (sin migración de Room ni escritura en el parser), D3 (solo derivar en compras con syncId v3), opción B (R1 puertos, R2 quitar consultas por id local).
+
+## Paso tasks — 2026-12-08 (pendiente de gate)
+
+- D6 propuesta: `GuiaQuota.guiaOf` como método por defecto del puerto (regla + `guiaBySyncId`). Si la regla vive solo
+  en `GuiaRepository`, los tests de AC1/AC4 con `FakeGuiaQuota` probarían el fake, no la regla.
+- D7 propuesta: en el simulador, buscar en la cuenta demo una compra sin guía; si no existe, anotarlo como no
+  comprobado (cubierto por T17–T18), sin editar datos en RTDB.
+- A3: la caracterización de R1 (T7–T8) no se puede ejecutar contra el código de hoy (casos de uso atados a
+  repositorios con `FirebaseDatabase`). Se escribe contra los puertos con datos donde id local y `syncId` casan, y
+  queda en verde en T9. `GuiaDao.update` sigue en uso (`updateGuia`, `deleteGuia`); R2 quita `updateGastado`.
+- Aviso: `CompraFormStateTest` ya contiene tests llamados `AC8`/`AC9`/`AC17` del spec `appstore-resubmission`; los de
+  este spec deben distinguirse en el nombre para que converge no los confunda.
+
+## Gate tasks — 2026-12-08
+
+Aprobado por el usuario con las recomendaciones: D6 (la regla en un método por defecto de GuiaQuota sobre guiaBySyncId), D7 (buscar una compra huérfana en la cuenta demo; si no hay, no comprobado), T36 (ADR en docs/decisions/). T37 (simulador iOS) aprobada.
