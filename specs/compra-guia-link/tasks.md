@@ -50,5 +50,5 @@ Strings en `values/` (es) y `values-en/` (D5). Rama `feature/kmp-migration`, sin
 - [ ] T33 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
 - [ ] T34 Strings nuevas en `values/` y `values-en/`; `@Preview` solo si se extrae un composable sin estado
 - [ ] T35 El diff no añade código de solo-QA ni ramas por entorno (App Store 5.6)
-- [ ] T36 ADR en `docs/decisions/`: enlace compra–guía por `syncId`, derivado al leer en compras antiguas (D1–D3)
+- [x] T36 ADR en `docs/decisions/`: enlace compra–guía por `syncId`, derivado al leer en compras antiguas (D1–D3)
 - [ ] T37 Simulador iOS (necesita aprobación), cuenta demo: instalación limpia; salir, entrar, editar y borrar una compra; borrar una sin guía (D7) → AC1, AC5, AC12
