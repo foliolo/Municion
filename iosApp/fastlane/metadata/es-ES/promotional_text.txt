@@ -1,0 +1,1 @@
+Controla el cupo de munición de cada arma, la caducidad de tus licencias y tus tiradas. Hecho para cazadores y tiradores con licencia en España.

@@ -1,0 +1,30 @@
+Tu Armería keeps your firearms paperwork on your iPhone: licences, firearm permits ("guías"), ammunition purchases and shooting sessions. Built for licensed hunters and sport shooters in Spain. The app interface is mainly in Spanish.
+
+LICENCES
+• Record your Spanish firearms licences: A, B, C, D, E, F, AE, AER, collector's book, regional hunting and fishing licences, shooting federation licence and driving permit.
+• The expiry date is calculated automatically from the issue date according to the licence type, and you can adjust it.
+• Each licence shows at a glance whether it is active, how many days are left, or whether it has expired.
+• When you save a licence, the app adds its expiry date to your calendar, plus a reminder one month before.
+
+FIREARMS
+• A record for each firearm: type, make, model, nickname, calibre, permit number, serial number and photo.
+• Ammunition quota per firearm, with a default based on the firearm type that you can customise.
+• A bar showing the remaining quota and the ammunition used for each firearm.
+
+AMMUNITION PURCHASES
+• Log each purchase against its firearm: brand, ammunition type, weight, units, price, date, place and a photo of the receipt.
+• Purchases at a gun shop count against the firearm's quota, and the app will not record a purchase that would exceed it.
+• Purchases at a shooting range do not count against the quota.
+
+SHOOTING SESSIONS
+• Keep a record of your sessions and competitions: description, location, date, category (national, regional, local) and discipline, with the score (precision up to 600 points, or IPSC as a percentage).
+
+YOUR DATA
+• Your data is stored on your iPhone and synced to your account in the cloud, so you can restore it on another device.
+• Once signed in, you can browse, create and edit records offline.
+• Sign in with email and password, with Apple or with Google. You can delete your account and data from Settings.
+
+REMOVE ADS
+The app is free and shows ads. The one-time "Remove Ads" purchase removes them for good, and you can restore it on any device.
+
+Tu Armería is a personal organisation tool. It does not replace official documentation or guidance from the Guardia Civil.

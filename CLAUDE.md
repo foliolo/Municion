@@ -1,410 +1,181 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Project Overview
-
-**Munición** is an Android ammunition management application for Spanish firearms license holders. It tracks ammunition purchases (Compras), firearms permits (Guias), licenses (Licencias), and shooting competitions (Tiradas). The app is written in Java and uses Firebase for backend services.
-
-**Package name**: `al.ahgitdevelopment.municion`
-
-## Build Commands
-
-Build the project:
-```bash
-./gradlew assembleRelease
-```
-
-Build debug version:
-```bash
-./gradlew assembleDebug
-```
-
-Clean build:
-```bash
-./gradlew clean
-```
-
-Install debug build on connected device:
-```bash
-./gradlew installDebug
-```
-
-## Build Configuration
-
-- **Min SDK**: 26
-- **Target SDK**: 34
-- **Compile SDK**: 34
-- **Current Version**: 2.0.1 (versionCode 33)
-- **Build Tools**: 34.0.0
-- **Gradle Plugin**: 8.2.0
-
-The project requires a `keystore.properties` file in the root directory for signing release builds with properties: `keyAlias`, `keyPassword`, `storeFile`, `storePassword`.
-
-## Architecture
-
-### Core Data Models (`datamodel/`)
-
-The app manages four primary entities, all implementing `Parcelable`:
-
-1. **Licencia** (License): Represents firearms licenses with expiration tracking, calendar integration, and notifications
-2. **Guia** (Firearm Permit): Tracks individual firearms with ammunition quotas ("cupo") and usage tracking ("gastado")
-3. **Compra** (Purchase): Ammunition purchases linked to a specific Guia, tracking caliber, quantity, price, date, and store
-4. **Tirada** (Competition/Shooting Event): Competition records with scores and dates
-
-### Data Flow
-
-- **Primary persistence**: Firebase Realtime Database (when online)
-- **Local persistence**: SQLite via `DataBaseSQLiteHelper` (when offline)
-- **Synchronization**: On app pause, local data is synced to Firebase if network is available
-- **Image storage**: Firebase Storage for full-size images, local thumbnail cache
-
-Key relationship: Compras reference Guias by position in the list (`idPosGuia`), not by database ID. When deleting a Compra, the corresponding Guia's `gastado` field is decremented.
-
-### Main Activity Structure
-
-`FragmentMainActivity` is the hub activity with a `ViewPager` containing 4 tabs:
-- Tab 0: Guias list
-- Tab 1: Compras list
-- Tab 2: Licencias list (default starting tab)
-- Tab 3: Tiradas list
-
-Each tab uses `PlaceholderFragment` with different ArrayAdapters for displaying data. Context Action Bar (CAB) provides edit/delete functionality on long-press.
-
-### Authentication
-
-Uses Firebase Authentication with three modes:
-1. Email/password authentication (user-created accounts)
-2. Anonymous authentication (default for users without accounts)
-3. User data is stored under `users/{uid}/db/` in Firebase
-
-The app attempts to create a user account, then signs in, falling back to anonymous auth if no email is configured.
-
-### Special Features
-
-**Quota Management**:
-- Each Guia has an annual ammunition quota (`cupo`) that resets on January 1st
-- The `updateGastoMunicion()` method recalculates usage only for the current year
-- Purchases from previous years don't count against current quota
-
-**License Expiration Notifications**:
-- Calendar events created for license expiration (same day and one month prior)
-- Uses system Calendar API with proper permission handling
-- Notification data stored in SharedPreferences
-
-**Camera Integration**:
-- Captures photos for Guias and Compras
-- Stores thumbnails locally (20% scaled) and full images in Firebase Storage
-- Uses FileProvider for camera intents
-
-## Firebase Structure
-
-User data structure in Firebase Realtime Database:
-```
-users/
-  {uid}/
-    email: String
-    pass: String
-    db/
-      guias: ArrayList<Guia>
-      compras: ArrayList<Compra>
-      licencias: ArrayList<Licencia>
-      tiradas: ArrayList<Tirada>
-```
-
-## Critical Implementation Details
-
-1. **Year tracking**: SharedPreferences stores current year for quota calculations
-2. **List position dependencies**: Compra.idPosGuia references the ArrayList position of its parent Guia (not database ID)
-3. **Dual storage**: Always save to both SQLite (immediate) and Firebase (on pause when online)
-4. **Deletion validation**: Licenses cannot be deleted if they have associated Guias (`Utils.licenseCanBeDeleted()`)
-
-## Form Activities
-
-Each entity has a dedicated form activity in the `forms/` package:
-- `LicenciaFormActivity`: Handles calendar permissions and event creation
-- `GuiaFormActivity`: Requires license selection dialog before creation
-- `CompraFormActivity`: Requires Guia selection dialog and updates parent Guia's `gastado` field
-- `TiradaFormActivity`: Includes scoring and date management
-
-All forms use result codes (COMPLETED/UPDATED) to communicate changes back to `FragmentMainActivity`.
-
-## Common Utilities
-
-`Utils.java` contains shared helper methods including:
-- Date parsing and formatting
-- License type string lookups
-- Calendar event management
-- Image handling (save to disk, upload to Firebase)
-- Network connectivity checks
-- SharedPreferences management for notifications
-
-## Authentication Flow (TRACK B Modernization)
-
-The app uses Firebase Authentication with automatic recovery for seamless user experience.
-
-```
-┌─────────────────────────────────────────────────────┐
-│                    APP STARTUP                       │
-│                  MainActivity.onCreate()             │
-└─────────────────────────┬───────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────┐
-│          MainViewModel.checkAuthState()             │
-└─────────────────────────┬───────────────────────────┘
-                          │
-                          ▼
-              ┌───────────────────────┐
-              │ firebaseAuth.currentUser │
-              │        != null?        │
-              └───────────┬───────────┘
-                    ╱           ╲
-                  YES            NO
-                  │               │
-                  ▼               ▼
-       ┌──────────────────┐  ┌──────────────────────┐
-       │ State=Authenticated│  │ attemptFirebaseRecovery│
-       │ syncFromFirebase()│  │ signInAnonymously()   │
-       └──────────────────┘  └──────────┬───────────┘
-                                        │
-                                        ▼
-                              ┌─────────────────┐
-                              │ Recovery OK?    │
-                              └────────┬────────┘
-                                 ╱          ╲
-                               YES           NO
-                               │              │
-                               ▼              ▼
-                    ┌──────────────┐  ┌──────────────┐
-                    │ Authenticated│  │Unauthenticated│
-                    │ sync...      │  │→ Login Screen │
-                    └──────────────┘  └──────────────┘
-```
-
-**Key Files:**
-- `MainViewModel.kt` - Authentication state management
-- `FirebaseAuthRepository.kt` - Firebase Auth wrapper
-- `LoginActivity.kt` - Login UI
-
-## Data Synchronization Flow (TRACK B Modernization)
-
-Room is the **source of truth**. Firebase provides cloud backup and cross-device sync.
-
-```
-┌─────────────────────────────────────────────────────┐
-│       syncFromFirebaseWithAutoFix(userId)           │
-│              SyncDataUseCase.kt                     │
-└─────────────────────────┬───────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────┐
-│  Download from Firebase (4 entities in parallel)    │
-│  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐   │
-│  │Licencias│ │ Guías   │ │ Compras │ │ Tiradas │   │
-│  └─────────┘ └─────────┘ └─────────┘ └─────────┘   │
-└─────────────────────────┬───────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────┐
-│  Manual field-by-field parsing                      │
-│  If error → Crashlytics.recordException()           │
-│             (userId, entity, field, value)          │
-└─────────────────────────┬───────────────────────────┘
-                          │
-                          ▼
-              ┌───────────────────────┐
-              │ Parse errors exist    │
-              │ AND Room has data?    │
-              └───────────┬───────────┘
-                    ╱           ╲
-                  YES            NO
-                  │               │
-                  ▼               ▼
-       ┌──────────────────┐  ┌──────────────────┐
-       │ AUTO-FIX:        │  │ Sync completed   │
-       │ syncToFirebase() │  │ normally         │
-       │ Room → Firebase  │  │                  │
-       └──────────────────┘  └──────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────┐
-│  Room updated → Flow emits → UI updates             │
-└─────────────────────────────────────────────────────┘
-```
-
-### Sync Strategy: Cloud Wins with Auto-Fix
-
-1. **Download**: Firebase data replaces Room data
-2. **Parse Errors**: If Firebase has corrupt data, report to Crashlytics with:
-   - `userId` - Firebase Auth UID
-   - `entity` - Which entity failed (Licencia, Guia, etc.)
-   - `failed_field` - Which field failed validation
-   - `error_type` - Type of error (Missing, Blank, Invalid)
-   - `field_value` - Raw value (REDACTED for PII fields)
-3. **Auto-Fix**: If Firebase has errors but Room has valid data, upload Room → Firebase
-
-### Sensitive Fields (Never sent to Crashlytics)
-- `numLicencia`, `numGuia`, `numArma`
-- `nombre`, `dni`
-- `numAbonado`, `numSeguro`
-
-**Key Files:**
-- `SyncDataUseCase.kt` - Orchestrates sync with auto-fix
-- `*Repository.kt` - Individual entity sync with manual parsing
-- `SyncModels.kt` - ParseError, SyncResultWithErrors classes
-
-## Entity Creation Flow (TRACK B Modernization)
-
-All 4 entities follow the same pattern: Fragment → FormActivity → ViewModel → Repository → Room + Firebase
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ User taps FAB                                                     │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                          ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ [Guías/Compras only] Show selection dialog                        │
-│  - Guías: Select Licencia to associate                           │
-│  - Compras: Select Guía to associate                             │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                          ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ Launch FormActivity with Intent extras                           │
-│  - tipo_licencia (Guías)                                         │
-│  - guia + position_guia (Compras)                                │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                          ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ User fills form → fabSaveOnClick()                               │
-│ bundle.putParcelable("modify_xxx", getCurrentXxx())              │
-│ setResult(RESULT_OK, intent) → finish()                          │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                          ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ Fragment.handleXxxFormResult()                                   │
-│ getParcelableExtra("modify_xxx") → Legacy entity                 │
-│ convertLegacyToRoom(legacy) → Room entity                        │
-│ viewModel.saveXxx(roomEntity)                                    │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │
-                          ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ Repository.saveXxx() → Room DAO insert + syncToFirebase()        │
-│ Flow emits change → UI updates automatically                     │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-### Entity Dependencies
-| Entity | Requires Selection | Parent |
-|--------|-------------------|--------|
-| Licencia | None | - |
-| Tirada | None | - |
-| Guía | Licencia dialog | Licencia (by tipo) |
-| Compra | Guía dialog | Guía (by idPosGuia) |
-
-**Key Files:**
-- `ui/*/Fragment.kt` - Modern Kotlin fragments with RecyclerView
-- `forms/*FormActivity.java` - Legacy Java form activities
-- `ui/viewmodel/*ViewModel.kt` - State management with Hilt
-- `data/repository/*Repository.kt` - Data access with Room + Firebase
-
-## Navigation Architecture (v3.3.0+)
-
-### NavType Pattern
-
-Munición usa custom NavTypes para navegación type-safe con validación robusta, inspirado en FamilyFilmApp pero adaptado para Navigation Compose 2.9+.
-
-**Componentes clave**:
-- `BaseNavType<T>`: Clase abstracta con serialización JSON y error handling
-- `EntityNavTypes.kt`: NavTypes específicos para Licencia, Guia, Compra, Tirada
-- `MunicionTypeMap`: Registro global de tipos
-- `navigateSafely()`: Extension function con try-catch automático
-
-**Ejemplo de uso**:
-
-```kotlin
-// Navegar a formulario de edición con objeto completo
-navController.navigateSafely(
-    LicenciaForm(licencia = licenciaToEdit)
-)
-
-// Navegar a formulario de creación
-navController.navigateSafely(
-    LicenciaForm(licencia = null)
-)
-```
-
-**Validaciones automáticas**:
-- Fechas en formato "dd/MM/yyyy" válido
-- Cupo >= gastado en Guías
-- Puntuación 0-600 en Tiradas
-- Campos obligatorios no blank
-- Valores numéricos en rangos válidos
-
-**Error handling**:
-- Errores de serialización → Reportados a Crashlytics con metadata
-- Errores de validación → IllegalStateException con mensaje claro
-- Datos corruptos en navegación → Snackbar + popBackStack()
-- Fallback automático en caso de deserialización fallida
-
-### Type-Safe Routes
-
-Todas las rutas implementan `sealed interface Route` y usan `@Serializable`:
-
-```kotlin
-// Tabs principales (data object)
-@Serializable
-data object Licencias : Route
-
-// Formularios (data class con parámetros)
-@Serializable
-data class LicenciaForm(val licencia: Licencia? = null) : Route
-
-@Serializable
-data class CompraForm(
-    val compra: Compra? = null,
-    val guia: Guia  // Siempre requerida para validación de cupo
-) : Route
-```
-
-### Bundle Size
-
-Tamaños típicos de navegación (serialización JSON):
-- LicenciaForm: ~2KB
-- GuiaForm: ~3KB
-- CompraForm: ~7KB (incluye Compra + Guia completa)
-- TiradaForm: ~1KB
-
-Android soporta hasta 1MB en Bundles - nuestros tamaños están muy por debajo del límite.
-
-### Ventajas del NavType Pattern
-
-1. **Type-safety completo**: Validación en compile-time + runtime
-2. **Elimina race conditions**: Objetos completos, no IDs que requieren lookup
-3. **Validación centralizada**: Reglas de negocio en NavType
-4. **Crashlytics integration**: Errores de navegación reportados automáticamente
-5. **Fallback robusto**: UI no crashea con datos corruptos
-
-### Archivos clave
-
-- `ui/navigation/navtypes/BaseNavType.kt` - Clase base abstracta
-- `ui/navigation/navtypes/EntityNavTypes.kt` - NavTypes para 4 entidades
-- `ui/navigation/navtypes/MunicionTypeMap.kt` - Type registry + navigateSafely()
-- `ui/navigation/NavRoutes.kt` - Definiciones de rutas type-safe
-- `ui/navigation/MunicionNavHost.kt` - NavHost con typeMap y error handling
-
-## Spanish Terms Reference
-
-- **Guia** = Firearms permit/guide (for a specific weapon)
-- **Compra** = Purchase (ammunition purchase)
-- **Licencia** = License (firearms license)
-- **Tirada** = Shooting event/competition
-- **Cupo** = Quota (ammunition allowance)
-- **Gastado** = Spent/used (ammunition consumed)
-- **Calibre** = Caliber
-- **Munición** = Ammunition
+Guía para Claude Code en este repositorio. Lo que se deduce leyendo el código no está aquí; lo que
+cuesta descubrir, sí.
+
+## Qué es
+
+**Tu Armería** (nombre en tiendas; el repo y el código se llaman *Munición*): app para titulares de
+licencias de armas en España. Gestiona licencias, guías (armas), compras de munición con el cupo
+anual legal por arma, y tiradas. Package/bundle `al.ahgitdevelopment.municion` en ambas plataformas.
+
+- **Android**: Google Play. **iOS**: App Store Connect, app id `6778791673`, equipo `3NXH5U7C5A`.
+- Versiones ≤ 3.x: app Android nativa (Hilt + Room) en `master`/`develop`. **4.x**: reescritura KMP
+  (Android + iOS) en `feature/kmp-migration`, pendiente de llegar a `develop`/`master`.
+- Firebase: proyecto `municion-95caa` (Auth email/Google/Apple, Realtime Database, Storage,
+  Crashlytics, Analytics, FCM, App Check: Play Integrity / App Attest, enforcement desactivado).
+- Monetización: AdMob (banner + nativos) con consentimiento UMP; RevenueCat para el IAP
+  no consumible `tu_armeria_remove_ads`.
+
+## ⚠️ El repositorio es PÚBLICO
+
+- `docs/` es la web de GitHub Pages (`master:/docs`): solo `index.md` y `privacy_policy.md`
+  (más `docs/sdd/` y `docs/decisions/`, que `docs/_config.yml` excluye del sitio).
+- La documentación interna va en `internal-docs/` (`SYNC_REDESIGN.md`, `MIGRATION_REPORT.md`,
+  runbook de reglas RTDB). **Gitignored**: `internal-docs/appstore/` (credenciales demo de App
+  Review), `internal-docs/affected_users.txt` (PII).
+- Nunca se commitean: `local.properties`, `keystore.properties`, `androidApp/google-services.json`,
+  `iosApp/iosApp/GoogleService-Info.plist`, `iosApp/fastlane/.env`, `.codex/`. En CI llegan como
+  secrets de GitHub.
+
+## Arquitectura
+
+- `:shared` — librería KMP con toda la app (UI Compose Multiplatform incluida). Paquetes en
+  `shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`: `ui/` (una carpeta por entidad +
+  `navigation/`, `forms/`, `settings/`), `domain/`, `data/` (Room, sync con Firebase,
+  repositorios), `di/`, `ads/`, `purchases/`, `auth/`, `firebase/`, `platform/`.
+- `:androidApp` — shell Android: `MainActivity`, App Check por build type
+  (`src/debug|release/.../AppCheckInstaller.kt`), fastlane.
+- `iosApp/` — shell SwiftUI. Dependencias nativas por **SPM** (Firebase, GoogleSignIn,
+  GoogleMobileAds, UMP); puentes Swift para anuncios, login social y consentimiento registrados en
+  `iOSApp.swift`. El proyecto usa *synchronized folders*: un `.swift` nuevo entra solo en el target.
+- **Datos**: Room KMP es la fuente de verdad; Firebase RTDB (GitLive) es copia y sync entre
+  dispositivos mediante un outbox. Los ids de sync son deterministas (MD5/UUIDv3 con golden tests).
+  Diseño completo en `internal-docs/SYNC_REDESIGN.md`.
+
+## Configuración y secretos
+
+- `local.properties` → `BuildConfig` (plugin gmazzo) en `al.ahgitdevelopment.municion.shared`:
+  `ADMOB_*` (por plataforma, sufijos `_ANDROID`/`_IOS`), `REVENUECAT_*`, `GOOGLE_WEB_CLIENT_ID`.
+- Firma Android: `keystore.properties` (alias `MunicionReleaseKeystore`).
+- iOS: `iosApp/fastlane/.env` (clave API de App Store Connect + `match` con
+  `apptolast/ios-certificates`). Versión en `iosApp/Configuration/Config.xcconfig`
+  (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`).
+- `google-services.json`: `firebase apps:sdkconfig ANDROID <appId> --project municion-95caa`.
+
+## Releases
+
+| | Local | CI |
+|---|---|---|
+| Android | `cd androidApp && bundle exec fastlane internal` → APK firmado a la pista *internal* (borrador) | `deploy-android.yml` con tag `v*` |
+| iOS | `cd iosApp && bundle exec fastlane beta` → TestFlight | `deploy-ios.yml` con tag `v*` |
+
+Hasta ahora todas las subidas se han hecho en local; los workflows de deploy nunca se han ejecutado.
+El build number lo calcula fastlane a partir de la tienda (último + 1).
+
+## Trampas conocidas
+
+- **App Store 5.6**: en un binario de release no puede haber código oculto ni de solo-QA (modos
+  demo, lectura de launch arguments o variables de entorno, interruptores en runtime). Gatearlo en
+  runtime no basta: si se compila, Apple lo ve. Ya provocó un rechazo 5.6.
+- El framework iOS que embebe Xcode se compila con `-PappBuildType=release` en Release (Run Script
+  del target). Esa propiedad decide en compilación qué ids de AdMob entran en `BuildConfig`: sin ella
+  el binario lleva los ids de test de Google y la app sirve anuncios de test.
+- `buildConfig { packageName(...) }` de `:shared` debe ser `al.ahgitdevelopment.municion.shared`:
+  si coincide con el namespace de `:androidApp`, `mergeDexRelease` falla (solo en release).
+- Simulador iOS: se firma *ad hoc* (`CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = "-"` y
+  `DEVELOPMENT_TEAM[sdk=iphonesimulator*]` en los ajustes del target en el pbxproj, que pisan el
+  xcconfig). No desactives la firma del simulador: sin entitlements no hay llavero y Firebase Auth
+  falla sin mostrar error (17995).
+- Navegación en iOS: no compares rutas por `qualifiedName`/strings (falló el FAB de guardar); usa
+  el patrón `hasSaveCallback`.
+
+## Glosario
+
+Guía = permiso de un arma concreta · Compra = compra de munición · Licencia = licencia de armas ·
+Tirada = competición/sesión de tiro · Cupo = munición anual permitida por arma · Gastado =
+munición consumida del cupo · Calibre.
+
+## SDD (sdd-flow)
+
+@.claude/sdd/reglas.md
+
+Specs en `specs/<slug>/`, decisiones en `docs/decisions/`. Scripts en `scripts/sdd/`.
+
+## Guardarraíles KMP (build · test · convenciones)
+
+### Qué es este proyecto
+
+App KMP Android + iOS con toda la lógica y la UI en `:shared`; `:androidApp` e `iosApp/` son
+shells. iOS enlaza el SDK nativo de Firebase y el de anuncios por SPM, no por cinterop propio.
+
+### Stack (hechos)
+
+- Módulos: `:shared` (KMP), `:androidApp`, más `iosApp/` (Xcode). Targets de `:shared`: `android`
+  (plugin `com.android.kotlin.multiplatform.library`), `iosArm64`, `iosSimulatorArm64`.
+- Kotlin `2.5.0`, Compose Multiplatform `1.12.2`, AGP `9.5.3`, Gradle `9.8.2`; Android
+  `minSdk 26` / `targetSdk 37`; iOS: deployment target `18.6` (target de Xcode).
+- Koin (BOM `4.2.2`) · Navigation Compose MP con rutas `@Serializable` por id (`toRoute`), sin NavTypes propios · Room
+  KMP + `sqlite-bundled` · multiplatform-settings · Coil 3 (motor Ktor) · GitLive Firebase ·
+  RevenueCat `purchases-kmp` · FileKit (cámara/galería).
+- Source set intermedio: `iosMain` (jerarquía por defecto). Sin `mobileMain`.
+- Hay versiones retenidas a propósito (CMP, GitLive, AGP/Gradle): el motivo está comentado en
+  `gradle/libs.versions.toml`. Léelo antes de subirlas.
+
+### Comandos (usa los reales — nunca inventes uno)
+
+Los agentes ejecutan Gradle con `./scripts/sdd/gradle-signal.sh <tarea>`: mismas tareas, mismo código de
+salida, pero imprime solo los errores, los tests fallidos y la ruta al log completo.
+
+**Checks rápidos — se ejecutan libremente, de más barato a más caro:**
+
+| Propósito | Comando |
+|---|---|
+| Compilar común + Android | `./gradlew :shared:compileAndroidMain` |
+| Compilar iOS (si cambió commonMain) | `./gradlew :shared:compileKotlinIosSimulatorArm64` |
+| Tests rápidos (host JVM/Android) | `./gradlew :shared:testAndroidHostTest` |
+| Tests de todos los targets | ⚠️ `:shared:allTests` / `iosSimulatorArm64Test` **no enlazan**: el binario de test iOS no encuentra `FirebaseCore` (solo existe vía SPM en Xcode). Usa `testAndroidHostTest` + compilar iOS |
+| App Android completa | `./gradlew :androidApp:assembleDebug` |
+| Lint | `./gradlew :shared:ktlintCheck` · autoformato `./gradlew :shared:ktlintFormat` |
+| Análisis estático | no configurado (sin detekt) |
+
+**Checks caros — pregunta al usuario antes, cada vez** (regla de oro 8):
+
+- Tests instrumentados: no hay (no existe `androidTest`).
+- Emulador/simulador, instalar o manejar la app: `adb`, `emulator`, `xcrun simctl`, `xcodebuild … test`,
+  `./gradlew install*`
+- Builds de release (paridad con CI, lentos): `./gradlew :androidApp:assembleRelease` ·
+  `cd iosApp && bundle exec fastlane build` · cualquier lane que suba a una tienda (`internal`,
+  `beta`, `upload_store_assets`) necesita además aprobación explícita.
+
+CI (`build.yml`, push a `develop`/`feature/kmp-migration` y PR a `develop`): `:shared:ktlintCheck`,
+`:androidApp:assembleDebug` + `:shared:testAndroidHostTest`, y compilación del framework iOS en macOS.
+
+### Aviso multi-target
+
+El código de `commonMain` compila en todos los targets. Compilar solo Android no demuestra nada sobre
+iOS ni web: un API de JVM (`java.*`, `String.format`, `System.currentTimeMillis`) en `commonMain` rompe
+iOS sin que Android se queje.
+
+- Si un cambio toca `commonMain` o un source set intermedio, compila **todos** los targets antes de
+  darlo por hecho.
+- Un `expect` nuevo necesita su `actual` en cada target, incluidos los que no estás probando.
+- Si el comportamiento esperado difiere por plataforma y no está documentado, pregunta en vez de adivinar.
+
+### Stack de test
+
+- `kotlin.test` + `Turbine` + `kotlinx-coroutines-test` + **Mokkery** (mocks por plugin de
+  compilador; no MockK ni Kotest). Preferir fakes escritos a mano cuando sean sencillos.
+- Los tests viven en `shared/src/commonTest` (hoy solo sync: parsers, outbox, ids) y se ejecutan en
+  el host Android (`testAndroidHostTest`). `androidHostTest` e `iosTest` existen pero están vacíos.
+- Cada `AC#` del spec tiene al menos un test cuyo nombre (en backticks) lo cita.
+
+### expect/actual y arquitectura
+
+- Declaración común en `Foo.kt`; actuals en `Foo.android.kt` / `Foo.ios.kt`. Flag
+  `-Xexpect-actual-classes` activado.
+- Clean Architecture por capas (domain/data/presentation), state hoisting, `StateFlow` en el ViewModel.
+  Sin `runBlocking`/`GlobalScope` en producción.
+- Koin: módulos `dataModule`, `presentationModule` y `platformModule` (expect/actual) en `di/`.
+  Constructor injection.
+- `@Preview` de `androidx.compose.ui.tooling.preview` en commonMain, envueltas en `MunicionTheme`.
+  Hoy casi no hay previews: añádelas en lo que toques.
+- No se usa Pencil.
+
+### Depuración (verifica barato primero)
+
+No uses por defecto la reproducción en dispositivo para responder una pregunta sobre la UI. En orden:
+leer el composable, el ViewModel y el estado entre ellos → un test en `commonTest` que reproduce la
+lógica → una `@Preview` para una duda puramente visual → preguntar al usuario, que tiene la app abierta →
+solo entonces, **con su aprobación para esa ejecución**, manejar el dispositivo (skill
+`verify-on-device`).

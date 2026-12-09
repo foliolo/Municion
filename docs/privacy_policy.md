@@ -34,6 +34,11 @@ La compra "Quitar anuncios" se gestiona con **RevenueCat**, que recibe tu **hist
 ### f) Seguridad anti-abuso
 Usamos **Firebase App Check** para verificar que las peticiones provienen de instalaciones legítimas de la app. Esto procesa tokens de integridad del dispositivo, no datos personales identificables.
 
+### g) Permisos del dispositivo
+La app solo usa estos permisos cuando tú lo pides y para lo que se indica:
+- **Cámara y fotos:** para hacer o elegir la fotografía que adjuntas a una licencia, una guía o una compra. Solo se guarda la imagen que eliges.
+- **Calendario:** para crear en el calendario de tu dispositivo dos recordatorios de la caducidad de cada licencia (el día de caducidad y un mes antes) y para borrarlos o actualizarlos cuando editas o eliminas esa licencia. La app pide acceso completo porque iOS no permite borrar eventos con un acceso de solo escritura. No lee ni envía a ningún sitio el resto de tus eventos.
+
 ## 3. Encargados y terceros
 
 Compartimos datos con los proveedores que prestan estos servicios, actuando como encargados del tratamiento:
@@ -113,6 +118,11 @@ The "Remove ads" purchase is handled by **RevenueCat**, which receives your **pu
 
 ### f) Anti-abuse security
 We use **Firebase App Check** to verify that requests come from legitimate installs of the app. This processes device integrity tokens, not identifiable personal data.
+
+### g) Device permissions
+The app only uses these permissions when you ask it to, and only for the purpose described:
+- **Camera and photos:** to take or choose the photo you attach to a licence, a firearm permit or a purchase. Only the image you choose is stored.
+- **Calendar:** to create two reminders of each licence's expiry in your device's calendar (on the expiry date and one month before) and to delete or update them when you edit or delete that licence. The app asks for full access because iOS does not allow deleting events with write-only access. It does not read or send anywhere any of your other events.
 
 ## 3. Processors and third parties
 

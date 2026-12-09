@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon of the system splash screen. The system stretches this drawable over a 288 dp canvas (icon
+     without background), so the logo takes the central third: exactly 96 dp on screen, drawn from
+     splash_logo at its native pixel size. It matches the Compose startup screen and the iOS launch
+     screen (scripts/branding/render-app-logo.swift). Using the 108 dp launcher foreground here made
+     the system enlarge it and it looked pixelated. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/splash_logo"
+    android:inset="33.3333%" />

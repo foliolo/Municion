@@ -1,0 +1,22 @@
+// TEAM_ID must be your real Apple Developer Team ID (Developer Portal → Membership).
+// Verify this value before archiving — it drives signing/provisioning.
+TEAM_ID=3NXH5U7C5A
+
+PRODUCT_NAME=Municion
+// Must match the bundle id registered in Firebase / AdMob / App Store Connect / RevenueCat.
+// (The JetBrains wizard default appended $(TEAM_ID) for free provisioning; removed so the
+// real backend config — GoogleService-Info.plist, AdMob, Fastlane — resolves correctly.)
+PRODUCT_BUNDLE_IDENTIFIER=al.ahgitdevelopment.municion
+
+// Required by Google Sign-In. Keep it in sync with REVERSED_CLIENT_ID from
+// iosApp/GoogleService-Info.plist.
+GOOGLE_REVERSED_CLIENT_ID=com.googleusercontent.apps.522449412724-pf4fl4rl2f3fpeae69b2k0qcuhdio69c
+
+CURRENT_PROJECT_VERSION=4
+MARKETING_VERSION=4.1.0
+
+// Simulator signing lives in the target settings of the pbxproj, because they override this file:
+// CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = "-" (ad hoc) and DEVELOPMENT_TEAM[sdk=iphonesimulator*].
+// Don't disable simulator signing: without entitlements the app can't use the keychain and Firebase
+// Auth fails silently (error 17995). Ad hoc signing also keeps match's distribution identity out of
+// the Kotlin framework embed/sign phase. Device (iphoneos) signing is untouched.
