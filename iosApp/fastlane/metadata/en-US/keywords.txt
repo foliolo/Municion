@@ -1,0 +1,1 @@
+hunting,shooting,firearm,rifle,shotgun,licence,cartridge,IPSC,inventory,expiry,calibre,tracker

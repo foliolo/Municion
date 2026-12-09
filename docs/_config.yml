@@ -1,0 +1,6 @@
+# GitHub Pages (legacy Jekyll build from master:/docs → https://foliolo.github.io/Municion/).
+# The public site is only index.md and privacy_policy.md. sdd-flow keeps its process guide and the
+# ADRs under docs/ because its scripts hardcode those paths, so keep them out of the published site.
+exclude:
+  - sdd
+  - decisions

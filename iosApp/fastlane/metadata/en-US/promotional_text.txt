@@ -1,0 +1,1 @@
+Track the ammunition quota of each firearm, your licence expiry dates and your shooting sessions. Built for licensed hunters and shooters in Spain.
