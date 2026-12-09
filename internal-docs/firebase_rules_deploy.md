@@ -2,6 +2,11 @@
 
 The new rules live in `database.rules.json`, deployed via Firebase CLI.
 
+**Status (2026-12-09):** the phase-1 rules in `database.rules.json` are deployed to production (with the 4.1.0
+release). `deleted` also accepts `0`/`1` because the 4.x iOS app writes it as a number (#76); require a
+boolean again once that is fixed and the data is normalised. Verify a deploy by reading `.settings/rules.json`
+back and comparing it with the file.
+
 ## Pre-flight check
 
 ```bash
