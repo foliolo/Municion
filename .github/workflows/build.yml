@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [develop]
   push:
-    branches: [develop, "feature/kmp-migration"]
+    branches: [develop]
   workflow_dispatch:
 
 concurrency:
