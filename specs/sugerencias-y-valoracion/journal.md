@@ -211,6 +211,21 @@ el motivo.>
   `assembleDebug` (con `--rerun-tasks`) en verde; `functions`: `npm ci`, 15 tests unitarios, `npm run build` y 54
   tests de reglas en el emulador, en verde.
 
+### 2026-12-10 — implement: huecos de converge (T39–T40 y menores)
+
+- T39: `FeedbackRepository.isStored(uid, key)`. Tras un envío fallido, si `feedback/{key}` ya está en el servidor, el
+  formulario termina en `Sent` sin registrar error. En RTDB solo se lee con `.info/connected` a `true` y con 5 s de
+  límite: sin conexión, la caché local guarda la propia escritura fallida y la daría por guardada (AC5 pide error).
+  Cualquier fallo o espera cuenta como «no guardado». Sin comprobar en dispositivo.
+- T40: `functions/.gitignore` ignora `.secret.local` y `*.local`. El test de rutas de clientes antiguos fuera de `db/`
+  usa rutas genéricas; la regla rechaza cualquier ruta fuera de las ramas permitidas, así que prueban lo mismo.
+- Menores: el tope diario cuenta hasta el `createdAt` del propio mensaje (`countBetween`, `endAt`), para que un
+  disparador retrasado no cuente los posteriores; `feedback_send_error` nombra las dos causas (conexión o haber enviado
+  otro hace menos de un minuto); el título «Tipo de mensaje» es un encabezado y deja de repetirse como descripción del
+  grupo.
+- Checks: ktlint, 190 tests de host, `compileAndroidMain`, `compileKotlinIosSimulatorArm64 --rerun` y `assembleDebug`
+  en verde; `functions`: `npm ci`, 15 tests y build en verde; reglas en el emulador (`demo-municion`): 54 en verde.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `FormUiState` lleva texto literal

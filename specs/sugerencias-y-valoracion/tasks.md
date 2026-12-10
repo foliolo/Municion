@@ -1,7 +1,7 @@
 # Tareas — Sugerencias desde la app y valorar la app
 
 - Spec: `specs/sugerencias-y-valoracion/spec.md` · Plan: `specs/sugerencias-y-valoracion/plan.md` · Log: `specs/sugerencias-y-valoracion/journal.md`
-- Estado: `en-curso` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador; converge añadió T39–T40)
+- Estado: `implementado` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador; converge añadió T39–T40)
 
 Kotlin: tests en `commonTest`, código en `commonMain` salvo que se diga; rutas relativas a `al/ahgitdevelopment/municion/`.
 Tests con `sugerencias-y-valoracion AC#` en el nombre, también en vitest. Gradle con `./scripts/sdd/gradle-signal.sh`.
