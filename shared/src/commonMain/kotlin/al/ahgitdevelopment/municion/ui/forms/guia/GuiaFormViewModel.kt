@@ -6,7 +6,14 @@ import al.ahgitdevelopment.municion.data.repository.ImageStorageRepository
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_check_fields
+import al.ahgitdevelopment.municion.resources.error_image_upload
+import al.ahgitdevelopment.municion.resources.guia_saved
+import al.ahgitdevelopment.municion.resources.guia_updated
+import al.ahgitdevelopment.municion.ui.UiText
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
+import al.ahgitdevelopment.municion.ui.forms.saveErrorMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -103,7 +110,7 @@ class GuiaFormViewModel(
         val checked = s.validated()
         _state.value = checked
         if (checked.hasErrors) {
-            _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
+            _uiState.value = FormUiState.Error(UiText(Res.string.error_check_fields))
             return
         }
 
@@ -120,10 +127,10 @@ class GuiaFormViewModel(
                 }
             _uiState.value =
                 result.fold(
-                    onSuccess = { FormUiState.Saved(if (s.isEditing) "Guía actualizada" else "Guía guardada") },
+                    onSuccess = { FormUiState.Saved(UiText(if (s.isEditing) Res.string.guia_updated else Res.string.guia_saved)) },
                     onFailure = {
                         crashReporter.recordException(it)
-                        FormUiState.Error(it.message ?: "Error al guardar")
+                        FormUiState.Error(saveErrorMessage(it))
                     },
                 )
         }
@@ -149,7 +156,7 @@ class GuiaFormViewModel(
                 },
                 onFailure = {
                     crashReporter.recordException(it)
-                    _uiState.value = FormUiState.Error("No se pudo subir la imagen")
+                    _uiState.value = FormUiState.Error(UiText(Res.string.error_image_upload))
                     false
                 },
             )

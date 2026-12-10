@@ -56,12 +56,13 @@ fun GuiaFormScreen(
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is FormUiState.Saved -> {
+                val message = s.message.load()
                 // Back to the list at once: MainScreen shows the message over it.
                 viewModel.resetUiState()
-                onSaved(s.message)
+                onSaved(message)
             }
             is FormUiState.Error -> {
-                snackbarHostState.showSnackbar(s.message)
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetUiState()
             }
             else -> Unit

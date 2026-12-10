@@ -25,7 +25,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T11 `StringsParityTest`: las claves sin uso que D5 corrige tienen en `values/` el literal español de hoy (rojo) → AC4
 - [ ] T12 `androidHostTest/ui/i18n/UiLiteralsTest` con la heurística de `journal.md` y `// i18n-ignore: motivo`; falla con `fichero:línea` y si no encuentra ficheros (rojo) → AC1
 - [x] T13 `commonTest/ui/forms/FormValidationTest`: campo vacío da su `UiText` en los cuatro formularios; compra sobre cupo, `error_exceeds_quota(cupo)`; contraseña corta, `error_password_min_length(6)` → R5, AC3
-- [ ] T14 `commonTest/ui/forms/SaveErrorMessageTest`: cupo da `error_insufficient_quota_detail(pedidas, disponible)`, guía `error_guide_not_found_detail`, el resto `error_save` → AC6, AC7
+- [x] T14 `commonTest/ui/forms/SaveErrorMessageTest`: cupo da `error_insufficient_quota_detail(pedidas, disponible)`, guía `error_guide_not_found_detail`, el resto `error_save` → AC6, AC7
 - [x] T15 `CompraDeleteNoticeTest`: sus casos intactos y uno nuevo, el mensaje de cada borrado (`notice()` o `compra_deleted`) → AC9, R2
 - [x] T16 `SyncActionTest`: `SyncState.Error` sin mensaje, mismas aserciones (rojo: no compila) → AC6
 
@@ -38,8 +38,8 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T22 `CompraViewModel`: el aviso de borrado viaja en `uiState`; fuera `deleteNotice`, `consumeDeleteNotice` y su efecto en `ComprasScreen`; T15 verde; commit propio → R2, AC9
 - [x] T23 `DataQualityBanner(count, message: PluralStringResource)`, un plural por entidad en lugar de `entityLabel` y su `"${entityLabel}s"` → AC5, AC1
 - [x] T24 `SyncState.Error` como `data object`; `MainScreen`: `sync_error`, `sync_items_to_review` y los dos avisos de crear primero; T16 verde → AC6, AC5, AC1
-- [ ] T25 `FormUiState.Saved/Error` a `UiText`; `saveErrorMessage(throwable)` en `ui/forms/`; `CompraFormViewModel.save` sin `getString`; `onSaved(String)` intacto; T14 verde → AC3, AC6, AC7
-- [ ] T26 Cuatro VMs de formulario: `Saved` con `*_saved` o `*_updated`, imagen `error_image_upload`, validación `error_check_fields` → AC3, AC6
+- [x] T25 `FormUiState.Saved/Error` a `UiText`; `saveErrorMessage(throwable)` en `ui/forms/`; `CompraFormViewModel.save` sin `getString`; `onSaved(String)` intacto; T14 verde → AC3, AC6, AC7
+- [x] T26 Cuatro VMs de formulario: `Saved` con `*_saved` o `*_updated`, imagen `error_image_upload`, validación `error_check_fields` → AC3, AC6
 - [ ] T27 Etiquetas de los cuatro `*FormScreen` a recursos; «Máximo N» de `TiradaFormScreen` a `tirada_score_max` → AC1, AC4
 - [ ] T28 `LoginViewModel` y `MigrationViewModel` con `credentialsError()` y `AuthError`; `LoginUiState.Error` y `MigrationUiState.Error` a `UiText`; fuera `mapError`; `MigrationScreen` a recursos → AC8, AC3, AC1
 - [ ] T29 `MunicionFAB` (`cd_add_*`), `ImagePickerField` (`label` sin valor por defecto; todos sus llamadores lo pasan) y `DatePickerField` (`action_ok`) → AC1

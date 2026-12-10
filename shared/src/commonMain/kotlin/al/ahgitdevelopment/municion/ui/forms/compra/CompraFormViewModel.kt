@@ -10,7 +10,14 @@ import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
 import al.ahgitdevelopment.municion.domain.usecase.UpdateCompraUseCase
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.compra_saved
+import al.ahgitdevelopment.municion.resources.compra_updated
+import al.ahgitdevelopment.municion.resources.error_check_fields
+import al.ahgitdevelopment.municion.resources.error_image_upload
+import al.ahgitdevelopment.municion.ui.UiText
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
+import al.ahgitdevelopment.municion.ui.forms.saveErrorMessage
 import al.ahgitdevelopment.municion.util.todayDdMmYyyy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,7 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 /**
  * ViewModel for the Compra form.
@@ -108,13 +114,13 @@ class CompraFormViewModel(
     fun save() {
         val s = _state.value
         s.saveBlocker?.let { blocker ->
-            viewModelScope.launch { _uiState.value = FormUiState.Error(getString(blocker)) }
+            _uiState.value = FormUiState.Error(UiText(blocker))
             return
         }
         val checked = s.validated()
         _state.value = checked
         if (checked.hasErrors) {
-            _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
+            _uiState.value = FormUiState.Error(UiText(Res.string.error_check_fields))
             return
         }
 
@@ -127,7 +133,7 @@ class CompraFormViewModel(
                 if (s.isEditing) {
                     val original = oldCompra
                     if (original == null) {
-                        Result.failure(IllegalStateException("Compra original no encontrada"))
+                        Result.failure(IllegalStateException("Original purchase not found")) // i18n-ignore: log only
                     } else {
                         updateCompraUseCase(original, newCompra, userId).map { }
                     }
@@ -136,10 +142,10 @@ class CompraFormViewModel(
                 }
             _uiState.value =
                 result.fold(
-                    onSuccess = { FormUiState.Saved(if (s.isEditing) "Compra actualizada" else "Compra guardada") },
+                    onSuccess = { FormUiState.Saved(UiText(if (s.isEditing) Res.string.compra_updated else Res.string.compra_saved)) },
                     onFailure = {
                         crashReporter.recordException(it)
-                        FormUiState.Error(it.message ?: "Error al guardar")
+                        FormUiState.Error(saveErrorMessage(it))
                     },
                 )
         }
@@ -165,7 +171,7 @@ class CompraFormViewModel(
                 },
                 onFailure = {
                     crashReporter.recordException(it)
-                    _uiState.value = FormUiState.Error("No se pudo subir la imagen")
+                    _uiState.value = FormUiState.Error(UiText(Res.string.error_image_upload))
                     false
                 },
             )
