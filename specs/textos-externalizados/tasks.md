@@ -32,7 +32,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T17 `values/strings.xml` y `values-en/strings.xml`: claves nuevas del inventario, valores corregidos (D5), `provider_google`/`provider_apple` no traducibles solo en `values/` (D6); T10–T11 verdes → AC2, AC4
 - [x] T18 Los 8 plurales del plan en los dos ficheros, con la forma que confirme T3 → AC5
-- [ ] T19 `commonMain/ui/UiText.kt`: recurso y argumentos, con `@Composable resolve()` y `suspend load()` → AC3
+- [x] T19 `commonMain/ui/UiText.kt`: recurso y argumentos, con `@Composable resolve()` y `suspend load()` → AC3
 - [ ] T20 `validated()` en cada `*FormState` y `credentialsError()` para login y migración; errores de campo a `UiText?`; T13 verde; commit propio → R5, AC3
 - [ ] T21 `EntityUiState.Success/Error` a `UiText`; `delete*` de los VMs de lista emite `*_deleted` o `error_delete`; los cuatro `*Screen` llaman a `load()` dentro del efecto del snackbar → AC3, AC6
 - [ ] T22 `CompraViewModel`: el aviso de borrado viaja en `uiState`; fuera `deleteNotice`, `consumeDeleteNotice` y su efecto en `ComprasScreen`; T15 verde; commit propio → R2, AC9
