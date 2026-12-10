@@ -109,6 +109,21 @@ lleva texto literal» queda resuelta aquí; absorber `FeedbackUiState` se decide
 notas. Si el usuario cambia el idioma del sistema, editar o borrar la licencia no encuentra los recordatorios antiguos.
 Previo a esta feature y fuera de alcance; candidato a issue (identificar el evento por un id, no por el texto).
 
+### 2026-12-10 — tasks: el bug de los recordatorios queda fuera de este PR
+
+Decisión del paso tasks. Los títulos ya salen de recursos hoy (`reminderTitles` en `di/Modules.kt`, de
+`appstore-resubmission`): el fallo tras cambiar de idioma existe antes de #64. Las notas
+(`Licencia.getDescripcionCalendario`, «Licencia Tipo N: …» en código) siguen fuera de alcance según el spec, y
+`LicenseRemindersTest` («an unnamed licence uses its type and number as event notes») ya las fija. Por tanto #64 no
+introduce regresión mientras no externalice título ni notas; el arreglo (borrar por un marcador estable) toca los
+`deleteEvents` de Android e iOS y los eventos ya creados, y va en un issue aparte.
+
+Riesgo concreto: T30 lleva «Licencia Tipo N» a `license_type_fallback` en la UI; la tentación es reutilizarlo en
+`getDescripcionCalendario`, y eso sí rompería el borrado al cambiar de idioma. T36 lo vigila.
+
+**Nota para converge.** El spec no tiene AC para «los recordatorios se siguen borrando»; T36 es una guardia de
+validación sin traza. Converge comprueba T36 leyendo el diff y, si el usuario lo pide, propone un AC por `change`.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — formularios y migración sin contenido sin estado
