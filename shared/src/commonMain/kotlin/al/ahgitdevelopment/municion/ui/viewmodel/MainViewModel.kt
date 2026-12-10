@@ -63,7 +63,7 @@ class MainViewModel(
                     }
                 } catch (e: Exception) {
                     crashReporter.recordException(e)
-                    SyncState.Error(e.message ?: "Error de sincronización")
+                    SyncState.Error
                 }
         }
     }
@@ -86,9 +86,8 @@ class MainViewModel(
             val count: Int,
         ) : SyncState()
 
-        data class Error(
-            val message: String,
-        ) : SyncState()
+        /** The cause goes to Crashlytics; the user is only told that the sync failed. */
+        data object Error : SyncState()
     }
 }
 

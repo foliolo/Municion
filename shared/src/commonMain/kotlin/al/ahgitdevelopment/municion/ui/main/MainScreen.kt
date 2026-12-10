@@ -2,6 +2,11 @@ package al.ahgitdevelopment.municion.ui.main
 
 import al.ahgitdevelopment.municion.ads.AdaptiveBanner
 import al.ahgitdevelopment.municion.auth.AuthGate
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.snackbar_create_guide_first
+import al.ahgitdevelopment.municion.resources.snackbar_create_license_first
+import al.ahgitdevelopment.municion.resources.sync_error
+import al.ahgitdevelopment.municion.resources.sync_items_to_review
 import al.ahgitdevelopment.municion.ui.components.MunicionBottomBar
 import al.ahgitdevelopment.municion.ui.components.MunicionFAB
 import al.ahgitdevelopment.municion.ui.components.MunicionTopBar
@@ -42,6 +47,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -113,9 +120,9 @@ fun MainScreen(
 
     LaunchedEffect(syncState) {
         when (val s = syncState) {
-            is MainViewModel.SyncState.Error -> snackbarHostState.showSnackbar("Error de sincronización: ${s.message}")
+            MainViewModel.SyncState.Error -> snackbarHostState.showSnackbar(getString(Res.string.sync_error))
             is MainViewModel.SyncState.SuccessWithParseErrors ->
-                snackbarHostState.showSnackbar("Sincronizado con ${s.parseErrorCount} elementos por revisar")
+                snackbarHostState.showSnackbar(getPluralString(Res.plurals.sync_items_to_review, s.parseErrorCount, s.parseErrorCount))
             else -> Unit
         }
     }
@@ -167,14 +174,14 @@ fun MainScreen(
                     onAddLicencia = { navController.navigate(LicenciaForm()) },
                     onAddGuia = {
                         if (licencias.isEmpty()) {
-                            scope.launch { snackbarHostState.showSnackbar("No hay licencias. Crea una licencia primero.") }
+                            scope.launch { snackbarHostState.showSnackbar(getString(Res.string.snackbar_create_license_first)) }
                         } else {
                             showLicenciaDialog = true
                         }
                     },
                     onAddCompra = {
                         if (guias.isEmpty()) {
-                            scope.launch { snackbarHostState.showSnackbar("No hay guías. Crea una guía primero.") }
+                            scope.launch { snackbarHostState.showSnackbar(getString(Res.string.snackbar_create_guide_first)) }
                         } else {
                             showGuiaDialog = true
                         }

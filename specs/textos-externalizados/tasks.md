@@ -27,7 +27,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T13 `commonTest/ui/forms/FormValidationTest`: campo vacío da su `UiText` en los cuatro formularios; compra sobre cupo, `error_exceeds_quota(cupo)`; contraseña corta, `error_password_min_length(6)` → R5, AC3
 - [ ] T14 `commonTest/ui/forms/SaveErrorMessageTest`: cupo da `error_insufficient_quota_detail(pedidas, disponible)`, guía `error_guide_not_found_detail`, el resto `error_save` → AC6, AC7
 - [x] T15 `CompraDeleteNoticeTest`: sus casos intactos y uno nuevo, el mensaje de cada borrado (`notice()` o `compra_deleted`) → AC9, R2
-- [ ] T16 `SyncActionTest`: `SyncState.Error` sin mensaje, mismas aserciones (rojo: no compila) → AC6
+- [x] T16 `SyncActionTest`: `SyncState.Error` sin mensaje, mismas aserciones (rojo: no compila) → AC6
 
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T17 `values/strings.xml` y `values-en/strings.xml`: claves nuevas del inventario, valores corregidos (D5), `provider_google`/`provider_apple` no traducibles solo en `values/` (D6); T10–T11 verdes → AC2, AC4
@@ -37,7 +37,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T21 `EntityUiState.Success/Error` a `UiText`; `delete*` de los VMs de lista emite `*_deleted` o `error_delete`; los cuatro `*Screen` llaman a `load()` dentro del efecto del snackbar → AC3, AC6
 - [x] T22 `CompraViewModel`: el aviso de borrado viaja en `uiState`; fuera `deleteNotice`, `consumeDeleteNotice` y su efecto en `ComprasScreen`; T15 verde; commit propio → R2, AC9
 - [x] T23 `DataQualityBanner(count, message: PluralStringResource)`, un plural por entidad en lugar de `entityLabel` y su `"${entityLabel}s"` → AC5, AC1
-- [ ] T24 `SyncState.Error` como `data object`; `MainScreen`: `sync_error`, `sync_items_to_review` y los dos avisos de crear primero; T16 verde → AC6, AC5, AC1
+- [x] T24 `SyncState.Error` como `data object`; `MainScreen`: `sync_error`, `sync_items_to_review` y los dos avisos de crear primero; T16 verde → AC6, AC5, AC1
 - [ ] T25 `FormUiState.Saved/Error` a `UiText`; `saveErrorMessage(throwable)` en `ui/forms/`; `CompraFormViewModel.save` sin `getString`; `onSaved(String)` intacto; T14 verde → AC3, AC6, AC7
 - [ ] T26 Cuatro VMs de formulario: `Saved` con `*_saved` o `*_updated`, imagen `error_image_upload`, validación `error_check_fields` → AC3, AC6
 - [ ] T27 Etiquetas de los cuatro `*FormScreen` a recursos; «Máximo N» de `TiradaFormScreen` a `tirada_score_max` → AC1, AC4

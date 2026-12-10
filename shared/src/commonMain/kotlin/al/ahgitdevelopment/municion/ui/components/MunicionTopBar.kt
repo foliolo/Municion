@@ -173,7 +173,7 @@ private fun getFormTitle(screen: RouteClass?): String =
 @Composable
 private fun PreviewMunicionTopBarListAfterError() {
     MunicionTheme {
-        MunicionTopBar(currentScreen = Licencias::class, syncState = SyncState.Error("Error de red"))
+        MunicionTopBar(currentScreen = Licencias::class, syncState = SyncState.Error)
     }
 }
 
