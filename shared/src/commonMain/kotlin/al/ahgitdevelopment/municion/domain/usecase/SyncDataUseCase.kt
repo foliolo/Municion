@@ -5,9 +5,11 @@ import al.ahgitdevelopment.municion.data.repository.CompraRepository
 import al.ahgitdevelopment.municion.data.repository.GuiaRepository
 import al.ahgitdevelopment.municion.data.repository.LicenciaRepository
 import al.ahgitdevelopment.municion.data.repository.TiradaRepository
+import al.ahgitdevelopment.municion.data.sync.DeletedFlagNormalizer
 import al.ahgitdevelopment.municion.data.sync.SyncScheduler
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -28,6 +30,7 @@ class SyncDataUseCase(
     private val syncOperationDao: SyncOperationDao,
     private val currentUserIdProvider: CurrentUserIdProvider,
     private val crashReporter: CrashReporter,
+    private val deletedFlagNormalizer: DeletedFlagNormalizer,
 ) {
     fun canSync(): Boolean = currentUserIdProvider.currentUserId() != null
 
@@ -50,6 +53,7 @@ class SyncDataUseCase(
                 // Give ops that exhausted their retries a fresh chance, then drain any pending
                 // local writes now that we know the network is usable.
                 syncOperationDao.resetFailedToRetry()
+                normalizeDeletedFlags(userId, gr.isSuccess && cr.isSuccess && lr.isSuccess && tr.isSuccess)
                 syncScheduler.requestImmediateDrain()
 
                 Result.success(
@@ -69,6 +73,20 @@ class SyncDataUseCase(
             crashReporter.recordException(e)
             Result.failure(e)
         }
+
+    /** One-off iOS re-upload of `deleted` as a boolean, queued before the drain; never fails the sync. */
+    private suspend fun normalizeDeletedFlags(
+        userId: String,
+        downloadSucceeded: Boolean,
+    ) {
+        try {
+            deletedFlagNormalizer.normalizeOnce(userId, downloadSucceeded)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            crashReporter.recordException(e)
+        }
+    }
 
     /** Compatibility wrapper (auto-fix removed in the redesign). */
     suspend fun syncFromFirebaseWithAutoFix(userId: String): Result<SyncResult> = syncFromFirebase(userId)
