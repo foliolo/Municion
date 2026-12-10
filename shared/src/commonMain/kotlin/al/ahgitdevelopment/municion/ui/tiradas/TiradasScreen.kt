@@ -39,6 +39,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun TiradasContent(
     navController: NavHostController,
     snackbarHostState: SnackbarHostState,
+    isSyncing: Boolean,
     viewModel: TiradaViewModel = koinViewModel(),
 ) {
     val tiradas by viewModel.tiradas.collectAsStateWithLifecycle()
@@ -78,6 +79,7 @@ fun TiradasContent(
 
     TiradasListContent(
         tiradas = tiradas,
+        isSyncing = isSyncing,
         nativeAds = nativeAds,
         needsAttentionCount = needsAttentionCount,
         onItemClick = { navController.navigate(TiradaForm(tiradaId = it.id)) },
@@ -90,11 +92,17 @@ fun TiradasListContent(
     tiradas: List<Tirada>?,
     onItemClick: (Tirada) -> Unit,
     onDeleteClick: (Tirada) -> Unit,
+    isSyncing: Boolean,
     nativeAds: List<NativeAdHandle> = emptyList(),
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    ListPhaseContent(items = tiradas, emptyMessage = stringResource(Res.string.empty_no_competitions), modifier = modifier) { loaded ->
+    ListPhaseContent(
+        items = tiradas,
+        emptyMessage = stringResource(Res.string.empty_no_competitions),
+        modifier = modifier,
+        isSyncing = isSyncing,
+    ) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(top = 8.dp, bottom = FabClearance),

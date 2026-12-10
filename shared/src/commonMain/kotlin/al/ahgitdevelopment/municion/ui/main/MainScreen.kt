@@ -199,6 +199,7 @@ fun MainScreen(
                 // This scope outlives the form, so the message stays on screen over the list.
                 scope.launch { snackbarHostState.showSnackbar(message) }
             },
+            isSyncing = { syncState is MainViewModel.SyncState.Syncing },
             startDestination = startDestination,
         )
     }

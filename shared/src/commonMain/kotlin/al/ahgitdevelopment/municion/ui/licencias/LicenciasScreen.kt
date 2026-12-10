@@ -39,6 +39,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun LicenciasContent(
     navController: NavHostController,
     snackbarHostState: SnackbarHostState,
+    isSyncing: Boolean,
     viewModel: LicenciaViewModel = koinViewModel(),
 ) {
     val licencias by viewModel.licencias.collectAsStateWithLifecycle()
@@ -78,6 +79,7 @@ fun LicenciasContent(
 
     LicenciasListContent(
         licencias = licencias,
+        isSyncing = isSyncing,
         nativeAds = nativeAds,
         needsAttentionCount = needsAttentionCount,
         onItemClick = { navController.navigate(LicenciaForm(licenciaId = it.id)) },
@@ -90,11 +92,17 @@ fun LicenciasListContent(
     licencias: List<Licencia>?,
     onItemClick: (Licencia) -> Unit,
     onDeleteClick: (Licencia) -> Unit,
+    isSyncing: Boolean,
     nativeAds: List<NativeAdHandle> = emptyList(),
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    ListPhaseContent(items = licencias, emptyMessage = stringResource(Res.string.empty_no_licenses), modifier = modifier) { loaded ->
+    ListPhaseContent(
+        items = licencias,
+        emptyMessage = stringResource(Res.string.empty_no_licenses),
+        modifier = modifier,
+        isSyncing = isSyncing,
+    ) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(top = 8.dp, bottom = FabClearance),
