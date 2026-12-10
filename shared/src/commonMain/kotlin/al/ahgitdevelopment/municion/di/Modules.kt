@@ -44,6 +44,7 @@ import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.calendar_event_expires_one_month
 import al.ahgitdevelopment.municion.resources.calendar_event_expires_today
 import al.ahgitdevelopment.municion.ui.forms.compra.CompraFormViewModel
+import al.ahgitdevelopment.municion.ui.forms.feedback.FeedbackFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.guia.GuiaFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.licencia.LicenciaFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.tirada.TiradaFormViewModel
@@ -143,5 +144,6 @@ val presentationModule =
         viewModelOf(::GuiaFormViewModel)
         viewModelOf(::CompraFormViewModel)
         viewModelOf(::TiradaFormViewModel)
+        viewModelOf(::FeedbackFormViewModel)
         viewModelOf(::AccountSettingsViewModel)
     }
