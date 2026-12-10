@@ -46,7 +46,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T30 `LicenciaItem` y `LicenciaSelectionDialog` (`license_type_fallback`, estado de T6), `CompraItem` (`compra_units_short`), `TiradaItem` (puntuación de T6) → AC1, AC5
 - [x] T31 `AccountSettingsScreen`: `provider_google`/`provider_apple`; `// i18n-ignore` con motivo en `PRIVACY_POLICY_URL` → AC1
 - [x] T32 Literales que T12 aún marque, también en el código de PR-C; T12 verde → AC1
-- [ ] T33 `@Preview` en `MunicionTheme` (D8): los cuatro `*ListContent` con aviso de revisión, `DataQualityBanner` con 1 y con 3, `ImagePickerField` → AC5, AC4
+- [x] T33 `@Preview` en `MunicionTheme` (D8): los cuatro `*ListContent` con aviso de revisión, `DataQualityBanner` con 1 y con 3, `ImagePickerField` → AC5, AC4
 
 ## Fase 5 — Validación
 - [ ] T34 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde, con T10–T12

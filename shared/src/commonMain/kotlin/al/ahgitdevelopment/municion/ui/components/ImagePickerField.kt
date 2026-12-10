@@ -3,8 +3,10 @@ package al.ahgitdevelopment.municion.ui.components
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.delete
 import al.ahgitdevelopment.municion.resources.image_none
+import al.ahgitdevelopment.municion.resources.label_weapon_photo
 import al.ahgitdevelopment.municion.resources.option_camera
 import al.ahgitdevelopment.municion.resources.option_gallery
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -135,6 +138,23 @@ fun ImagePickerField(
                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(stringResource(Res.string.delete), fontSize = 14.sp)
             }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewImagePickerField() {
+    MunicionTheme {
+        Surface {
+            ImagePickerField(
+                currentImageUrl = null,
+                pickedBytes = null,
+                isBusy = false,
+                onPick = {},
+                onRemove = {},
+                label = stringResource(Res.string.label_weapon_photo),
+            )
         }
     }
 }

@@ -1,5 +1,9 @@
 package al.ahgitdevelopment.municion.ui.components
 
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.data_quality_compras
+import al.ahgitdevelopment.municion.resources.data_quality_licencias
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -52,5 +57,21 @@ fun DataQualityBanner(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onErrorContainer,
         )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDataQualityBannerOne() {
+    MunicionTheme {
+        DataQualityBanner(count = 1, message = Res.plurals.data_quality_licencias)
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDataQualityBannerSeveral() {
+    MunicionTheme {
+        DataQualityBanner(count = 3, message = Res.plurals.data_quality_compras)
     }
 }

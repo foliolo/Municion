@@ -14,6 +14,7 @@ import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
 import al.ahgitdevelopment.municion.ui.components.FabClearance
 import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
 import al.ahgitdevelopment.municion.ui.viewmodel.LicenciaViewModel
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -121,6 +124,40 @@ fun LicenciasListContent(
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenciasListContent() {
+    MunicionTheme {
+        Surface {
+            LicenciasListContent(
+                licencias =
+                    listOf(
+                        Licencia(
+                            id = 1,
+                            tipo = 4,
+                            edad = 42,
+                            fechaExpedicion = "15/03/2021",
+                            fechaCaducidad = "15/03/2031",
+                            numLicencia = "12345678-D",
+                        ),
+                        Licencia(
+                            id = 2,
+                            tipo = 9,
+                            edad = 42,
+                            fechaExpedicion = "02/01/2026",
+                            fechaCaducidad = "02/01/2027",
+                            numLicencia = "FED-2026-0412",
+                        ),
+                    ),
+                onItemClick = {},
+                onDeleteClick = {},
+                isSyncing = false,
+                needsAttentionCount = 1,
+            )
         }
     }
 }

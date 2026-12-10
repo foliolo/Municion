@@ -14,6 +14,7 @@ import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
 import al.ahgitdevelopment.municion.ui.components.FabClearance
 import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
 import al.ahgitdevelopment.municion.ui.viewmodel.TiradaViewModel
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -121,6 +124,39 @@ fun TiradasListContent(
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewTiradasListContent() {
+    MunicionTheme {
+        Surface {
+            TiradasListContent(
+                tiradas =
+                    listOf(
+                        Tirada(
+                            id = 1,
+                            descripcion = "Liga autonómica, 3ª tirada",
+                            localizacion = "Club de Tiro Somosaguas",
+                            modalidad = Tirada.MODALIDAD_PRECISION,
+                            fecha = "23/11/2026",
+                            puntuacion = 532,
+                        ),
+                        Tirada(
+                            id = 2,
+                            descripcion = "Open IPSC Madrid",
+                            modalidad = Tirada.MODALIDAD_IPSC,
+                            fecha = "05/10/2026",
+                            puntuacion = 87,
+                        ),
+                    ),
+                onItemClick = {},
+                onDeleteClick = {},
+                isSyncing = false,
+                needsAttentionCount = 2,
+            )
         }
     }
 }
