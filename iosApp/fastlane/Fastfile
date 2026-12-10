@@ -2,7 +2,8 @@
 #
 # Tag-driven release model:
 #   • marketingVersion (CFBundleShortVersionString) comes from the Git tag
-#     (`v1.2.3` → `1.2.3`), written into the Xcode project at build time.
+#     (`v1.2.3` → `1.2.3`), passed to xcodebuild as MARKETING_VERSION (the repo
+#     is not modified) and checked in the built .ipa.
 #   • buildNumber (CFBundleVersion) is computed from App Store Connect:
 #     `latest_testflight_build_number + 1` at lane runtime. The repo never
 #     stores it.
@@ -108,10 +109,16 @@ def prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
 end
 
 # Builds and signs the App Store .ipa shared by `build`, `beta` and `release_from_tag`.
-# `build_number`/`version_name` are optional: nil keeps the values declared in the project.
+# `version_name`/`build_number` reach xcodebuild as build settings, which override both
+# Config.xcconfig and the target settings in the pbxproj; nil keeps the project's own value.
+# The .ipa is then checked, so a value that did not apply fails before any upload.
 def archive_release_ipa(api_key:, build_number: nil, version_name: nil)
-  increment_build_number(build_number: build_number, xcodeproj: XCODEPROJ) if build_number
-  increment_version_number(version_number: version_name, xcodeproj: XCODEPROJ) if version_name
+  # [build setting, Info.plist key, requested value]
+  versions = [
+    ["MARKETING_VERSION", "CFBundleShortVersionString", version_name],
+    ["CURRENT_PROJECT_VERSION", "CFBundleVersion", build_number]
+  ].reject { |_setting, _key, value| value.nil? }
+  version_xcargs = versions.map { |setting, _key, value| "#{setting}=#{value.to_s.shellescape}" }
 
   prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
 
@@ -122,7 +129,7 @@ def archive_release_ipa(api_key:, build_number: nil, version_name: nil)
     api_key: api_key
   )
 
-  build_app(
+  ipa = build_app(
     project: XCODEPROJ,
     scheme: SCHEME,
     configuration: RELEASE_CONFIG,
@@ -132,11 +139,17 @@ def archive_release_ipa(api_key:, build_number: nil, version_name: nil)
         BUNDLE_ID => APPSTORE_PROFILE_NAME
       }
     },
-    xcargs: APPSTORE_SIGNING_XCARGS,
+    xcargs: [APPSTORE_SIGNING_XCARGS, *version_xcargs].join(" "),
     include_bitcode: false,
     include_symbols: true,
     clean: true
   )
+
+  versions.each do |_setting, key, expected|
+    actual = get_ipa_info_plist_value(ipa: ipa.to_s, key: key)
+    UI.user_error!("#{key} in #{ipa} is '#{actual}', expected '#{expected}'") unless actual.to_s == expected.to_s
+  end
+  ipa
 end
 
 # ---------------------------------------------------------------------------
