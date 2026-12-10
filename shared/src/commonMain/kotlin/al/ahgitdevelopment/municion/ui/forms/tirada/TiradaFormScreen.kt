@@ -77,7 +77,7 @@ fun TiradaFormScreen(
             onValueChange = viewModel::onDescripcion,
             label = { Text("Descripción") },
             isError = state.descripcionError != null,
-            supportingText = state.descripcionError?.let { { Text(it) } },
+            supportingText = state.descripcionError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -107,7 +107,7 @@ fun TiradaFormScreen(
         DatePickerField(
             label = "Fecha",
             value = state.fecha,
-            error = state.fechaError,
+            error = state.fechaError?.resolve(),
             onValueChange = viewModel::onFecha,
             modifier = Modifier.fillMaxWidth(),
         )

@@ -119,7 +119,7 @@ fun LicenciaFormScreen(
             onValueChange = viewModel::onNumLicencia,
             label = { Text("Número de licencia") },
             isError = state.numLicenciaError != null,
-            supportingText = state.numLicenciaError?.let { { Text(it) } },
+            supportingText = state.numLicenciaError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -127,7 +127,7 @@ fun LicenciaFormScreen(
         DatePickerField(
             label = "Fecha de expedición",
             value = state.fechaExpedicion,
-            error = state.fechaExpedicionError,
+            error = state.fechaExpedicionError?.resolve(),
             onValueChange = viewModel::onFechaExpedicion,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -186,7 +186,7 @@ fun LicenciaFormScreen(
                 onValueChange = viewModel::onNumSeguro,
                 label = { Text("Número de póliza") },
                 isError = state.numSeguroError != null,
-                supportingText = state.numSeguroError?.let { { Text(it) } },
+                supportingText = state.numSeguroError?.let { { Text(it.resolve()) } },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -207,7 +207,7 @@ fun LicenciaFormScreen(
                 onValueChange = viewModel::onEdad,
                 label = { Text("Edad") },
                 isError = state.edadError != null,
-                supportingText = state.edadError?.let { { Text(it) } },
+                supportingText = state.edadError?.let { { Text(it.resolve()) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),

@@ -52,16 +52,9 @@ class TiradaFormViewModel(
 
     fun save() {
         val s = _state.value
-        var hasErrors = false
-        if (s.descripcion.isBlank()) {
-            _state.update { it.copy(descripcionError = "Introduce la descripción") }
-            hasErrors = true
-        }
-        if (s.fecha.isBlank()) {
-            _state.update { it.copy(fechaError = "Introduce la fecha") }
-            hasErrors = true
-        }
-        if (hasErrors) {
+        val checked = s.validated()
+        _state.value = checked
+        if (checked.hasErrors) {
             _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
             return
         }

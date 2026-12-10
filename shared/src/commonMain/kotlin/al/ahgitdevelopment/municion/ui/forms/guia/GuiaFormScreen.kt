@@ -100,7 +100,7 @@ fun GuiaFormScreen(
             onValueChange = viewModel::onMarca,
             label = { Text("Marca") },
             isError = state.marcaError != null,
-            supportingText = state.marcaError?.let { { Text(it) } },
+            supportingText = state.marcaError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -110,7 +110,7 @@ fun GuiaFormScreen(
             onValueChange = viewModel::onModelo,
             label = { Text("Modelo") },
             isError = state.modeloError != null,
-            supportingText = state.modeloError?.let { { Text(it) } },
+            supportingText = state.modeloError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -120,7 +120,7 @@ fun GuiaFormScreen(
             onValueChange = viewModel::onApodo,
             label = { Text("Apodo") },
             isError = state.apodoError != null,
-            supportingText = state.apodoError?.let { { Text(it) } },
+            supportingText = state.apodoError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -129,7 +129,7 @@ fun GuiaFormScreen(
             label = "Calibre",
             options = calibres.toList(),
             selectedOption = state.calibre1,
-            error = state.calibre1Error,
+            error = state.calibre1Error?.resolve(),
             onOptionSelected = viewModel::onCalibre1,
         )
 
@@ -155,7 +155,7 @@ fun GuiaFormScreen(
             onValueChange = viewModel::onNumGuia,
             label = { Text("Número de guía") },
             isError = state.numGuiaError != null,
-            supportingText = state.numGuiaError?.let { { Text(it) } },
+            supportingText = state.numGuiaError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -165,7 +165,7 @@ fun GuiaFormScreen(
             onValueChange = viewModel::onNumArma,
             label = { Text("Número de arma") },
             isError = state.numArmaError != null,
-            supportingText = state.numArmaError?.let { { Text(it) } },
+            supportingText = state.numArmaError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -183,7 +183,7 @@ fun GuiaFormScreen(
             onValueChange = viewModel::onCupo,
             label = { Text("Cupo anual") },
             isError = state.cupoError != null,
-            supportingText = state.cupoError?.let { { Text(it) } },
+            supportingText = state.cupoError?.let { { Text(it.resolve()) } },
             enabled = state.customCupo,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,

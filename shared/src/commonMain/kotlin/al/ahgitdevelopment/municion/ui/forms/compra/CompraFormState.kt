@@ -5,7 +5,17 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.domain.usecase.AnnualQuota
 import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_enter_ammo_type
+import al.ahgitdevelopment.municion.resources.error_enter_brand
+import al.ahgitdevelopment.municion.resources.error_enter_caliber
+import al.ahgitdevelopment.municion.resources.error_enter_date
+import al.ahgitdevelopment.municion.resources.error_exceeds_quota
+import al.ahgitdevelopment.municion.resources.error_select_purchase_place
+import al.ahgitdevelopment.municion.resources.error_valid_price
+import al.ahgitdevelopment.municion.resources.error_valid_units
+import al.ahgitdevelopment.municion.resources.error_valid_weight
 import al.ahgitdevelopment.municion.resources.purchase_guia_missing
+import al.ahgitdevelopment.municion.ui.UiText
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 
@@ -47,15 +57,40 @@ data class CompraFormState(
     /** Editing a purchase whose guía is not on this device: shown, but not saved. */
     val guiaMissing: Boolean = false,
     // Validation errors
-    val calibre1Error: String? = null,
-    val marcaError: String? = null,
-    val tipoError: String? = null,
-    val pesoError: String? = null,
-    val unidadesError: String? = null,
-    val precioError: String? = null,
-    val fechaError: String? = null,
-    val tiendaError: String? = null,
+    val calibre1Error: UiText? = null,
+    val marcaError: UiText? = null,
+    val tipoError: UiText? = null,
+    val pesoError: UiText? = null,
+    val unidadesError: UiText? = null,
+    val precioError: UiText? = null,
+    val fechaError: UiText? = null,
+    val tiendaError: UiText? = null,
 ) {
+    val hasErrors: Boolean
+        get() =
+            listOf(calibre1Error, marcaError, tipoError, pesoError, unidadesError, precioError, fechaError, tiendaError)
+                .any { it != null }
+
+    /** This form with an error on each field that stops it from being saved. */
+    fun validated(): CompraFormState {
+        val units = unidades.toIntOrNull()
+        return copy(
+            calibre1Error = UiText(Res.string.error_enter_caliber).takeIf { calibre1.isBlank() },
+            marcaError = UiText(Res.string.error_enter_brand).takeIf { marca.isBlank() },
+            tipoError = UiText(Res.string.error_enter_ammo_type).takeIf { tipo.isBlank() },
+            pesoError = UiText(Res.string.error_valid_weight).takeIf { (peso.toIntOrNull() ?: 0) <= 0 },
+            unidadesError =
+                when {
+                    units == null || units <= 0 -> UiText(Res.string.error_valid_units)
+                    excedeCupo -> UiText(Res.string.error_exceeds_quota, listOf(cupoDisponible))
+                    else -> null
+                },
+            precioError = UiText(Res.string.error_valid_price).takeIf { (precio.replace(",", ".").toDoubleOrNull() ?: -1.0) < 0.0 },
+            fechaError = UiText(Res.string.error_enter_date).takeIf { fecha.isBlank() },
+            tiendaError = UiText(Res.string.error_select_purchase_place).takeIf { tienda.isBlank() },
+        )
+    }
+
     /** Whether this purchase is at the shooting range (does not consume quota). */
     val isCompraCampoTiro: Boolean get() = CreateCompraUseCase.isCompraCampoTiro(tienda)
 

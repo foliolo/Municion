@@ -1,6 +1,12 @@
 package al.ahgitdevelopment.municion.ui.forms.licencia
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_enter_age
+import al.ahgitdevelopment.municion.resources.error_enter_issue_date
+import al.ahgitdevelopment.municion.resources.error_enter_license_number
+import al.ahgitdevelopment.municion.resources.error_enter_policy_number
+import al.ahgitdevelopment.municion.ui.UiText
 
 /**
  * Licencia form state. Field visibility depends on the licence type. Image upload is deferred
@@ -25,11 +31,23 @@ data class LicenciaFormState(
     val storagePath: String? = null,
     val isEditing: Boolean = false,
     // Validation errors
-    val numLicenciaError: String? = null,
-    val fechaExpedicionError: String? = null,
-    val numSeguroError: String? = null,
-    val edadError: String? = null,
+    val numLicenciaError: UiText? = null,
+    val fechaExpedicionError: UiText? = null,
+    val numSeguroError: UiText? = null,
+    val edadError: UiText? = null,
 ) {
+    val hasErrors: Boolean
+        get() = listOf(numLicenciaError, fechaExpedicionError, numSeguroError, edadError).any { it != null }
+
+    /** This form with an error on each field that stops it from being saved. */
+    fun validated(): LicenciaFormState =
+        copy(
+            numLicenciaError = UiText(Res.string.error_enter_license_number).takeIf { numLicencia.isBlank() },
+            fechaExpedicionError = UiText(Res.string.error_enter_issue_date).takeIf { fechaExpedicion.isBlank() },
+            numSeguroError = UiText(Res.string.error_enter_policy_number).takeIf { showNumSeguro && numSeguro.isBlank() },
+            edadError = UiText(Res.string.error_enter_age).takeIf { showEdad && edad.isBlank() },
+        )
+
     val showEscala: Boolean get() = tipoLicencia == 0
     val showFechaCaducidad: Boolean get() = tipoLicencia != 0
     val showNumAbonado: Boolean get() = tipoLicencia in 9..11

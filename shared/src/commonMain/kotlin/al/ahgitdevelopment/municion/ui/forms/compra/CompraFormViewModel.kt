@@ -111,49 +111,9 @@ class CompraFormViewModel(
             viewModelScope.launch { _uiState.value = FormUiState.Error(getString(blocker)) }
             return
         }
-        var hasErrors = false
-        if (s.calibre1.isBlank()) {
-            _state.update { it.copy(calibre1Error = "Introduce el calibre") }
-            hasErrors = true
-        }
-        if (s.marca.isBlank()) {
-            _state.update { it.copy(marcaError = "Introduce la marca") }
-            hasErrors = true
-        }
-        if (s.tipo.isBlank()) {
-            _state.update { it.copy(tipoError = "Introduce el tipo de munición") }
-            hasErrors = true
-        }
-        if (s.peso.toIntOrNull()?.let { it <= 0 } !=
-            false
-        ) {
-            _state.update { it.copy(pesoError = "Introduce un peso válido") }
-            hasErrors = true
-        }
-        if (s.unidades.toIntOrNull()?.let { it <= 0 } != false) {
-            _state.update { it.copy(unidadesError = "Introduce unidades válidas") }
-            hasErrors = true
-        } else if (s.excedeCupo) {
-            _state.update { it.copy(unidadesError = "Excede el cupo disponible (${s.cupoDisponible})") }
-            hasErrors = true
-        }
-        if (s.precio
-                .replace(",", ".")
-                .toDoubleOrNull()
-                ?.let { it < 0.0 } != false
-        ) {
-            _state.update { it.copy(precioError = "Introduce un precio válido") }
-            hasErrors = true
-        }
-        if (s.fecha.isBlank()) {
-            _state.update { it.copy(fechaError = "Introduce la fecha") }
-            hasErrors = true
-        }
-        if (s.tienda.isBlank()) {
-            _state.update { it.copy(tiendaError = "Selecciona el lugar de compra") }
-            hasErrors = true
-        }
-        if (hasErrors) {
+        val checked = s.validated()
+        _state.value = checked
+        if (checked.hasErrors) {
             _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
             return
         }

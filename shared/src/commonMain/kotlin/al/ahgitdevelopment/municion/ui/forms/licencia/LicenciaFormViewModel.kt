@@ -94,27 +94,9 @@ class LicenciaFormViewModel(
 
     fun save() {
         val s = _state.value
-        var hasErrors = false
-        if (s.numLicencia.isBlank()) {
-            _state.update { it.copy(numLicenciaError = "Introduce el número de licencia") }
-            hasErrors = true
-        }
-        if (s.fechaExpedicion.isBlank()) {
-            _state.update { it.copy(fechaExpedicionError = "Introduce la fecha de expedición") }
-            hasErrors =
-                true
-        }
-        if (s.showNumSeguro &&
-            s.numSeguro.isBlank()
-        ) {
-            _state.update { it.copy(numSeguroError = "Introduce el número de póliza") }
-            hasErrors = true
-        }
-        if (s.showEdad && s.edad.isBlank()) {
-            _state.update { it.copy(edadError = "Introduce la edad") }
-            hasErrors = true
-        }
-        if (hasErrors) {
+        val checked = s.validated()
+        _state.value = checked
+        if (checked.hasErrors) {
             _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
             return
         }

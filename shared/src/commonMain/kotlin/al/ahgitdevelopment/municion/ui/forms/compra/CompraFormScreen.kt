@@ -99,7 +99,7 @@ fun CompraFormScreen(
             onValueChange = {},
             label = { Text("Calibre") },
             isError = state.calibre1Error != null,
-            supportingText = state.calibre1Error?.let { { Text(it) } },
+            supportingText = state.calibre1Error?.let { { Text(it.resolve()) } },
             enabled = false,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -129,7 +129,7 @@ fun CompraFormScreen(
             onValueChange = viewModel::onMarca,
             label = { Text("Marca") },
             isError = state.marcaError != null,
-            supportingText = state.marcaError?.let { { Text(it) } },
+            supportingText = state.marcaError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -139,7 +139,7 @@ fun CompraFormScreen(
             onValueChange = viewModel::onTipo,
             label = { Text("Tipo de munición") },
             isError = state.tipoError != null,
-            supportingText = state.tipoError?.let { { Text(it) } },
+            supportingText = state.tipoError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -149,7 +149,7 @@ fun CompraFormScreen(
             onValueChange = viewModel::onPeso,
             label = { Text("Peso (grains)") },
             isError = state.pesoError != null,
-            supportingText = state.pesoError?.let { { Text(it) } },
+            supportingText = state.pesoError?.let { { Text(it.resolve()) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -160,7 +160,7 @@ fun CompraFormScreen(
             onValueChange = viewModel::onUnidades,
             label = { Text("Unidades") },
             isError = state.unidadesError != null,
-            supportingText = state.unidadesError?.let { { Text(it) } },
+            supportingText = state.unidadesError?.let { { Text(it.resolve()) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -171,7 +171,7 @@ fun CompraFormScreen(
             onValueChange = viewModel::onPrecio,
             label = { Text("Precio (€)") },
             isError = state.precioError != null,
-            supportingText = state.precioError?.let { { Text(it) } },
+            supportingText = state.precioError?.let { { Text(it.resolve()) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -180,7 +180,7 @@ fun CompraFormScreen(
         DatePickerField(
             label = "Fecha",
             value = state.fecha,
-            error = state.fechaError,
+            error = state.fechaError?.resolve(),
             onValueChange = viewModel::onFecha,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -190,7 +190,7 @@ fun CompraFormScreen(
             options = lugarCompra.toList(),
             selectedOption = state.tienda,
             onOptionSelected = viewModel::onTienda,
-            error = state.tiendaError,
+            error = state.tiendaError?.resolve(),
         )
     }
 }

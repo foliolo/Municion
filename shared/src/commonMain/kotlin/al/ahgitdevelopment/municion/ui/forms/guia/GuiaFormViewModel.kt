@@ -100,42 +100,9 @@ class GuiaFormViewModel(
 
     fun save() {
         val s = _state.value
-        var hasErrors = false
-        if (s.marca.isBlank()) {
-            _state.update { it.copy(marcaError = "Introduce la marca") }
-            hasErrors = true
-        }
-        if (s.modelo.isBlank()) {
-            _state.update { it.copy(modeloError = "Introduce el modelo") }
-            hasErrors = true
-        }
-        if (s.apodo.isBlank()) {
-            _state.update { it.copy(apodoError = "Introduce el apodo") }
-            hasErrors = true
-        }
-        if (s.calibre1.isBlank()) {
-            _state.update { it.copy(calibre1Error = "Introduce el calibre") }
-            hasErrors = true
-        }
-        if (s.numGuia.isBlank()) {
-            _state.update { it.copy(numGuiaError = "Introduce el número de guía") }
-            hasErrors = true
-        }
-        if (s.numArma.isBlank()) {
-            _state.update { it.copy(numArmaError = "Introduce el número de arma") }
-            hasErrors = true
-        }
-        if ((s.cupo.toIntOrNull() ?: 0) <= 0) {
-            _state.update { it.copy(cupoError = "Introduce un cupo válido") }
-            hasErrors = true
-        }
-        // The spent ammunition cannot hide this year's store purchases: correct the purchases instead.
-        val gastadoError = s.withGastadoChecked().gastadoError
-        if (gastadoError != null) {
-            _state.update { it.copy(gastadoError = gastadoError) }
-            hasErrors = true
-        }
-        if (hasErrors) {
+        val checked = s.validated()
+        _state.value = checked
+        if (checked.hasErrors) {
             _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
             return
         }
