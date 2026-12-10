@@ -16,9 +16,9 @@ Tests con prefijo `#89 ACn` o `#89 Rn`; los 15 tests actuales de `LicenseReminde
 - [x] T3 `commonMain/platform/CalendarManager.kt`: `ReminderMatch` con la regla de hoy (día, título, notas); el port borra por `ReminderMatch` → R1
 - [x] T4 `LicenseReminders` borra por `ReminderMatch`; `FakeCalendarManager` e `IosCalendarManager` filtran con `match.matches` → R1
 - [x] T5 `androidMain`: `reminderDeleteSelection(match, zone)` junto a `reminderColumns`; T2 y los 15 tests verdes; commit propio → R1
-- [ ] T6 Caracterización en `commonTest/ui/forms/licencia/LicenciaFormStateTest`: `#89 R2` `toLicencia` y `fromLicencia` conservan el `syncId` → R2
-- [ ] T7 `LicenciaFormStateTest`: `#89 R2` `withSyncId` genera uno si está en blanco y conserva el existente (rojo) → R2
-- [ ] T8 `withSyncId(generate)`; `LicenciaFormViewModel.save()` lo aplica antes de subir la foto y `uploadPendingImage` usa ese `syncId`; commit propio → R2, AC1
+- [x] T6 Caracterización en `commonTest/ui/forms/licencia/LicenciaFormStateTest`: `#89 R2` `toLicencia` y `fromLicencia` conservan el `syncId` → R2
+- [x] T7 `LicenciaFormStateTest`: `#89 R2` `withSyncId` genera uno si está en blanco y conserva el existente (rojo) → R2
+- [x] T8 `withSyncId(generate)`; `LicenciaFormViewModel.save()` lo aplica antes de subir la foto y `uploadPendingImage` usa ese `syncId`; commit propio → R2, AC1
 
 ## Fase 3 — Tests (rojo, salvo los marcados «verde hoy»)
 

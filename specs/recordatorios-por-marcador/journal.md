@@ -97,6 +97,12 @@ sobre `fix/70-avisos-calendario-android` (PR #80: fila `Reminders` + `HAS_ALARM`
 - R1: el test `#89 R1` crea el `ReminderMatch` con un helper (`matchOn(day)`): T19 cambia la forma del constructor y
   solo se toca ese helper, no lo que el test afirma (la ventana del día).
 
+- R2: `withSyncId` se vio en rojo con un stub que devolvía el estado sin cambios (falla «a new licence gets a syncId»,
+  no por compilación). `save()` lo aplica justo después de `Saving`, antes de leer el usuario y de subir la foto;
+  `uploadPendingImage` ya no genera ni guarda un `syncId` propio. Un reintento tras un fallo reutiliza el mismo.
+- `compileKotlinIosSimulatorArm64` sale UP-TO-DATE tras `ktlintFormat` aunque cambie commonMain: se repite con
+  `--rerun` para ver la compilación de verdad.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — avisos con fechas que cambiaron fuera de este dispositivo

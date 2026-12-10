@@ -77,6 +77,9 @@ data class LicenciaFormState(
             syncId = syncId,
         )
 
+    /** A new licence gets its permanent [syncId] from [generate]; one that already has it keeps it. */
+    fun withSyncId(generate: () -> String): LicenciaFormState = if (syncId.isBlank()) copy(syncId = generate()) else this
+
     companion object {
         fun fromLicencia(l: Licencia): LicenciaFormState =
             LicenciaFormState(
