@@ -8,3 +8,4 @@ Solo se añade. Crea una con `./scripts/sdd/new-adr.sh "Título"`; sustituye en 
 | [0002](./0002-acceso-completo-al-calendario-en-ios.md) | Acceso completo al calendario en iOS | aceptada | 2026-12-08 |
 | [0003](./0003-reautenticar-siempre-antes-de-borrar-la-cuenta.md) | Reautenticar siempre antes de borrar la cuenta | aceptada | 2026-12-08 |
 | [0004](./0004-cupo-anual-derivado-de-las-compras-del-periodo-y-un-ajuste-por-ano.md) | Cupo anual derivado de las compras del periodo y un ajuste por año | aceptada | 2026-12-10 |
+| [0006](./0006-booleanos-nativos-hacia-rtdb-por-serializador-de-campo.md) | Booleanos nativos hacia RTDB por serializador de campo | aceptada | 2026-12-10 |
