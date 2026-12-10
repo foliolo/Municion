@@ -18,7 +18,7 @@
 #   bundle exec fastlane ios match_certificates   # sync App Store cert + profile
 #   bundle exec fastlane ios build                # local Release build (no upload)
 #   bundle exec fastlane ios beta                 # build + upload to TestFlight
-#   bundle exec fastlane ios release_from_tag     # CI-only: tag → TestFlight
+#   bundle exec fastlane ios release_from_tag     # CI: tag → TestFlight (dry run unless dry_run:false)
 
 # 2.240.0 stops failing a TestFlight upload when altool prints its stray resume-file ERROR line
 # before "UPLOAD SUCCEEDED with no errors" (fastlane#30196). Guards against an older global fastlane.
@@ -56,6 +56,12 @@ def parse_tag(tag)
   match = tag.to_s.match(/\Av(\d+\.\d+\.\d+)\z/)
   UI.user_error!("Tag '#{tag}' is not in form `vMAJOR.MINOR.PATCH`") unless match
   match[1]
+end
+
+# Rehearsal unless told otherwise: only an explicit `false` uploads, from the lane option
+# (`dry_run:false`) or from RELEASE_DRY_RUN. Anything else, including unset, is a dry run.
+def dry_run?(options)
+  options.fetch(:dry_run, ENV["RELEASE_DRY_RUN"]).to_s != "false"
 end
 
 # Authenticates with App Store Connect using the API key (.p8). Returns the
@@ -226,12 +232,13 @@ platform :ios do
     UI.success "Uploaded App Store metadata#{skip_screenshots ? "" : " and screenshots"}"
   end
 
-  desc "CI-only: read the Git tag (RELEASE_TAG or GITHUB_REF_NAME), increment build number from App Store Connect, build, upload to TestFlight."
-  lane :release_from_tag do
+  desc "CI: read the Git tag (RELEASE_TAG or GITHUB_REF_NAME), take the next build number from App Store Connect, build, sign and upload to TestFlight. Dry run by default: only dry_run:false (or RELEASE_DRY_RUN=false) uploads."
+  lane :release_from_tag do |options|
     # Validate the tag before setup_ci or any network call.
     tag = ENV["RELEASE_TAG"] || ENV["GITHUB_REF_NAME"]
     UI.user_error!("RELEASE_TAG/GITHUB_REF_NAME not set — this lane is meant to run from a tag-triggered GitHub Actions job") if tag.to_s.empty?
     vname = parse_tag(tag)
+    dry_run = dry_run?(options)
 
     setup_ci(keychain_name: "municion-temp.keychain")
 
@@ -244,14 +251,19 @@ platform :ios do
 
     archive_release_ipa(api_key: api_key, build_number: next_build, version_name: vname)
 
-    upload_to_testflight(
-      api_key: api_key,
-      app_identifier: BUNDLE_ID,
-      skip_waiting_for_build_processing: true,
-      distribute_external: false,
-      skip_submission: true
-    )
-    UI.success "Uploaded v#{vname} (build #{next_build}) to TestFlight"
+    release = "v#{vname} (build #{next_build})"
+    if dry_run
+      UI.important "Dry run: built and signed #{release}; skipped the upload to TestFlight"
+    else
+      upload_to_testflight(
+        api_key: api_key,
+        app_identifier: BUNDLE_ID,
+        skip_waiting_for_build_processing: true,
+        distribute_external: false,
+        skip_submission: true
+      )
+      UI.success "Uploaded #{release} to TestFlight"
+    end
   end
 
   error do |lane, exception|

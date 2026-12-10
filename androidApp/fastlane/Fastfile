@@ -16,6 +16,12 @@ def parse_tag(tag)
   match[1]
 end
 
+# Rehearsal unless told otherwise: only an explicit `false` uploads, from the lane option
+# (`dry_run:false`) or from RELEASE_DRY_RUN. Anything else, including unset, is a dry run.
+def dry_run?(options)
+  options.fetch(:dry_run, ENV["RELEASE_DRY_RUN"]).to_s != "false"
+end
+
 # Next free versionCode on the Play Internal track.
 def next_version_code
   google_play_track_version_codes(track: "internal").max.to_i + 1
@@ -47,14 +53,23 @@ def upload_apk_draft
 end
 
 platform :android do
-  desc "Build a signed APK from the current git tag and upload to Play Internal (draft)"
-  lane :release_from_tag do
+  desc "Build a signed APK from the vX.Y.Z git tag and upload to Play Internal (draft). " \
+       "Dry run by default: only dry_run:false (or RELEASE_DRY_RUN=false) uploads."
+  lane :release_from_tag do |options|
     tag = ENV["RELEASE_TAG"] || `git describe --tags --abbrev=0`.strip
     version_name = parse_tag(tag)
+    dry_run = dry_run?(options)
 
     version_code = next_version_code
     build_signed_apk(version_name: version_name, version_code: version_code)
-    upload_apk_draft
+
+    release = "versionName #{version_name} (versionCode #{version_code})"
+    if dry_run
+      UI.important("Dry run: built and signed #{release}; skipped the upload to Play Internal")
+    else
+      upload_apk_draft
+      UI.success("Uploaded #{release} to Play Internal as a draft")
+    end
   end
 
   desc "Build a signed APK with an explicit version and upload to Play Internal (draft). " \
