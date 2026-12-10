@@ -21,10 +21,10 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T8 `data/sync/DeletedFlagReadTest` (`decode` de GitLive + `TolerantParsers`): guía con `deleted` 1L y 0L no es `null`; queda borrada y activa → AC1
 - [x] T9 `DeletedFlagReadTest`: los cuatro DTOs con true, false, 1L, 0L, 1, 0, 1.0, `1.toByte()` y ausente → AC3
 - [x] T10 T8–T9 son caracterización, verdes de entrada; si alguno sale rojo, parar y abrir `change` (Q3) → AC1, AC3
-- [ ] T11 `data/sync/RtdbBooleanSerializerTest`: con un serializador de prueba que mapea a un marcador, el `encode` de GitLive deja el marcador en el mapa → AC2
-- [ ] T12 `RtdbBooleanSerializerTest`: el `encode` de GitLive de las cuatro entidades deja en `deleted` el valor de `rtdbBoolean`; en el host, un `Boolean` como hoy → AC2, AC9
-- [ ] T13 `RtdbBooleanSerializerTest`: todo elemento `BOOLEAN` de las cuatro entidades usa `RtdbBooleanSerializer` → AC2
-- [ ] T14 `RtdbBooleanSerializerTest`: el `Json` del outbox lee un payload de 4.1.0 de los cuatro tipos, `deleted` true y false (verde antes y después) → AC10
+- [x] T11 `data/sync/RtdbBooleanSerializerTest`: con un serializador de prueba que mapea a un marcador, el `encode` de GitLive deja el marcador en el mapa → AC2
+- [x] T12 `RtdbBooleanSerializerTest`: el `encode` de GitLive de las cuatro entidades deja en `deleted` el valor de `rtdbBoolean`; en el host, un `Boolean` como hoy → AC2, AC9
+- [x] T13 `RtdbBooleanSerializerTest`: todo elemento `BOOLEAN` de las cuatro entidades usa `RtdbBooleanSerializer` → AC2
+- [x] T14 `RtdbBooleanSerializerTest`: el `Json` del outbox lee un payload de 4.1.0 de los cuatro tipos, `deleted` true y false (verde antes y después) → AC10
 - [ ] T15 Puerto `data/sync/LocalSyncRecords.kt` (los cuatro tipos con borrados); `fakes/FakeLocalSyncRecords.kt` y `fakes/FakeOutboxUpserts.kt` (registra y puede lanzar) → AC4
 - [ ] T16 `data/sync/DeletedFlagNormalizerTest` (fakes + `MapSettings`): encola cada registro `ok` con `updatedAt > 0` de los cuatro tipos, borrados incluidos → AC4
 - [ ] T17 `DeletedFlagNormalizerTest`: no encola «degraded», «lost» ni `updatedAt == 0` → AC5
@@ -35,9 +35,9 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [ ] T22 `data/sync/DrainUntilIdleTest`: repite mientras `hasMore`; para con `failed > 0` y al llegar a `maxBatches` → AC8
 
 ## Fase 4 — Implementación (verde, luego refactor)
-- [ ] T23 `data/sync/RtdbBoolean.kt` (`expect fun rtdbBoolean`, `expect val platformWroteNumericDeleted`); `.android.kt` (`value`, `false`); `.ios.kt` (`NSNumber.numberWithBool`, `true`) → AC2, AC9
-- [ ] T24 `data/sync/RtdbBooleanSerializer.kt`: descriptor `BOOLEAN` propio; con el encoder de GitLive delega en `SpecialValueSerializer`, si no `encodeBoolean`; T11 verde → AC2, AC10
-- [ ] T25 `@Serializable(with = RtdbBooleanSerializer::class)` en `deleted` de `Licencia.kt`, `Guia.kt`, `Compra.kt` y `Tirada.kt`; T6 y T12–T14 verdes; esquema Room sin cambios → AC2, AC9, AC10
+- [x] T23 `data/sync/RtdbBoolean.kt` (`expect fun rtdbBoolean`, `expect val platformWroteNumericDeleted`); `.android.kt` (`value`, `false`); `.ios.kt` (`NSNumber.numberWithBool`, `true`) → AC2, AC9
+- [x] T24 `data/sync/RtdbBooleanSerializer.kt`: descriptor `BOOLEAN` propio; con el encoder de GitLive delega en `SpecialValueSerializer`, si no `encodeBoolean`; T11 verde → AC2, AC10
+- [x] T25 `@Serializable(with = RtdbBooleanSerializer::class)` en `deleted` de `Licencia.kt`, `Guia.kt`, `Compra.kt` y `Tirada.kt`; T6 y T12–T14 verdes; esquema Room sin cambios → AC2, AC9, AC10
 - [ ] T26 `data/sync/RoomLocalSyncRecords.kt` sobre los `getAll*IncludingDeleted()` de los cuatro DAOs → AC4
 - [ ] T27 `data/sync/DeletedFlagNormalizer.kt`: `normalizeOnce(userId, downloadSucceeded)`; marca `deleted_bool_normalized_v1_{userId}` al final; T16–T21 verdes → AC4, AC5, AC6, AC7, AC9, AC11
 - [ ] T28 `di/Modules.kt`: `singleOf(::RoomLocalSyncRecords) bind LocalSyncRecords::class` y `single { DeletedFlagNormalizer(get(), get(), get(), platformWroteNumericDeleted) }` → AC4, AC9
