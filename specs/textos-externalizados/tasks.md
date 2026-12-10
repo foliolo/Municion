@@ -40,7 +40,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T24 `SyncState.Error` como `data object`; `MainScreen`: `sync_error`, `sync_items_to_review` y los dos avisos de crear primero; T16 verde → AC6, AC5, AC1
 - [x] T25 `FormUiState.Saved/Error` a `UiText`; `saveErrorMessage(throwable)` en `ui/forms/`; `CompraFormViewModel.save` sin `getString`; `onSaved(String)` intacto; T14 verde → AC3, AC6, AC7
 - [x] T26 Cuatro VMs de formulario: `Saved` con `*_saved` o `*_updated`, imagen `error_image_upload`, validación `error_check_fields` → AC3, AC6
-- [ ] T27 Etiquetas de los cuatro `*FormScreen` a recursos; «Máximo N» de `TiradaFormScreen` a `tirada_score_max` → AC1, AC4
+- [x] T27 Etiquetas de los cuatro `*FormScreen` a recursos; «Máximo N» de `TiradaFormScreen` a `tirada_score_max` → AC1, AC4
 - [ ] T28 `LoginViewModel` y `MigrationViewModel` con `credentialsError()` y `AuthError`; `LoginUiState.Error` y `MigrationUiState.Error` a `UiText`; fuera `mapError`; `MigrationScreen` a recursos → AC8, AC3, AC1
 - [ ] T29 `MunicionFAB` (`cd_add_*`), `ImagePickerField` (`label` sin valor por defecto; todos sus llamadores lo pasan) y `DatePickerField` (`action_ok`) → AC1
 - [ ] T30 `LicenciaItem` y `LicenciaSelectionDialog` (`license_type_fallback`, estado de T6), `CompraItem` (`compra_units_short`), `TiradaItem` (puntuación de T6) → AC1, AC5

@@ -1,8 +1,20 @@
 package al.ahgitdevelopment.municion.ui.forms.guia
 
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.apodo
+import al.ahgitdevelopment.municion.resources.calibre
 import al.ahgitdevelopment.municion.resources.calibres
 import al.ahgitdevelopment.municion.resources.error_gastado_below_purchases
+import al.ahgitdevelopment.municion.resources.label_annual_quota
+import al.ahgitdevelopment.municion.resources.label_custom_quota
+import al.ahgitdevelopment.municion.resources.label_guide_number
+import al.ahgitdevelopment.municion.resources.label_second_caliber
+import al.ahgitdevelopment.municion.resources.label_spent_ammunition
+import al.ahgitdevelopment.municion.resources.label_weapon_number
+import al.ahgitdevelopment.municion.resources.label_weapon_photo
+import al.ahgitdevelopment.municion.resources.label_weapon_type
+import al.ahgitdevelopment.municion.resources.marca
+import al.ahgitdevelopment.municion.resources.modelo
 import al.ahgitdevelopment.municion.resources.tipo_armas
 import al.ahgitdevelopment.municion.ui.components.DropdownField
 import al.ahgitdevelopment.municion.ui.components.FabClearance
@@ -86,11 +98,11 @@ fun GuiaFormScreen(
             isBusy = uiState is FormUiState.Saving,
             onPick = viewModel::onImagePicked,
             onRemove = viewModel::onImageRemoved,
-            label = "Foto del arma",
+            label = stringResource(Res.string.label_weapon_photo),
         )
 
         DropdownField(
-            label = "Tipo de arma",
+            label = stringResource(Res.string.label_weapon_type),
             options = tiposArma.toList(),
             selectedOption = tiposArma.getOrElse(state.tipoArma) { "" },
             onOptionSelected = { viewModel.onTipoArma(tiposArma.indexOf(it).coerceAtLeast(0)) },
@@ -99,7 +111,7 @@ fun GuiaFormScreen(
         OutlinedTextField(
             value = state.marca,
             onValueChange = viewModel::onMarca,
-            label = { Text("Marca") },
+            label = { Text(stringResource(Res.string.marca)) },
             isError = state.marcaError != null,
             supportingText = state.marcaError?.let { { Text(it.resolve()) } },
             singleLine = true,
@@ -109,7 +121,7 @@ fun GuiaFormScreen(
         OutlinedTextField(
             value = state.modelo,
             onValueChange = viewModel::onModelo,
-            label = { Text("Modelo") },
+            label = { Text(stringResource(Res.string.modelo)) },
             isError = state.modeloError != null,
             supportingText = state.modeloError?.let { { Text(it.resolve()) } },
             singleLine = true,
@@ -119,7 +131,7 @@ fun GuiaFormScreen(
         OutlinedTextField(
             value = state.apodo,
             onValueChange = viewModel::onApodo,
-            label = { Text("Apodo") },
+            label = { Text(stringResource(Res.string.apodo)) },
             isError = state.apodoError != null,
             supportingText = state.apodoError?.let { { Text(it.resolve()) } },
             singleLine = true,
@@ -127,7 +139,7 @@ fun GuiaFormScreen(
         )
 
         DropdownField(
-            label = "Calibre",
+            label = stringResource(Res.string.calibre),
             options = calibres.toList(),
             selectedOption = state.calibre1,
             error = state.calibre1Error?.resolve(),
@@ -139,12 +151,12 @@ fun GuiaFormScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Checkbox(checked = state.showCalibre2, onCheckedChange = viewModel::onShowCalibre2)
-            Text("Segundo calibre")
+            Text(stringResource(Res.string.label_second_caliber))
         }
 
         if (state.showCalibre2) {
             DropdownField(
-                label = "Segundo calibre",
+                label = stringResource(Res.string.label_second_caliber),
                 options = calibres.toList(),
                 selectedOption = state.calibre2,
                 onOptionSelected = viewModel::onCalibre2,
@@ -154,7 +166,7 @@ fun GuiaFormScreen(
         OutlinedTextField(
             value = state.numGuia,
             onValueChange = viewModel::onNumGuia,
-            label = { Text("Número de guía") },
+            label = { Text(stringResource(Res.string.label_guide_number)) },
             isError = state.numGuiaError != null,
             supportingText = state.numGuiaError?.let { { Text(it.resolve()) } },
             singleLine = true,
@@ -164,7 +176,7 @@ fun GuiaFormScreen(
         OutlinedTextField(
             value = state.numArma,
             onValueChange = viewModel::onNumArma,
-            label = { Text("Número de arma") },
+            label = { Text(stringResource(Res.string.label_weapon_number)) },
             isError = state.numArmaError != null,
             supportingText = state.numArmaError?.let { { Text(it.resolve()) } },
             singleLine = true,
@@ -176,13 +188,13 @@ fun GuiaFormScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Checkbox(checked = state.customCupo, onCheckedChange = viewModel::onCustomCupo)
-            Text("Cupo personalizado")
+            Text(stringResource(Res.string.label_custom_quota))
         }
 
         OutlinedTextField(
             value = state.cupo,
             onValueChange = viewModel::onCupo,
-            label = { Text("Cupo anual") },
+            label = { Text(stringResource(Res.string.label_annual_quota)) },
             isError = state.cupoError != null,
             supportingText = state.cupoError?.let { { Text(it.resolve()) } },
             enabled = state.customCupo,
@@ -195,7 +207,7 @@ fun GuiaFormScreen(
             OutlinedTextField(
                 value = state.gastado,
                 onValueChange = viewModel::onGastado,
-                label = { Text("Munición gastada") },
+                label = { Text(stringResource(Res.string.label_spent_ammunition)) },
                 isError = state.gastadoError != null,
                 supportingText =
                     state.gastadoError?.let { compras ->
