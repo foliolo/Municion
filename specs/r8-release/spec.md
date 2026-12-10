@@ -1,7 +1,7 @@
 # Spec — R8 en la build de release de Android
 
 - Slug: `r8-release`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: GitHub #74
 - Plataformas: Android
 

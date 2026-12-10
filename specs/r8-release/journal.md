@@ -281,6 +281,19 @@ de librerías y de AGP (recaptcha, Compose, `@Keep`, `Parcelable`, kotlinx-seria
 - `ruby -c` en verde; `bundle exec fastlane lanes` (sin `CI`) lista `release_from_tag` e `internal`; guard en
   verde lanzado desde `androidApp/fastlane/` con la ruta que calcula el Fastfile. Ninguna lane ejecutada.
 
+### 2026-12-10 — implement: validación (T24-T27)
+
+- En verde: `:shared:ktlintCheck`, `:shared:testAndroidHostTest` (desde la build cache: sus entradas no
+  cambian), `:androidApp:assembleDebug`, `:androidApp:assembleRelease` (6 min 33 s; mismo
+  `configuration.txt` y mismo tamaño, 13 072 234 bytes; guard en verde) y
+  `:shared:compileKotlinIosSimulatorArm64` (UP-TO-DATE: el bloque `optimization` solo afecta al target android).
+- T26: sin UI, sin strings ni `@Preview`.
+- T27: ADR-0008 con `scripts/sdd/new-adr.sh`, tras la 0007 de #82. En otras ramas existen 0004 y 0006 (y
+  no hay 0005 en ninguna rama local): si una ADR posterior a la 0007 entra antes en `develop`, renumerar.
+  El script regeneró el índice y, de paso, puso 0002 y 0003 en `aceptada`, que es lo que dicen sus ficheros.
+- T28 pendiente para el PR: la regresión en dispositivo (AC8) y la subida real del mapping a Play (AC2)
+  quedan como No comprobado (ver *Excepciones*).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta

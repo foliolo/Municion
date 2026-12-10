@@ -1,7 +1,7 @@
 # Plan — R8 en la build de release de Android
 
 - Spec: `specs/r8-release/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: minify + shrink en release con el DSL clásico; reglas propias mínimas (la de nombres de rutas pasa a
 consumer rule de `:shared`, R1); mapping a Play desde fastlane; analizador de R8 y guard sobre `mapping.txt`;

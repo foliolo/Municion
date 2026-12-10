@@ -1,7 +1,7 @@
 # Tareas — R8 en la build de release de Android
 
 - Spec: `specs/r8-release/spec.md` · Plan: `specs/r8-release/plan.md` · Log: `specs/r8-release/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Ordenadas por dependencia. Builds de release aprobados; dispositivo no. Gradle con `./scripts/sdd/gradle-signal.sh`
 salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
@@ -46,12 +46,12 @@ salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
 
 ## Fase 6 — Validación
 
-- [ ] T24 En verde: `:shared:ktlintCheck`, `:shared:testAndroidHostTest`, `:androidApp:assembleDebug`, `:androidApp:assembleRelease`
-- [ ] T25 `:shared:compileKotlinIosSimulatorArm64` en verde (cambió `shared/build.gradle.kts`)
-- [ ] T26 Strings y `@Preview`: no aplica, el cambio no toca UI
-- [ ] T27 ADR con `scripts/sdd/new-adr.sh` (D1, D2, D4), numerado tras el último rebase
+- [x] T24 En verde: `:shared:ktlintCheck`, `:shared:testAndroidHostTest`, `:androidApp:assembleDebug`, `:androidApp:assembleRelease`
+- [x] T25 `:shared:compileKotlinIosSimulatorArm64` en verde (cambió `shared/build.gradle.kts`)
+- [x] T26 Strings y `@Preview`: no aplica, el cambio no toca UI
+- [x] T27 ADR con `scripts/sdd/new-adr.sh` (D1, D2, D4), numerado tras el último rebase
 - [ ] T28 Regresión en dispositivo (necesita aprobación, no concedida): checklist del plan al PR como No comprobado, con la subida real de AC2 → AC8
-- [ ] T29 `./scripts/sdd/spec-lint.sh r8-release` en verde; `Estado:` de los cuatro documentos al día
+- [x] T29 `./scripts/sdd/spec-lint.sh r8-release` en verde; `Estado:` de los cuatro documentos al día
 
 ---
 Presupuesto: 60 líneas, una línea por tarea. Esto es una checklist, no un log: la narrativa va a
