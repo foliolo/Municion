@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.ui.viewmodel
 
+import al.ahgitdevelopment.municion.auth.AuthError
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.error_enter_email
 import al.ahgitdevelopment.municion.resources.error_enter_password
@@ -28,3 +29,6 @@ fun credentialsError(
         confirmPassword != null && password != confirmPassword -> UiText(Res.string.error_passwords_not_match)
         else -> null
     }
+
+/** What the screen says when signing in or linking the account fails with [error]. */
+fun authErrorMessage(error: Throwable): UiText = UiText(AuthError.of(error).message)

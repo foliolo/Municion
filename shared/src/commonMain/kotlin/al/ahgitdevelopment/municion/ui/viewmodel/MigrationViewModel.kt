@@ -1,7 +1,7 @@
 package al.ahgitdevelopment.municion.ui.viewmodel
 
 import al.ahgitdevelopment.municion.auth.FirebaseAuthRepository
-import al.ahgitdevelopment.municion.util.isValidEmail
+import al.ahgitdevelopment.municion.ui.UiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.gitlive.firebase.auth.FirebaseUser
@@ -22,40 +22,21 @@ class MigrationViewModel(
         password: String,
         confirmPassword: String,
     ) {
-        if (!validateInput(email, password, confirmPassword)) return
+        credentialsError(email, password, confirmPassword)?.let {
+            _uiState.value = MigrationUiState.Error(it)
+            return
+        }
         viewModelScope.launch {
             _uiState.value = MigrationUiState.Loading
             authRepository
                 .linkWithEmail(email.trim(), password)
                 .onSuccess { _uiState.value = MigrationUiState.Success(it) }
-                .onFailure { _uiState.value = MigrationUiState.Error(mapError(it)) }
+                .onFailure { _uiState.value = MigrationUiState.Error(authErrorMessage(it)) }
         }
     }
 
     fun resetState() {
         _uiState.value = MigrationUiState.Idle
-    }
-
-    private fun validateInput(
-        email: String,
-        password: String,
-        confirmPassword: String,
-    ): Boolean {
-        val error =
-            when {
-                email.isBlank() -> "Introduce tu email"
-                !isValidEmail(email) -> "Email no válido"
-                password.isBlank() -> "Introduce tu contraseña"
-                password.length < MIN_PASSWORD_LENGTH -> "La contraseña debe tener al menos $MIN_PASSWORD_LENGTH caracteres"
-                password != confirmPassword -> "Las contraseñas no coinciden"
-                else -> null
-            }
-        return if (error != null) {
-            _uiState.value = MigrationUiState.Error(error)
-            false
-        } else {
-            true
-        }
     }
 
     sealed class MigrationUiState {
@@ -68,11 +49,7 @@ class MigrationViewModel(
         ) : MigrationUiState()
 
         data class Error(
-            val message: String,
+            val message: UiText,
         ) : MigrationUiState()
-    }
-
-    private companion object {
-        const val MIN_PASSWORD_LENGTH = 6
     }
 }
