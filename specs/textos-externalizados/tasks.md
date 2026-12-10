@@ -49,10 +49,10 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T33 `@Preview` en `MunicionTheme` (D8): los cuatro `*ListContent` con aviso de revisión, `DataQualityBanner` con 1 y con 3, `ImagePickerField` → AC5, AC4
 
 ## Fase 5 — Validación
-- [ ] T34 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde, con T10–T12
-- [ ] T35 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` (`--rerun` si sale UP-TO-DATE tras editar) y `:androidApp:assembleDebug`
-- [ ] T36 Recordatorios sin regresión: `LicenseRemindersTest` verde sin editar; el diff no toca `Licencia.getDescripcionCalendario`, `reminderTitles` ni los `deleteEvents` (sin AC: nota para converge en `journal.md`)
-- [ ] T37 Strings en `values/` (es) y `values-en/` (en), ninguna en `values-es/` (D1); `@Preview` de T33
-- [ ] T38 ADR en `docs/decisions/`: los ViewModels exponen el texto como `UiText` y dos pruebas de host vigilan literales y paridad (D2, D7)
+- [x] T34 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde, con T10–T12
+- [x] T35 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` (`--rerun` si sale UP-TO-DATE tras editar) y `:androidApp:assembleDebug`
+- [x] T36 Recordatorios sin regresión: `LicenseRemindersTest` verde sin editar; el diff no toca `Licencia.getDescripcionCalendario`, `reminderTitles` ni los `deleteEvents` (sin AC: nota para converge en `journal.md`)
+- [x] T37 Strings en `values/` (es) y `values-en/` (en), ninguna en `values-es/` (D1); `@Preview` de T33
+- [x] T38 ADR en `docs/decisions/`: los ViewModels exponen el texto como `UiText` y dos pruebas de host vigilan literales y paridad (D2, D7)
 - [ ] T39 `./scripts/sdd/spec-lint.sh textos-externalizados` sin errores
 - [ ] T40 Android e iOS en inglés y en español, con TalkBack y VoiceOver (necesita aprobación)

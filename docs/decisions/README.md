@@ -10,3 +10,4 @@ Solo se añade. Crea una con `./scripts/sdd/new-adr.sh "Título"`; sustituye en 
 | [0004](./0004-cupo-anual-derivado-de-las-compras-del-periodo-y-un-ajuste-por-ano.md) | Cupo anual derivado de las compras del periodo y un ajuste por año | aceptada | 2026-12-10 |
 | [0005](./0005-canal-de-sugerencias-y-envio-de-correo.md) | Canal de sugerencias y envío de correo | aceptada | 2026-12-10 |
 | [0006](./0006-booleanos-nativos-hacia-rtdb-por-serializador-de-campo.md) | Booleanos nativos hacia RTDB por serializador de campo | aceptada | 2026-12-10 |
+| [0009](./0009-los-viewmodels-exponen-el-texto-como-uitext.md) | Los ViewModels exponen el texto como UiText | aceptada | 2026-12-10 |
