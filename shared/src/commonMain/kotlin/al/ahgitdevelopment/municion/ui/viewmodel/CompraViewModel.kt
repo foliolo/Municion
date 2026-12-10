@@ -39,26 +39,13 @@ class CompraViewModel(
     private val _uiState = MutableStateFlow<EntityUiState>(EntityUiState.Idle)
     val uiState: StateFlow<EntityUiState> = _uiState.asStateFlow()
 
-    /** Shown instead of the success message when a deletion could not adjust the quota. */
-    private val _deleteNotice = MutableStateFlow<StringResource?>(null)
-    val deleteNotice: StateFlow<StringResource?> = _deleteNotice.asStateFlow()
-
     fun deleteCompra(compra: Compra) =
         launchOperation {
-            // StateFlow drops equal values: clear the previous notice so deleting a second purchase
-            // without its guía shows the message again instead of being silently swallowed.
-            _deleteNotice.value = null
-            val notice = deleteCompraUseCase(compra, currentUserId.currentUserId()).getOrThrow().notice()
-            _deleteNotice.value = notice
-            if (notice == null) EntityUiState.Success(UiText(Res.string.compra_deleted)) else EntityUiState.Idle
+            EntityUiState.Success(deleteCompraUseCase(compra, currentUserId.currentUserId()).getOrThrow().message())
         }
 
     fun resetUiState() {
         _uiState.value = EntityUiState.Idle
-    }
-
-    fun consumeDeleteNotice() {
-        _deleteNotice.value = null
     }
 
     private fun launchOperation(block: suspend () -> EntityUiState) {
@@ -81,3 +68,6 @@ internal fun DeleteCompraOutcome.notice(): StringResource? =
         DeleteCompraOutcome.Deleted -> null
         DeleteCompraOutcome.DeletedWithoutQuota -> Res.string.purchase_deleted_quota_unchanged
     }
+
+/** The message a deletion shows: its notice, if it needs one, or the plain "deleted". */
+internal fun DeleteCompraOutcome.message(): UiText = UiText(notice() ?: Res.string.compra_deleted)

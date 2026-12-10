@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -46,7 +45,6 @@ fun ComprasContent(
     val compras by viewModel.compras.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val needsAttentionCount by viewModel.needsAttentionCount.collectAsStateWithLifecycle()
-    val deleteNotice by viewModel.deleteNotice.collectAsStateWithLifecycle()
     val nativeAdManager = koinInject<NativeAdManager>()
     val nativeAds by nativeAdManager.nativeAds.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { nativeAdManager.loadAds() }
@@ -64,13 +62,6 @@ fun ComprasContent(
                 viewModel.resetUiState()
             }
             else -> Unit
-        }
-    }
-
-    LaunchedEffect(deleteNotice) {
-        deleteNotice?.let {
-            snackbarHostState.showSnackbar(getString(it))
-            viewModel.consumeDeleteNotice()
         }
     }
 

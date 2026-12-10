@@ -26,7 +26,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [ ] T12 `androidHostTest/ui/i18n/UiLiteralsTest` con la heurística de `journal.md` y `// i18n-ignore: motivo`; falla con `fichero:línea` y si no encuentra ficheros (rojo) → AC1
 - [x] T13 `commonTest/ui/forms/FormValidationTest`: campo vacío da su `UiText` en los cuatro formularios; compra sobre cupo, `error_exceeds_quota(cupo)`; contraseña corta, `error_password_min_length(6)` → R5, AC3
 - [ ] T14 `commonTest/ui/forms/SaveErrorMessageTest`: cupo da `error_insufficient_quota_detail(pedidas, disponible)`, guía `error_guide_not_found_detail`, el resto `error_save` → AC6, AC7
-- [ ] T15 `CompraDeleteNoticeTest`: sus casos intactos y uno nuevo, el mensaje de cada borrado (`notice()` o `compra_deleted`) → AC9, R2
+- [x] T15 `CompraDeleteNoticeTest`: sus casos intactos y uno nuevo, el mensaje de cada borrado (`notice()` o `compra_deleted`) → AC9, R2
 - [ ] T16 `SyncActionTest`: `SyncState.Error` sin mensaje, mismas aserciones (rojo: no compila) → AC6
 
 ## Fase 4 — Implementación (verde, luego refactor)
@@ -35,7 +35,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T19 `commonMain/ui/UiText.kt`: recurso y argumentos, con `@Composable resolve()` y `suspend load()` → AC3
 - [x] T20 `validated()` en cada `*FormState` y `credentialsError()` para login y migración; errores de campo a `UiText?`; T13 verde; commit propio → R5, AC3
 - [x] T21 `EntityUiState.Success/Error` a `UiText`; `delete*` de los VMs de lista emite `*_deleted` o `error_delete`; los cuatro `*Screen` llaman a `load()` dentro del efecto del snackbar → AC3, AC6
-- [ ] T22 `CompraViewModel`: el aviso de borrado viaja en `uiState`; fuera `deleteNotice`, `consumeDeleteNotice` y su efecto en `ComprasScreen`; T15 verde; commit propio → R2, AC9
+- [x] T22 `CompraViewModel`: el aviso de borrado viaja en `uiState`; fuera `deleteNotice`, `consumeDeleteNotice` y su efecto en `ComprasScreen`; T15 verde; commit propio → R2, AC9
 - [ ] T23 `DataQualityBanner(count, message: PluralStringResource)`, un plural por entidad en lugar de `entityLabel` y su `"${entityLabel}s"` → AC5, AC1
 - [ ] T24 `SyncState.Error` como `data object`; `MainScreen`: `sync_error`, `sync_items_to_review` y los dos avisos de crear primero; T16 verde → AC6, AC5, AC1
 - [ ] T25 `FormUiState.Saved/Error` a `UiText`; `saveErrorMessage(throwable)` en `ui/forms/`; `CompraFormViewModel.save` sin `getString`; `onSaved(String)` intacto; T14 verde → AC3, AC6, AC7
