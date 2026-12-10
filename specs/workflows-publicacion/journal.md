@@ -106,6 +106,64 @@ Conocimiento reutilizable: engram #5 (recetas `ci-cd-github-actions` y `fastlane
 - La caracterización de R1/R2 es estática (`fastlane lanes` y parámetros de cada acción): ejecutar los lanes
   implica builds de release o subidas.
 
+### 2026-12-10 — implement T1: recetas `fastlane-release` y `ci-cd-github-actions` frente al plan
+
+Leídas de `kmp-recipes` 0.2.0 (`skills/build-release/`). Diferencias que el plan mantiene a propósito:
+
+- versionCode: la receta toma el máximo de las pistas `production`, `beta`, `alpha` e `internal`, con `rescue → []`
+  por pista. Aquí se queda solo `internal` (como hoy) y sin `rescue` (AC9): el `rescue` por pista tapa también una
+  credencial rota. Mirar todas las pistas queda como deuda (abajo).
+- Checkout: la receta usa `ref: inputs.tag || github.ref` y `fetch-depth: 0`. Aquí la ref del evento (D2) y sin
+  `fetch-depth`: los flujos siempre pasan `RELEASE_TAG`, así que el `git describe` del lane Android no se usa en CI.
+- Secretos: la receta interpola `${{ secrets.* }}` dentro de un heredoc en `run:`. Aquí `env:` + `printf '%s'` (plan).
+- `setup_ci`: la receta borra `MATCH_KEYCHAIN_NAME`/`MATCH_KEYCHAIN_PASSWORD` antes. Los flujos de aquí no los
+  definen; no se añade.
+- La receta valida que `google-services.json` decodificado sea JSON. No está en el plan; si el secreto está mal,
+  falla la compilación de Gradle (más tarde, pero antes de subir).
+- `latest_testflight_build_number(initial_build_number: 0)` en la receta; aquí la app ya tiene builds, sin cambio.
+- Coinciden: release por tag `v*`, `match` readonly en CI, borrador en Play, `skip_submission`, auth por token.
+
+### 2026-12-10 — implement T2: línea base
+
+- `ruby 3.4.9 (arm64-darwin25)`, Bundler 2.7.2, `bundle exec fastlane --version` → `fastlane 2.237.0`.
+- `actionlint`: no instalado. T26 usa la carga YAML con Ruby.
+- Entorno del agente sin `CI`, `GITHUB_*`, `FASTLANE_*`, `MATCH_*`, `APP_STORE_*`, `SUPPLY_*` ni `PLAY_*`.
+
+### 2026-12-10 — implement T3: caracterización de los lanes (antes de R1 y R2)
+
+`bundle exec fastlane lanes`: Android `release_from_tag`, `internal`; iOS `bootstrap_match`, `match_certificates`,
+`build`, `beta`, `upload_store_assets`, `release_from_tag`. Parámetros por acción:
+
+- Android (los dos lanes): `google_play_track_version_codes(track: "internal").max.to_i + 1` con `rescue → 1`
+  (`internal` solo si no llega `version_code`); `gradle(task: ":androidApp:assembleRelease", project_dir: "..",
+  properties: {appVersionName, appVersionCode})`; `upload_to_play_store(track: "internal", release_status: "draft",
+  apk: "../androidApp/build/outputs/apk/release/androidApp-release.apk", skip_upload_aab/metadata/images/screenshots:
+  true)`. `release_from_tag`: tag de `RELEASE_TAG` o `git describe`, `sub(/^v/, "")`, sin validar formato.
+- iOS `build`: `prebuild_kotlin_framework(Release)` → token ASC → `match(type: "appstore", readonly: true,
+  app_identifier: [BUNDLE_ID], api_key:)` → `build_app(project, scheme, configuration: "Release", export_method:
+  "app-store", export_options: {provisioningProfiles}, xcargs: APPSTORE_SIGNING_XCARGS, include_bitcode: false,
+  include_symbols: true, clean: true)`.
+- iOS `beta`: token → `latest_testflight_build_number(app_identifier:, api_key:).to_i + 1` → `increment_build_number`
+  → `increment_version_number` si llega `version_name` → prebuild → `match` → `build_app` (igual) →
+  `upload_to_testflight(api_key:, app_identifier:, skip_waiting_for_build_processing: true, distribute_external:
+  false, skip_submission: true)`.
+- iOS `release_from_tag`: `setup_ci(keychain_name: "municion-temp.keychain")` → tag → `parse_tag` (admite sufijo) →
+  token → número siguiente → `increment_version_number` + `increment_build_number` → prebuild → `match` →
+  `build_app` (igual) → `upload_to_testflight` (igual).
+- Directorios: fastlane ejecuta las acciones desde el padre de `fastlane/` (`androidApp/`), pero el cuerpo del lane
+  en Ruby corre en `fastlane/`. Por eso las rutas relativas de las acciones (`..`, `../androidApp/…`) no valen para
+  un `File.exist?` hecho en Ruby: T15 usa rutas absolutas desde `__dir__`.
+
+### 2026-12-10 — implement T4–T6: R1 y R2
+
+- R1 (`7d269b5`): `next_version_code` (con el `rescue → 1` de hoy), `build_signed_apk(version_name:, version_code:)`
+  y `upload_apk_draft`, más la constante `RELEASE_APK` con la misma ruta relativa. Parámetros idénticos a T3.
+- R2 (`ae9a302`): `archive_release_ipa(api_key:, build_number: nil, version_name: nil)` con los `increment_*` si
+  llegan, prebuild, `match` y `build_app` sin cambios de parámetros. Único cambio observable: `build` pide el token
+  de App Store Connect antes del prebuild de Kotlin (antes, después); falla antes si falta la clave.
+- Comprobado: `ruby -c` de los dos Fastfiles y `fastlane lanes` con la misma lista que T3. No se ejecuta ningún lane
+  (todos compilan release o llaman a las tiendas).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — vista en define, fuera de este ticket

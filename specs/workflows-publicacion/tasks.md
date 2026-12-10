@@ -1,22 +1,22 @@
 # Tareas — Workflows de publicación con ensayo
 
 - Spec: `specs/workflows-publicacion/spec.md` · Plan: `specs/workflows-publicacion/plan.md` · Log: `specs/workflows-publicacion/journal.md`
-- Estado: `aprobado`
+- Estado: `en-curso`
 
 Sin Kotlin: no aplican `commonTest`, ktlint, strings ni `@Preview`. Ninguna tarea sube nada ni pide una subida real.
 Lanes en local: solo con tag inválido, sin `.env`, sin credenciales y sin `CI` en el entorno.
 
 ## Fase 1 — Preparación
 
-- [ ] T1 Leer las recetas `build-release/ci-cd-github-actions` y `build-release/fastlane-release` (engram #5); diferencias a `journal.md`
-- [ ] T2 Línea base a `journal.md`: `ruby -v`, `bundle exec fastlane --version` (2.237.0) y `actionlint --version` si existe
+- [x] T1 Leer las recetas `build-release/ci-cd-github-actions` y `build-release/fastlane-release` (engram #5); diferencias a `journal.md`
+- [x] T2 Línea base a `journal.md`: `ruby -v`, `bundle exec fastlane --version` (2.237.0) y `actionlint --version` si existe
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento; un commit por R#)
 
-- [ ] T3 Caracterización a `journal.md`: `bundle exec fastlane lanes` en `androidApp/` e `iosApp/` y parámetros de gradle, supply, match, gym y pilot por lane → R1, R2
-- [ ] T4 Android: `next_version_code` (con su `rescue` de hoy), `build_signed_apk` y `upload_apk_draft`; los usan `internal` y `release_from_tag` → R1
-- [ ] T5 iOS: `archive_release_ipa(api_key:, build_number:, version_name:)` con `increment_*` si llegan, prebuild, match y `build_app`; lo usan `build`, `beta` y `release_from_tag` → R2
-- [ ] T6 `ruby -c` de los dos Fastfiles, `fastlane lanes` y parámetros iguales a T3; commit `refactor(fastlane): …` por R# → R1, R2
+- [x] T3 Caracterización a `journal.md`: `bundle exec fastlane lanes` en `androidApp/` e `iosApp/` y parámetros de gradle, supply, match, gym y pilot por lane → R1, R2
+- [x] T4 Android: `next_version_code` (con su `rescue` de hoy), `build_signed_apk` y `upload_apk_draft`; los usan `internal` y `release_from_tag` → R1
+- [x] T5 iOS: `archive_release_ipa(api_key:, build_number:, version_name:)` con `increment_*` si llegan, prebuild, match y `build_app`; lo usan `build`, `beta` y `release_from_tag` → R2
+- [x] T6 `ruby -c` de los dos Fastfiles, `fastlane lanes` y parámetros iguales a T3; commit `refactor(fastlane): …` por R# → R1, R2
 
 ## Fase 3 — Tests (rojo)
 
