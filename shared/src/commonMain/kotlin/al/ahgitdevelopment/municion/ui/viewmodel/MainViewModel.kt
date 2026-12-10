@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.ui.viewmodel
 
 import al.ahgitdevelopment.municion.ads.RemoveAdsManager
+import al.ahgitdevelopment.municion.auth.AuthGate
 import al.ahgitdevelopment.municion.domain.usecase.SyncDataUseCase
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
@@ -31,7 +32,17 @@ class MainViewModel(
 
     val userId: String? get() = currentUserId.currentUserId()
 
-    fun initSync() {
+    // Kept here, not in the composition: the ViewModel outlives activity recreation (#84).
+    private var lastGate: AuthGate? = null
+
+    /** Called with each session gate the main screen sees; syncs only when a signed-in session starts. */
+    fun onSessionGate(gate: AuthGate) {
+        val previous = lastGate
+        lastGate = gate
+        if (shouldInitSync(previous, gate)) initSync()
+    }
+
+    private fun initSync() {
         if (userId != null) {
             viewModelScope.launch { removeAdsManager.initialize(userId) }
             syncFromFirebase()
@@ -90,3 +101,13 @@ fun showAdsOf(
     hasRemovedAds: StateFlow<Boolean>,
     scope: CoroutineScope,
 ): StateFlow<Boolean> = hasRemovedAds.map { !it }.stateIn(scope, SharingStarted.Eagerly, !hasRemovedAds.value)
+
+/**
+ * Whether going from [previous] to [current] starts a signed-in session, which syncs once: at launch
+ * (no [previous]) or on signing in, also as the same user after signing out. Seeing the same gate
+ * again, as when Android recreates the activity, does not.
+ */
+fun shouldInitSync(
+    previous: AuthGate?,
+    current: AuthGate,
+): Boolean = current == AuthGate.SIGNED_IN && previous != AuthGate.SIGNED_IN

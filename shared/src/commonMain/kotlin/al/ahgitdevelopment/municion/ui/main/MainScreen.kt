@@ -84,10 +84,9 @@ fun MainScreen(
         routedGate = gate
         if (root != null) navController.navigate(root) { popUpTo(0) { inclusive = true } }
     }
-    // Initial sync when a signed-in session starts: at launch, or right after signing in.
-    LaunchedEffect(gate) {
-        if (gate == AuthGate.SIGNED_IN) viewModel.initSync()
-    }
+    // Initial sync when a signed-in session starts: at launch, or right after signing in. This effect
+    // runs again when Android recreates the activity; the ViewModel remembers the gate and skips it.
+    LaunchedEffect(gate) { viewModel.onSessionGate(gate) }
 
     val chrome = chromeFor(screen, hasSaveCallback = formSaveCallback != null, showAds = showAds)
 
