@@ -1,7 +1,7 @@
 # Tareas — Recordatorios identificados por un marcador estable
 
 - Spec: `specs/recordatorios-por-marcador/spec.md` · Plan: `specs/recordatorios-por-marcador/plan.md` · Log: `specs/recordatorios-por-marcador/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Rutas bajo `shared/src/{source set}/kotlin/al/ahgitdevelopment/municion/`. Checks con `./scripts/sdd/gradle-signal.sh`.
 Tests con prefijo `#89 ACn` o `#89 Rn`; los 15 tests actuales de `LicenseRemindersTest` no se tocan.
@@ -43,10 +43,10 @@ Tests con prefijo `#89 ACn` o `#89 Rn`; los 15 tests actuales de `LicenseReminde
 
 ## Fase 5 — Validación
 
-- [ ] T24 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
-- [ ] T25 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` (`--rerun` si sale UP-TO-DATE) y `:androidApp:assembleDebug`
-- [ ] T26 `./scripts/sdd/spec-lint.sh recordatorios-por-marcador` sin errores ni avisos
-- [ ] T27 Sin strings ni composables nuevos (el marcador no es UI); sin ADR (D8); sin código de solo-QA (App Store 5.6)
+- [x] T24 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
+- [x] T25 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` (`--rerun` si sale UP-TO-DATE) y `:androidApp:assembleDebug`
+- [x] T26 `./scripts/sdd/spec-lint.sh recordatorios-por-marcador` sin errores ni avisos
+- [x] T27 Sin strings ni composables nuevos (el marcador no es UI); sin ADR (D8); sin código de solo-QA (App Store 5.6)
 - [ ] T28 Emulador Android con solo `WRITE_CALENDAR` y simulador iOS: crear, cambiar idioma, editar y borrar (necesita aprobación) → AC1, AC2
 
 ---

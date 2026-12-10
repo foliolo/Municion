@@ -1,7 +1,7 @@
 # Plan — Recordatorios identificados por un marcador estable
 
 - Spec: `specs/recordatorios-por-marcador/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: Cada aviso lleva en sus notas el marcador `[tuarmeria:{syncId}]` y se borra por marcador o por sus notas
 antiguas exactas, dentro de su día. Antes, R1 deja la regla de identificación en un solo sitio de commonMain y R2 da

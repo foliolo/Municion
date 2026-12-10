@@ -1,7 +1,7 @@
 # Spec — Recordatorios identificados por un marcador estable
 
 - Slug: `recordatorios-por-marcador`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: GitHub #89
 - Tipo: bug
 - Plataformas: Android · iOS (desde 4.1.0; visto al definir #64)

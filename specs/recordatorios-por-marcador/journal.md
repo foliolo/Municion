@@ -120,6 +120,13 @@ sobre `fix/70-avisos-calendario-android` (PR #80: fila `Reminders` + `HAS_ALARM`
 - 119 tests en verde tras el arreglo (99 de base + 20 nuevos); los 15 de `LicenseRemindersTest` sin tocar (el fichero
   solo tiene líneas añadidas frente a `0bdc094`).
 
+- Validación (T24–T27): `ktlintCheck`, `testAndroidHostTest` (119 en verde), `compileAndroidMain`,
+  `compileKotlinIosSimulatorArm64 --rerun` y `:androidApp:assembleDebug` en verde; `spec-lint` sin avisos. Sin strings,
+  composables, ADR ni código de solo-QA en el diff.
+- T28 (dispositivo) sin ejecutar: no aprobado. Queda pendiente con la skill `verify-on-device`: emulador Android con solo
+  `WRITE_CALENDAR` y simulador iOS; crear una licencia, cambiar el idioma del sistema, editar la caducidad y borrar.
+  La selección con `LIKE … ESCAPE` no se ha probado contra el proveedor de calendario real.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — avisos con fechas que cambiaron fuera de este dispositivo
