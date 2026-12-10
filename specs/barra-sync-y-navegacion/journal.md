@@ -63,6 +63,22 @@ Conocimiento consultado:
   `popUpTo(id: Int)` aparece solo «android» en androidx, pero el código actual lo usa en común y compila para iOS: el
   fork de JetBrains lo mantiene en común.
 
+### 2026-12-10 — tasks
+
+Decisiones de define aceptadas en el gate de tasks: Q1/D3, Q2, D1, D4, D7 y D9. El owner preaprobó los gates de define
+y tasks; la aprobación llegó transmitida por el orquestador, no directamente en esta sesión.
+- Dependencias de test ya presentes en `commonTest` (`shared/build.gradle.kts:132-135`: kotlin.test,
+  coroutines-test, Turbine): ninguna tarea las crea.
+- T1 (spike) amplía el riesgo del plan: comprueba además `hasRoute` con una `KClass` proyectada `out` (inferencia de
+  tipo capturado) y que `navOptions {}` se construye en el host Android sin stubs (no hay `isReturnDefaultValues`).
+  El plan no da fallback para `hasRoute`: si falla, `change`.
+- AC14 no tiene un test que lo cite por nombre: su evidencia son los `AC10` de arranque-sin-sesion adaptados (D7).
+  AC16 recibe un test propio (`currentScreen(null, s)` para cada destino inicial), además del renombrado de D7.
+- T4 extiende el caso de formularios a las cuatro clases: el `contains("Form")` de hoy las cubría sin decirlo (AC15).
+- Sin tarea de ADR: D6 es una convención de presentación, protegida por `screenRoutes` y su test.
+- Strings: el proyecto usa `values/` (español) y `values-en/`; este cambio no toca ninguna (D9).
+- La fase 3 deja `commonTest` sin compilar hasta la fase 4 (rojo por compilación), como en cupo-anual-y-orden.
+
 ## Hallazgos
 
 ### 2026-12-10 — Por qué crece la pila tras el login (#67)
@@ -139,3 +155,14 @@ haría con la skill `verify-on-device`:
   AC10).
 - iOS simulador: título, FAB de añadir en las cuatro listas y FAB de guardar en un formulario (AC15).
 - Cualquier plataforma, con la compra «Quitar anuncios» en caché: arranque en frío sin hueco del banner (AC8).
+
+### 2026-12-10 — Sustitución aprobada de un test (D7)
+
+Excepción explícita a la regla de oro 2 (no borrar ni ajustar tests), aprobada por el owner el 2026-12-10 (transmitida
+por el orquestador en el paso tasks):
+- Sale `ScreenChromeTest` · `AC10 a parameterless route is named like the navigation library names it`
+  (`ScreenChromeTest.kt:60-63`). Afirmaba que `Login.routeName` es el `qualifiedName` de `Login`.
+- Motivo: R1 borra `Route.routeName`, el objeto bajo test; la pantalla deja de reconocerse por texto (#71).
+- Entra `AC10 before the first back-stack entry the screen is the start destination`: `currentScreen(null, Login)` es
+  `Login::class`. Protege lo mismo que protegía el anterior: el marco correcto en el primer fotograma (T3).
+- Los demás `AC10` conservan nombre y aserciones; solo cambian texto por clases (T2).
