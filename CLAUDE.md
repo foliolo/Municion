@@ -10,8 +10,8 @@ licencias de armas en España. Gestiona licencias, guías (armas), compras de mu
 anual legal por arma, y tiradas. Package/bundle `al.ahgitdevelopment.municion` en ambas plataformas.
 
 - **Android**: Google Play. **iOS**: App Store Connect, app id `6778791673`, equipo `3NXH5U7C5A`.
-- Versiones ≤ 3.x: app Android nativa (Hilt + Room) en `master`/`develop`. **4.x**: reescritura KMP
-  (Android + iOS) en `feature/kmp-migration`, pendiente de llegar a `develop`/`master`.
+- Versiones ≤ 3.x: app Android nativa (Hilt + Room); queda en el historial hasta `v3.3.0`. **4.x**
+  (desde 4.1.0 en `develop` y `master`): reescritura KMP (Android + iOS).
 - Firebase: proyecto `municion-95caa` (Auth email/Google/Apple, Realtime Database, Storage,
   Crashlytics, Analytics, FCM, App Check: Play Integrity / App Attest, enforcement desactivado).
 - Monetización: AdMob (banner + nativos) con consentimiento UMP; RevenueCat para el IAP
@@ -138,7 +138,7 @@ salida, pero imprime solo los errores, los tests fallidos y la ruta al log compl
   `cd iosApp && bundle exec fastlane build` · cualquier lane que suba a una tienda (`internal`,
   `beta`, `upload_store_assets`) necesita además aprobación explícita.
 
-CI (`build.yml`, push a `develop`/`feature/kmp-migration` y PR a `develop`): `:shared:ktlintCheck`,
+CI (`build.yml`, push a `develop` y PR a `develop`): `:shared:ktlintCheck`,
 `:androidApp:assembleDebug` + `:shared:testAndroidHostTest`, y compilación del framework iOS en macOS.
 
 ### Aviso multi-target
