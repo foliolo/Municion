@@ -1,7 +1,7 @@
 # Tareas — Barra de sincronización y navegación por rutas tipadas
 
 - Spec: `specs/barra-sync-y-navegacion/spec.md` · Plan: `specs/barra-sync-y-navegacion/plan.md` · Log: `specs/barra-sync-y-navegacion/journal.md`
-- Estado: `implementado` (gate de tasks preaprobado por el owner el 2026-12-10; aprobación transmitida por el orquestador)
+- Estado: `en-curso` (gates de tasks y del change del 2026-12-10 preaprobados por el owner; transmitido por el orquestador)
 
 Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevelopment/municion/`. Tests nuevos con
 `barra-sync-y-navegacion AC#` en el nombre (D7). Gradle siempre con `./scripts/sdd/gradle-signal.sh`.
@@ -23,6 +23,8 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T10 `StartDestinationTest`: `tabNavOptions()` tiene `shouldPopUpToSaveState`, `shouldRestoreState` y `shouldLaunchSingleTop` → AC10
 - [x] T11 `ui/components/ListPhaseTest`: vacía sincronizando → `LOADING`; vacía sin sincronizar → `EMPTY`; con datos sincronizando → `CONTENT`; los `AC11` actuales intactos → AC6, AC7, AC11, AC12
 - [x] T12 `ui/viewmodel/ShowAdsTest` (nuevo, `runTest`, `backgroundScope`, Turbine): caché `true` da `false` primero sin avanzar el reloj; caché `false` da `true`; sigue los cambios → AC8, AC13
+- [ ] T25 `ui/viewmodel/InitialSyncTest` (nuevo): `shouldInitSync` da `true` de `null`, `SIGNED_OUT` y `NEEDS_MIGRATION` a `SIGNED_IN`; `false` de `SIGNED_IN` a `SIGNED_IN` y hacia cualquier otra puerta → AC17, AC18, AC19
+- [ ] T26 `androidHostTest`, `ui/navigation/ScreenRoutesTest` (nuevo, D11): cada `Route::class.sealedSubclasses` está en `screenRoutes`; nace verde: quita una entrada, comprueba el rojo y restáurala; si sale `KotlinReflectionNotSupportedError`, `kotlin-reflect` (`version.ref = "kotlin"`) solo en `androidHostTest` y nota en el journal; el KDoc de `screenRoutes` cita el test → R1, AC15
 
 ## Fase 4 — Implementación (verde: `:shared:testAndroidHostTest` y `:shared:compileAndroidMain` tras cada tarea)
 - [x] T13 `ui/main/ScreenChrome.kt`: `SyncAction` y `syncActionFor` (D1); T8 verde → AC1, AC2, AC3
@@ -32,6 +34,8 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T17 `ui/components/ListPhase.kt`: `listPhaseOf(items, isSyncing = false)` y `ListPhaseContent(…, isSyncing = false)`; T11 verde → AC6, AC7, AC11, AC12
 - [x] T18 `isSyncing` por parámetros (D2): `MainScreen` → `MunicionNavHost(isSyncing: () -> Boolean)` → cuatro `composable` de lista → `XContent` y `XListContent` sin valor por defecto en `ui/{licencias,guias,compras,tiradas}/*Screen.kt` → AC6, AC7, AC11, AC12
 - [x] T19 `ui/viewmodel/MainViewModel.kt`: `showAdsOf` (D5) y `showAds = showAdsOf(removeAdsManager.hasRemovedAds, viewModelScope)`; KDoc sin «phase 7»; T12 verde → AC8, AC13
+- [ ] T27 `ui/viewmodel/MainViewModel.kt`: `shouldInitSync` (D10) junto a `showAdsOf`; `lastGate` y `onSessionGate(gate)`, que lo actualiza y llama a `initSync` solo si `shouldInitSync` lo pide; T25 verde → AC17, AC18, AC19
+- [ ] T28 `ui/main/MainScreen.kt:87-90`: `LaunchedEffect(gate) { viewModel.onSessionGate(gate) }`, con el comentario al día → AC17, AC19
 
 ## Fase 5 — Validación
 - [x] T20 `@Preview` de D8 en `MunicionTheme`, al final de su fichero: `MunicionTopBar` (lista tras un error, formulario), `MunicionFAB` (añadir), `ListPhaseContent` (vacía sincronizando)
@@ -39,6 +43,7 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T22 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
 - [x] T23 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
 - [x] T24 `./scripts/sdd/spec-lint.sh barra-sync-y-navegacion` sin errores ni avisos
+- [ ] T29 Tras T25–T28, repite T22, T23 y T24
 
 No comprobado, sin aprobación de dispositivo (no son tareas): Android, login y pestañas con «atrás» (AC4, AC5, AC10) ·
-iOS, títulos y FAB (AC15) · arranque con la compra en caché (AC8). Detalle en Excepciones del journal.
+iOS, títulos y FAB (AC15) · arranque con la compra en caché (AC8) · Android, girar con sesión (AC17). Detalle en el journal.

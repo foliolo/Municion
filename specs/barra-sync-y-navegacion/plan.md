@@ -1,11 +1,11 @@
 # Plan — Barra de sincronización y navegación por rutas tipadas
 
 - Spec: `specs/barra-sync-y-navegacion/spec.md`
-- Estado: `implementado`
+- Estado: `en-curso`
 
-Resumen: Cada fallo se arregla con una regla pura junto a `chromeFor`, probada en `commonTest`: `syncActionFor` (#62),
-`tabNavOptions` hacia la raíz de la sesión (#67), `listPhaseOf` con sincronización (#68), `showAdsOf` sembrado de la
-caché (#69) y la pantalla reconocida por tipo con `hasRoute` (R1, #71). Sin dependencias ni strings nuevas.
+Resumen: Cada fallo se arregla con una regla pura probada en `commonTest`: `syncActionFor` (#62), `tabNavOptions` hacia
+la raíz de la sesión (#67), `listPhaseOf` con sincronización (#68), `showAdsOf` sembrado de la caché (#69), la pantalla
+por tipo con `hasRoute` (R1, #71) y `shouldInitSync` al entrar en sesión (#84). Sin dependencias de producción ni strings.
 
 ## Enfoque
 
@@ -18,23 +18,20 @@ Botón de sincronizar (#62):
 Pestañas (#67):
 - `ui/main/StartDestination.kt`: `val signedInRoot: Route = Licencias`, que también devuelve
   `startDestinationFor(SIGNED_IN)`: una sola fuente para la base de la pila en sesión, se entre arrancando o tras login.
-- `fun tabNavOptions(): NavOptions = navOptions { popUpTo(signedInRoot) { saveState = true }; launchSingleTop = true;
-  restoreState = true }` (D4).
+- `tabNavOptions()`: `popUpTo(signedInRoot) { saveState = true }`, `launchSingleTop = true` y `restoreState = true` (D4).
 - `MainScreen.kt:162-168`: `navController.navigate(tab, tabNavOptions())`; sale el import de `findStartDestination`.
 
 Listas durante la sincronización (#68):
 - `ui/components/ListPhase.kt`: `listPhaseOf(items, isSyncing: Boolean = false)`: lista vacía con `isSyncing` →
   `LOADING` (D3); `null` y con datos, como hoy (AC12). `ListPhaseContent` recibe `isSyncing` (por defecto `false`).
 - State hoisting (D2): `MainScreen` crea `isSyncing = { syncState is SyncState.Syncing }` → `MunicionNavHost(isSyncing:
-  () -> Boolean)` → cada `composable` de lista llama a `XContent(…, isSyncing = isSyncing())` → `XListContent` →
-  `ListPhaseContent`. En `XContent` y `XListContent` es obligatorio: el compilador no deja ninguna de las cuatro sin él.
+  () -> Boolean)` → `composable` de lista → `XContent` → `XListContent` (ambos sin valor por defecto) → `ListPhaseContent`.
 
 Banner (#69):
 - `ui/viewmodel/MainViewModel.kt`: función pura `showAdsOf(hasRemovedAds: StateFlow<Boolean>, scope: CoroutineScope):
   StateFlow<Boolean>` = `hasRemovedAds.map { !it }.stateIn(scope, SharingStarted.Eagerly, !hasRemovedAds.value)` (D5).
 - `showAds = showAdsOf(removeAdsManager.hasRemovedAds, viewModelScope)`. `RevenueCatRemoveAdsManager` (single de Koin)
-  siembra su flujo desde los ajustes al construirse (línea 34): el primer valor ya es el de la caché. Se corrige el
-  KDoc obsoleto de la clase («phase 7»).
+  siembra su flujo desde los ajustes al construirse: el primer valor ya es el de la caché. KDoc sin «phase 7».
 
 Pantalla por tipo (#71, R1):
 - `ui/navigation/NavRoutes.kt`, junto a `Route`: alias `RouteClass` (la `KClass` de una `Route`, con varianza `out`) y
@@ -51,24 +48,26 @@ Pantalla por tipo (#71, R1):
   `isForm = screen in formScreens`, `isSettings = screen == Settings::class`; títulos por `when` sobre la clase.
 - `MunicionFAB.kt:39-48`: `when (screen)` sobre la clase; el de guardar sigue con `hasSaveCallback`.
 - `MunicionBottomBar.kt:91`: `selected = screen == item.route::class`; su preview pasa `Guias::class`.
+- Guardia (D11): un test JVM falla si una subclase de `Route` no está en `screenRoutes`.
+
+Sincronización inicial por sesión (#84):
+- `MainViewModel.kt`, junto a `showAdsOf`: `shouldInitSync(previous: AuthGate?, current: AuthGate)`, pura (D10).
+- `MainViewModel` guarda `lastGate` (sobrevive a la recreación); `onSessionGate(gate)` lo actualiza y llama a `initSync`.
+- `MainScreen.kt:87-90`: `LaunchedEffect(gate) { viewModel.onSessionGate(gate) }`.
 
 ## Conocimiento reutilizable
 
-- Memoria del proyecto «Nav route matching iOS gotcha» (el texto de ruta ya escondió el FAB de guardar en iOS) y deuda
-  de `specs/arranque-sin-sesion/journal.md:116-122`. engram: sin observaciones aplicables.
-- kmp-recipes `architecture/navigation-type-safe-routes` §5 (`popUpTo` con la instancia de la ruta) y
-  `testing/kotlin-test-turbine-fakes` (`runTest`, `backgroundScope`, Turbine para `showAdsOf`).
-- android-skills: ninguna aplica; no se toca `androidMain` ni API de Android, y el proyecto usa Navigation 2.
-- API comprobada en la referencia de androidx (marcada «Cmn»): `NavDestination.hasRoute(KClass)` (2.8.0),
-  `NavOptionsBuilder.popUpTo(route: T)` (2.8.0), `NavOptions.popUpToRouteObject`, `shouldRestoreState`,
-  `shouldPopUpToSaveState`, `shouldLaunchSingleTop`. JetBrains `navigation-compose` 2.10.0-rc01 las publica en común.
-- Tal cual: `chromeFor` y su test, `startDestinationFor`/`rootNavigationFor`, `listPhaseOf`, `hasSaveCallback`.
+- Memoria «Nav route matching iOS gotcha»; deuda en `specs/arranque-sin-sesion/journal.md:116-122`; engram: nada.
+- kmp-recipes `navigation-type-safe-routes` §5 y `kotlin-test-turbine-fakes`. android-skills: ninguna (Navigation 2).
+- API común comprobada: `hasRoute(KClass)`, `popUpTo(route)`, `popUpToRouteObject` y los `should…` de `NavOptions`.
+- Tal cual: `chromeFor` y su test, `startDestinationFor`/`rootNavigationFor` (patrón de D10), `listPhaseOf`, `hasSaveCallback`.
 
 ## Evaluación de diseño
 
 - Causa raíz: el marco de `MainScreen` decide con reglas incompletas e implícitas en los composables: `ListTopBar` solo
   contempla `Idle`/`Syncing`; las pestañas apuntan a `findStartDestination()` (inicio del grafo, no base de la pila);
-  `listPhaseOf` ignora la sincronización; `showAds` siembra `true`; la pantalla se reconoce por texto.
+  `listPhaseOf` ignora la sincronización; `showAds` siembra `true`; la pantalla se reconoce por texto; la sincronización
+  inicial cuelga de un `LaunchedEffect` que la recreación de la actividad relanza (#84).
 - Señales: caso especial (`else -> Unit`) · duplicación (`listScreenRoutes` en dos ficheros, `contains("Form")`) ·
   pelea con el diseño (texto frente a rutas tipadas; ya falló en iOS) · `MainViewModel` sin costura de test.
 - Opciones:
@@ -102,23 +101,26 @@ Pantalla por tipo (#71, R1):
 - D8 Previews en `MunicionTheme`: `MunicionTopBar` (lista tras un error, formulario), `MunicionFAB` (añadir) y
   `ListPhaseContent` (vacía sincronizando). Las `XListContent` no: piden entidades de ejemplo (journal).
 - D9 Literales — «Añadir …» del FAB y los textos del snackbar se quedan como están (#64).
+- D10 #84 — sincroniza solo al pasar a `SIGNED_IN` desde otra puerta o desde ninguna, como `rootNavigationFor`. Descartados:
+  recordar el `userId` (cerrar sesión borra los datos locales y el mismo usuario al volver no sincronizaría) y
+  `rememberSaveable` (sobrevive a la muerte del proceso: un proceso nuevo no sincronizaría ni iniciaría la compra).
+- D11 R1 — guardia con `Route::class.sealedSubclasses`, que en JVM pide `kotlin-reflect` al ejecutar; si falta, se añade
+  solo a `androidHostTest`. Descartada una segunda lista a mano junto a `NavRoutes`: se olvidaría igual que `screenRoutes`.
 
 ## Áreas afectadas
 
 - Módulos y paquetes: `:shared` — `ui/main/` (`ScreenChrome`, `StartDestination`, `MainScreen`), `ui/components/`
   (`MunicionTopBar`, `MunicionFAB`, `MunicionBottomBar`, `ListPhase`), `ui/navigation/` (`NavRoutes`,
   `MunicionNavHost`), `ui/{licencias,guias,compras,tiradas}/*Screen.kt`, `ui/viewmodel/MainViewModel.kt`.
-- Source sets: `commonMain` y `commonTest`; nada de plataforma. expect/actual, ports, DI (Koin) e i18n: sin cambios.
+- Source sets: `commonMain`, `commonTest` y `androidHostTest` (D11). expect/actual, ports, DI (Koin) e i18n: sin cambios.
 - Capas: presentation. Navegación: mismas rutas; cambian las opciones de pestaña y cómo se reconoce el destino.
 - UI y diseño: sin pantallas nuevas; previews de D8; el proyecto no usa Pencil. Targets: Android e iOS simulador.
 
 ## Estrategia de test
 
-- `commonTest/ui/main/SyncActionTest` (nuevo): AC1 y AC3 (cada `SyncState` salvo `Syncing` → `BUTTON`; `Syncing` →
-  `PROGRESS`), AC2 (`Error` → `BUTTON`).
-- `StartDestinationTest`: AC4 y AC5 — `tabNavOptions().popUpToRouteObject` es `startDestinationFor(SIGNED_IN)` y
-  `rootNavigationFor(SIGNED_OUT o NEEDS_MIGRATION, SIGNED_IN)`, sin `inclusive`. AC10 — `shouldPopUpToSaveState`,
-  `shouldRestoreState` y `shouldLaunchSingleTop`. Los tests actuales, intactos.
+- `commonTest/ui/main/SyncActionTest` (nuevo): AC1 y AC3 (`Syncing` → `PROGRESS`; el resto → `BUTTON`), AC2 (`Error`).
+- `StartDestinationTest`: AC4 y AC5 — `tabNavOptions().popUpToRouteObject` es la raíz en sesión, sin `inclusive`; AC10 —
+  `shouldPopUpToSaveState`, `shouldRestoreState` y `shouldLaunchSingleTop`. Los tests actuales, intactos.
 - `ListPhaseTest`: AC6 (vacía y sincronizando → `LOADING`), AC7 y AC11 (vacía sin sincronizar → `EMPTY`), AC12 (con
   datos y sincronizando → `CONTENT`). Los tres `AC11` actuales, intactos.
 - `commonTest/ui/viewmodel/ShowAdsTest` (nuevo, `runTest` + `backgroundScope`): AC8 (caché `true` → primer valor
@@ -126,11 +128,14 @@ Pantalla por tipo (#71, R1):
 - `ScreenChromeTest`: AC14 — los `AC10` con clases (`LicenciaForm::class` en vez del texto) y D7. AC9 y AC15 —
   `screenOf { it == c }` devuelve `c` para las 11 rutas, y `null` si ninguna cumple. AC16 — `currentScreen(null, Login)`
   es `Login::class`.
+- `commonTest/ui/viewmodel/InitialSyncTest` (nuevo): AC17 y AC18 (`SIGNED_IN` → `SIGNED_IN` no sincroniza); AC19 (`null`,
+  `SIGNED_OUT` o `NEEDS_MIGRATION` → `SIGNED_IN` sí); hacia `SIGNED_OUT` o `NEEDS_MIGRATION`, nunca.
+- `androidHostTest/ui/navigation/ScreenRoutesTest` (nuevo, D11): R1 y AC15; se comprueba que muerde quitando una ruta.
 - AC9 también en converge: en `ui/` no quedan `qualifiedName`, `routeName`, `destination.route` ni `contains("…Form")`.
-- Sin test unitario: la línea `destination.hasRoute(it)`; un `NavDestination` real en el host Android pediría stubs de
-  Android (no hay Robolectric). La cubren la compilación de iOS y AC15 (No comprobado).
-- Dispositivo: ninguno aprobado. Con aprobación: Android, login en la misma ejecución, alternar pestañas y «atrás»
-  (AC4, AC5, AC10); iOS, títulos y FAB de listas y formularios (AC15); compra en caché al arrancar (AC8).
+- Sin test unitario: `destination.hasRoute(it)` (un `NavDestination` real pediría stubs de Android; no hay Robolectric) y
+  el cableado de `onSessionGate` (`MainViewModel` sin costura). Los cubren la compilación de iOS, AC15 y AC17 (No comprobado).
+- Dispositivo: ninguno aprobado. Con aprobación: Android, login, pestañas y «atrás» (AC4, AC5, AC10) y girar con sesión
+  (AC17); iOS, títulos y FAB de listas y formularios (AC15); compra en caché al arrancar (AC8).
 - Checks rápidos con `gradle-signal.sh`: `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64`,
   `:shared:testAndroidHostTest`, `:shared:ktlintCheck`, `:androidApp:assembleDebug`.
 
@@ -138,9 +143,8 @@ Pantalla por tipo (#71, R1):
 
 - `hasRoute` en iOS resuelve el serializador por `KClass` en Native → mismo mecanismo que ya usan `navigate(route)` y
   `composable<T>` en iOS; AC15 queda No comprobado en dispositivo.
-- `navOptions {}` o `popUpTo(objeto)` fuera del común de JetBrains 2.10.0-rc01 → `NavOptions.Builder().setPopUpTo(…)`,
-  también común; lo destapa `compileKotlinIosSimulatorArm64`.
-- Una ruta nueva fuera de `screenRoutes` se queda sin marco → la lista vive junto a `Route` y el test enumera las 11.
-- Preexistente, no empeora: un estado de pestaña guardado sobrevive al cierre de sesión y se restaura en la siguiente
-  (hallazgo en journal).
+- `navOptions {}` o `popUpTo(objeto)` fuera del común de JetBrains → `NavOptions.Builder().setPopUpTo(…)`; T1: no hizo falta.
+- Una ruta nueva fuera de `screenRoutes` se queda sin marco → la lista vive junto a `Route` y la guardia de D11 falla.
+- Preexistente, no empeora: un estado de pestaña guardado sobrevive al cierre de sesión y se restaura (hallazgo en journal).
 - Una sincronización manual de una cuenta vacía deja el cuerpo en blanco mientras dura (Q1) → aceptado.
+- Un cambio de cuenta sin pasar por otra puerta no resincronizaría (D10) → hoy no existe: el login solo se ve sin sesión.

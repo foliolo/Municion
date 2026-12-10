@@ -158,9 +158,31 @@ Ver el hallazgo del mismo día. Opciones: `clearBackStack` de cada pestaña al c
 
 ## Cambios tras la aprobación
 
-### <YYYY-MM-DD> — <qué cambió>
+### 2026-12-10 — #84 (sincronización inicial una vez por sesión) y guardia de `screenRoutes`
 
-<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+Cambio de alcance. Gate preaprobado por el plan del sprint del owner (transmitido por el orquestador); no bloquea.
+
+- #84, hallado por converge de arranque-sin-sesion: `MainScreen.kt:87-90` llama a `initSync` desde `LaunchedEffect(gate)`.
+  El manifiesto no declara `android:configChanges`: girar o cambiar de tema recrea la actividad, el efecto se relanza y
+  repite la sincronización completa y `RemoveAdsManager.initialize`. `MainViewModel` sí sobrevive a la recreación.
+- Desvío del enfoque propuesto (la VM recuerda el `userId` ya iniciado): `AccountSettingsViewModel.signOut` llama a
+  `clearLocalDataUseCase` antes de cerrar sesión. Si la VM recordara el usuario, el mismo usuario al volver a entrar no
+  sincronizaría y vería las listas vacías. D10 recuerda la puerta de sesión, como `rootNavigationFor`: cerrar sesión ya
+  la mueve, sin un reinicio aparte que olvidar. Por eso entra AC19 (mismo usuario u otro, y el arranque).
+- Guardia de R1: riesgo hallado en implement; un destino fuera de `screenRoutes` se queda sin marco (antes recibía la
+  barra superior por el `else`). D11 usa `Route::class.sealedSubclasses` en `androidHostTest` (JVM). Sin confirmar que
+  `kotlin-reflect` esté en el classpath de ejecución de `testAndroidHostTest`: este paso no pudo ejecutar Gradle. La
+  caché tiene `koin-test-jvm` 4.2.2, que probablemente lo trae; T26 lo resuelve al ejecutarse.
+- Fallback propuesto por el orquestador (comparar con otra lista explícita junto a `NavRoutes`), descartado en D11: una
+  segunda lista a mano se olvida igual que la primera. Si falta `kotlin-reflect`, se añade solo al source set de test.
+- spec: Ticket, Resumen y Comportamiento actual con #84; +AC17, +AC18, +AC19. ~AC6 pierde el ejemplo «como la primera
+  tras el login» para caber en 60 líneas; mismo criterio, el test de AC6 no cambia.
+- plan: Resumen, Enfoque (guardia y bloque #84), causa raíz, +D10, +D11, áreas, estrategia y riesgos. Para caber en 150
+  líneas se condensan, sin cambiar contenido: Conocimiento reutilizable (el detalle sigue en Descubrimiento), el
+  `tabNavOptions` de #67, el hoisting de #68, `RevenueCatRemoveAdsManager` de #69, `SyncActionTest`,
+  `StartDestinationTest`, Dispositivo y dos riesgos.
+- tasks: +T25, +T26 (Fase 3), +T27, +T28 (Fase 4), +T29 (Fase 5). Estado de spec, plan y tasks: `en-curso`.
+- No comprobado en dispositivo, además de los de Excepciones: Android, girar el móvil o cambiar el tema con sesión (AC17).
 
 ## Hallazgos de converge
 
