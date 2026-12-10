@@ -1,7 +1,7 @@
 # Plan — Workflows de publicación con ensayo
 
 - Spec: `specs/workflows-publicacion/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: entrada `dry_run` (por defecto sí) en los dos flujos de despliegue y en los lanes `release_from_tag`,
 que comparten con los lanes locales un único camino de build estricto (R1, R2); fastlane pasa a 2.242.0

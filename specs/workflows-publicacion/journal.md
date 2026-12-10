@@ -194,6 +194,29 @@ Leídas de `kmp-recipes` 0.2.0 (`skills/build-release/`). Diferencias que el pla
   comprobado, versión por `xcargs` y verificada. `beta` ya no deja `project.pbxproj` modificado (antes
   `increment_build_number` lo reescribía en cada subida local).
 
+### 2026-12-10 — implement T19–T30: flujos, docs y validación
+
+- Flujos: el guardián es el primer paso (antes del checkout) y no usa `if:`: falla si `RELEASE_DRY_RUN` es `false` y
+  `GITHUB_REF` no es `refs/tags/$RELEASE_TAG`. En un tag empujado siempre coincide. Simulado en local con bash para
+  cinco casos (tag empujado; ensayo desde rama; real desde `develop`; real desde otro tag; real desde el tag): solo
+  los dos reales fuera del tag salen 1.
+- `RELEASE_TAG` y `RELEASE_DRY_RUN` van en el `env:` del job; `inputs.tag` llega al guardián como variable, nunca
+  interpolado en el script. Keystore y cuenta de servicio en `$RUNNER_TEMP` (fuera del checkout);
+  `PLAY_SERVICE_ACCOUNT_JSON_PATH` con `runner.temp`, ruta absoluta.
+- `ruby -ryaml` carga los tres flujos (sin `actionlint` instalado). Todos los `secrets.*` están en bloques `env:`.
+- fastlane 2.242.0 exige Ruby ≥ 3.2; las gemas nuevas del lock (`prism`, `rbs` ≥ 3.3) admiten la 3.3 de CI.
+- T25: `ruby -c` de los dos Fastfiles y del test; `fastlane lanes` sale 0 en los dos directorios con la lista de T3;
+  `fastlane 2.242.0`; test de AC3 verde.
+- T27: `RELEASE_TAG=4.2 … android release_from_tag` y `RELEASE_TAG=v4.2.0-rc1 … ios release_from_tag` salen 1 por
+  el tag, sin pasos de `gradle`, `google_play_*`, `setup_ci` ni `match`.
+- T28, revisión: AC5 (dispatch sin tocar → `true`; lanes sin variable → ensayo), AC6 (checkout sin `ref:`), AC7
+  (guardián), AC9 (sin `rescue`; comprobado sin red en T14), AC10 (APK borrado antes y comprobado después), AC11
+  (`xcargs` + `get_ipa_info_plist_value`; falla antes de `upload_to_testflight`), AC12 (`UI.important` con versión y
+  número en los dos lanes), AC13 (`internal` y `beta` no leen `dry_run`). Sin huecos nuevos.
+- T29: ADR 0007 (ver «Cambios tras la aprobación»). `new-adr.sh` regenera el índice entero y cambiaba también el
+  estado de 0002 y 0003 (sus ficheros dicen «aceptada», el índice «propuesta»); se dejó solo la fila nueva para no
+  chocar con otros PR del sprint. El índice queda desfasado en esas dos filas.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — vista en define, fuera de este ticket
@@ -209,7 +232,24 @@ Leídas de `kmp-recipes` 0.2.0 (`skills/build-release/`). Diferencias que el pla
 - La firma release opcional de `androidApp/build.gradle.kts` es la causa del APK sin firmar; el plan la ataja en el
   lane (AC10). Hacer que Gradle falle sin `keystore.properties` en release cambiaría los builds locales sin clave.
 
+### 2026-12-10 — vista en implement
+
+- versionCode solo de la pista `internal` (la receta `fastlane-release` mira las cuatro pistas). Si alguna vez se
+  sube a otra pista un código mayor, Play rechazará el repetido en la subida. Disparador: subir fuera de `internal`
+  o promocionar desde CI.
+- `Gemfile.lock` lista `arm64-darwin-25`, `ruby` y `x86_64-linux`. Si la Ruby del runner `macos-26` informa otra
+  plataforma, Bundler cae a la variante `ruby` y compila `prism` desde fuente (más lento, no roto). Disparador: el
+  ensayo iOS en CI (AC2) tarda o falla en `setup-ruby`.
+- `docs/decisions/README.md` dice «propuesta» para 0002 y 0003, que están aceptadas. Disparador: el próximo
+  `new-adr.sh` lo regenera.
+
 ## Cambios tras la aprobación
+
+### 2026-12-10 — número del ADR: 0007
+
+Otro PR del sprint tomó 0004 (aviso del coordinador). `new-adr.sh` lo creó como 0004 en este worktree y se renombró
+a `docs/decisions/0007-publicacion-por-tag-con-ensayo-manual.md` antes del commit; fila del índice, T29 y `CLAUDE.md`
+apuntan a 0007. No es material: spec y plan no citaban el número.
 
 ### <YYYY-MM-DD> — <qué cambió>
 

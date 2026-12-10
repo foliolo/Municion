@@ -1,7 +1,7 @@
 # Spec — Workflows de publicación con ensayo
 
 - Slug: `workflows-publicacion`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: GitHub #66
 - Plataformas: Android · iOS (CI de publicación)
 

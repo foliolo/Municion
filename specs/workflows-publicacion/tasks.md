@@ -1,7 +1,7 @@
 # Tareas — Workflows de publicación con ensayo
 
 - Spec: `specs/workflows-publicacion/spec.md` · Plan: `specs/workflows-publicacion/plan.md` · Log: `specs/workflows-publicacion/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Sin Kotlin: no aplican `commonTest`, ktlint, strings ni `@Preview`. Ninguna tarea sube nada ni pide una subida real.
 Lanes en local: solo con tag inválido, sin `.env`, sin credenciales y sin `CI` en el entorno.
@@ -35,21 +35,21 @@ Lanes en local: solo con tag inválido, sin `.env`, sin credenciales y sin `CI` 
 - [x] T16 iOS: `archive_release_ipa` pasa versión y build por `xcargs`, sin `increment_*` (D5) → AC11
 - [x] T17 iOS: tras `build_app`, `get_ipa_info_plist_value` compara `CFBundleShortVersionString` y `CFBundleVersion`; si no cuadran, falla → AC11
 - [x] T18 `internal` y `beta` siguen subiendo sin `dry_run`; parámetros iguales a T3 salvo T14–T17 → AC13
-- [ ] T19 `deploy-*.yml`: input `dry_run` (booleano, por defecto `true`), `run-name` de ensayo y `permissions: contents: read` → AC2, AC5
-- [ ] T20 `deploy-*.yml`: checkout sin `ref:`, con la ref del evento → AC6
-- [ ] T21 `deploy-*.yml`: `RELEASE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}` → AC1, AC5
-- [ ] T22 `deploy-*.yml`: guardián antes de compilar; un dispatch con `dry_run` a `false` exige `github.ref` igual a `refs/tags/` + `tag` → AC7
-- [ ] T23 `deploy-*.yml`: secretos a fichero con `env:` y `printf '%s'`, cuenta de servicio con ruta absoluta, fuera `FASTLANE_ITC_TEAM_ID` → AC1, AC2
-- [ ] T24 `CLAUDE.md` «Releases»: tag, ensayo por `gh workflow run` con `dry_run` y comandos locales vigentes → AC4
+- [x] T19 `deploy-*.yml`: input `dry_run` (booleano, por defecto `true`), `run-name` de ensayo y `permissions: contents: read` → AC2, AC5
+- [x] T20 `deploy-*.yml`: checkout sin `ref:`, con la ref del evento → AC6
+- [x] T21 `deploy-*.yml`: `RELEASE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}` → AC1, AC5
+- [x] T22 `deploy-*.yml`: guardián antes de compilar; un dispatch con `dry_run` a `false` exige `github.ref` igual a `refs/tags/` + `tag` → AC7
+- [x] T23 `deploy-*.yml`: secretos a fichero con `env:` y `printf '%s'`, cuenta de servicio con ruta absoluta, fuera `FASTLANE_ITC_TEAM_ID` → AC1, AC2
+- [x] T24 `CLAUDE.md` «Releases»: tag, ensayo por `gh workflow run` con `dry_run` y comandos locales vigentes → AC4
 
 ## Fase 5 — Validación
 
-- [ ] T25 `ruby -c` de los dos Fastfiles; `bundle exec fastlane lanes` en `androidApp/` e `iosApp/`; `fastlane --version` da 2.242.0; T7 en verde
-- [ ] T26 `actionlint` de los dos flujos si está instalado; si no, `ruby -ryaml -e 'YAML.load_file(ARGV[0])'` de cada uno
-- [ ] T27 Sin credenciales: `RELEASE_TAG=4.2` en Android y `v4.2.0-rc1` en iOS fallan al validar el tag; Android solo tras T11 y T14 → AC8
-- [ ] T28 Revisión de AC5–AC7 (expresiones, guardián) y AC9–AC13 (lanes); resultado a `journal.md`
-- [ ] T29 ADR 0004 «Publicación por tag con ensayo manual» con `./scripts/sdd/new-adr.sh` (debe salir 0004) e índice
-- [ ] T30 `./scripts/sdd/spec-lint.sh workflows-publicacion` sin errores
+- [x] T25 `ruby -c` de los dos Fastfiles; `bundle exec fastlane lanes` en `androidApp/` e `iosApp/`; `fastlane --version` da 2.242.0; T7 en verde
+- [x] T26 `actionlint` de los dos flujos si está instalado; si no, `ruby -ryaml -e 'YAML.load_file(ARGV[0])'` de cada uno
+- [x] T27 Sin credenciales: `RELEASE_TAG=4.2` en Android y `v4.2.0-rc1` en iOS fallan al validar el tag; Android solo tras T11 y T14 → AC8
+- [x] T28 Revisión de AC5–AC7 (expresiones, guardián) y AC9–AC13 (lanes); resultado a `journal.md`
+- [x] T29 ADR 0007 «Publicación por tag con ensayo manual» con `./scripts/sdd/new-adr.sh` (salió 0004, tomado en el sprint: renombrado) e índice
+- [x] T30 `./scripts/sdd/spec-lint.sh workflows-publicacion` sin errores
 
 ## No comprobado (lo ejecuta el dueño; no son tareas del agente)
 
