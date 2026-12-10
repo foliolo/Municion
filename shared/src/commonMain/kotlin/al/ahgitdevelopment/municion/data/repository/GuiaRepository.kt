@@ -26,15 +26,9 @@ class GuiaRepository(
     val guias: Flow<List<Guia>> = guiaDao.getAllGuiasFlow()
     val needsAttentionCount: Flow<Int> = guiaDao.countNeedsAttentionFlow()
 
-    fun getGuiasByTipoLicencia(tipoLicencia: Int): Flow<List<Guia>> = guiaDao.getGuiasByTipoLicenciaFlow(tipoLicencia)
-
     suspend fun getGuiaById(id: Int): Guia? = guiaDao.getGuiaById(id)
 
     override suspend fun guiaBySyncId(syncId: String): Guia? = guiaDao.getGuiaBySyncId(syncId)
-
-    suspend fun getGuiaByNumero(numGuia: String): Guia? = guiaDao.getGuiaByNumero(numGuia)
-
-    suspend fun getAllGuias(): List<Guia> = guiaDao.getAllGuias()
 
     suspend fun saveGuia(
         guia: Guia,

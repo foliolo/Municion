@@ -30,8 +30,6 @@ class LicenciaRepository(
     val licencias: Flow<List<Licencia>> = licenciaDao.getAllLicenciasFlow()
     val needsAttentionCount: Flow<Int> = licenciaDao.countNeedsAttentionFlow()
 
-    fun getLicenciasByTipo(tipo: Int): Flow<List<Licencia>> = licenciaDao.getLicenciasByTipoFlow(tipo)
-
     suspend fun getLicenciaById(id: Int): Licencia? = licenciaDao.getLicenciaById(id)
 
     suspend fun getLicenciaBySyncId(syncId: String): Licencia? = licenciaDao.getLicenciaBySyncId(syncId)

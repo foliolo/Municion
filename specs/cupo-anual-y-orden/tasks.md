@@ -11,7 +11,7 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
 - [x] T2 `util/DateOrder.kt` con `newestFirst(date, id)` y `earliestFirst(date, id)`, fecha nula al final; `List<Tirada>.newestFirst()` delega; `TiradaOrderTest` verde sin tocarlo; commit propio → R1, AC17
-- [ ] T3 Borrar lo listado en R2 (incluido `getGuiaByNumero`, DAO y repo) tras confirmar cero llamadores; `:shared:compileAndroidMain` y tests verdes; commit propio → R2
+- [x] T3 Borrar lo listado en R2 (incluido `getGuiaByNumero`, DAO y repo) tras confirmar cero llamadores; `:shared:compileAndroidMain` y tests verdes; commit propio → R2
 
 ## Fase 3 — Tests (rojo)
 - [ ] T4 `domain/usecase/AnnualQuotaTest`: `quotaPeriodOf` incluye 1 ene y 31 dic y excluye el 31 dic anterior; con `today` 15/01/2027, las compras de 2026 dan 0 → AC1, AC2

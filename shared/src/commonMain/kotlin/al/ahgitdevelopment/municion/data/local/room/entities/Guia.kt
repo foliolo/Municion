@@ -71,24 +71,6 @@ data class Guia(
     /** Remaining available ammunition. */
     fun disponible(): Int = cupo - gastado
 
-    /** Percentage of quota used (0-100). */
-    fun porcentajeUsado(): Float = if (cupo > 0) (gastado.toFloat() / cupo.toFloat()) * 100f else 0f
-
-    fun cupoAgotado(): Boolean = gastado >= cupo
-
-    fun tieneCupoSuficiente(cantidad: Int): Boolean = disponible() >= cantidad
-
-    /** Returns a copy with [cantidad] consumed from the quota. */
-    fun consumirCupo(cantidad: Int): Guia {
-        require(tieneCupoSuficiente(cantidad)) {
-            "Cupo insuficiente: disponible=${disponible()}, requested=$cantidad"
-        }
-        return copy(gastado = gastado + cantidad)
-    }
-
-    /** Returns a copy with [cantidad] released back to the quota (for rollback). */
-    fun liberarCupo(cantidad: Int): Guia = copy(gastado = (gastado - cantidad).coerceAtLeast(0))
-
     fun hasImage(): Boolean = !imagePath.isNullOrBlank() || !fotoUrl.isNullOrBlank()
 
     companion object {

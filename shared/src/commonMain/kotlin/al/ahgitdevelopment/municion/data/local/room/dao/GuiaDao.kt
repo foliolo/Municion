@@ -16,14 +16,8 @@ interface GuiaDao {
     @Query("SELECT * FROM guias WHERE deleted = 0 ORDER BY apodo ASC")
     fun getAllGuiasFlow(): Flow<List<Guia>>
 
-    @Query("SELECT * FROM guias WHERE deleted = 0 ORDER BY apodo ASC")
-    suspend fun getAllGuias(): List<Guia>
-
     @Query("SELECT * FROM guias ORDER BY apodo ASC")
     suspend fun getAllGuiasIncludingDeleted(): List<Guia>
-
-    @Query("SELECT * FROM guias WHERE tipo_licencia = :tipoLicencia AND deleted = 0 ORDER BY apodo ASC")
-    fun getGuiasByTipoLicenciaFlow(tipoLicencia: Int): Flow<List<Guia>>
 
     /** Includes tombstones for reference resolution from compras pointing at deleted guías. */
     @Query("SELECT * FROM guias WHERE id = :id")
@@ -31,15 +25,6 @@ interface GuiaDao {
 
     @Query("SELECT * FROM guias WHERE sync_id = :syncId")
     suspend fun getGuiaBySyncId(syncId: String): Guia?
-
-    @Query("SELECT * FROM guias WHERE num_guia = :numGuia AND deleted = 0")
-    suspend fun getGuiaByNumero(numGuia: String): Guia?
-
-    @Query("SELECT * FROM guias WHERE gastado >= cupo AND deleted = 0")
-    suspend fun getGuiasConCupoAgotado(): List<Guia>
-
-    @Query("SELECT * FROM guias WHERE gastado < cupo AND deleted = 0")
-    suspend fun getGuiasConCupoDisponible(): List<Guia>
 
     @Query("SELECT COUNT(*) FROM guias WHERE tipo_licencia = :tipoLicencia AND deleted = 0")
     suspend fun countGuiasByTipoLicencia(tipoLicencia: Int): Int
@@ -58,9 +43,6 @@ interface GuiaDao {
 
     @Update
     suspend fun update(guia: Guia)
-
-    @Query("UPDATE guias SET gastado = 0")
-    suspend fun resetAllGastado()
 
     @Delete
     suspend fun delete(guia: Guia)
