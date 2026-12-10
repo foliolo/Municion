@@ -1,7 +1,7 @@
 # Spec — Arranque sin saltos antes de conocer la sesión
 
 - Slug: `arranque-sin-sesion`
-- Estado: `en-curso`
+- Estado: `implementado`
 - Ticket: `n/a`
 - Tipo: bug
 - Plataformas: Android · iOS

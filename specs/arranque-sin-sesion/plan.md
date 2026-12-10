@@ -1,7 +1,7 @@
 # Plan — Arranque sin saltos antes de conocer la sesión
 
 - Spec: `specs/arranque-sin-sesion/spec.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Resumen: la regla de la primera pantalla pasa a una función pura testeable sin rama por defecto; mientras la
 sesión es desconocida no se monta el NavHost; Android usa la API SplashScreen y iOS un launch screen idéntico a
