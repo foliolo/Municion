@@ -10,12 +10,12 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T1 Spike de API: fichero temporal con `navOptions { popUpTo(r) { saveState = true }; launchSingleTop = true; restoreState = true }` (`r` tipado `Route`) y `hasRoute` con una `KClass` de varianza `out`; test temporal que lo construye y lee `popUpToRouteObject` y los `should…`; verdes `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:shared:testAndroidHostTest`; se borran; resultado o fallback `NavOptions.Builder().setPopUpTo(…)` en `journal.md`; si falla `hasRoute`, `change`
 
 ## Fase 2 — Refactor preparatorio R1 (commit propio; `ScreenChromeTest` está verde hoy)
-- [ ] T2 `ui/main/ScreenChromeTest`: los `AC10` pasan a clases (`LicenciaForm::class` por el texto); mismos nombres y aserciones → R1, AC14
-- [ ] T3 `ScreenChromeTest`: el test de `routeName` pasa a `AC10 before the first back-stack entry the screen is the start destination` (D7, Excepciones del journal); nuevo `AC16`: `currentScreen(null, s)` es `s::class` para cada `startDestinationFor` no nulo → R1, AC14, AC16
-- [ ] T4 `ScreenChromeTest`: `screenOf { it == c }` da `c` para las 11 clases, enumeradas en el test, y `null` si ninguna cumple; `chromeFor` da barra y guardar a las cuatro clases de formulario → R1, AC9, AC15
-- [ ] T5 `ui/navigation/NavRoutes.kt`: `RouteClass` y `screenRoutes`; `ui/main/ScreenChrome.kt`: `screenOf`, `currentScreen`, `authScreens`/`listScreens`/`formScreens`, `chromeFor(screen: RouteClass?, …)`; fuera `Route.routeName` → R1, AC9, AC16
-- [ ] T6 Llamadores de T5, misma compilación: `ui/main/MainScreen.kt:68-71` (`remember(entry)`), `ui/components/MunicionTopBar.kt` (conjuntos y títulos por clase, fuera 160-166), `MunicionFAB.kt:39-48`, `MunicionBottomBar.kt:91,110` → R1, AC9, AC15
-- [ ] T7 Cierre de R1: en `ui/` no quedan `qualifiedName`, `routeName`, `destination.route` ni `contains("…Form")`; verdes `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:shared:testAndroidHostTest`; commit `refactor(ui)` → R1, AC9
+- [x] T2 `ui/main/ScreenChromeTest`: los `AC10` pasan a clases (`LicenciaForm::class` por el texto); mismos nombres y aserciones → R1, AC14
+- [x] T3 `ScreenChromeTest`: el test de `routeName` pasa a `AC10 before the first back-stack entry the screen is the start destination` (D7, Excepciones del journal); nuevo `AC16`: `currentScreen(null, s)` es `s::class` para cada `startDestinationFor` no nulo → R1, AC14, AC16
+- [x] T4 `ScreenChromeTest`: `screenOf { it == c }` da `c` para las 11 clases, enumeradas en el test, y `null` si ninguna cumple; `chromeFor` da barra y guardar a las cuatro clases de formulario → R1, AC9, AC15
+- [x] T5 `ui/navigation/NavRoutes.kt`: `RouteClass` y `screenRoutes`; `ui/main/ScreenChrome.kt`: `screenOf`, `currentScreen`, `authScreens`/`listScreens`/`formScreens`, `chromeFor(screen: RouteClass?, …)`; fuera `Route.routeName` → R1, AC9, AC16
+- [x] T6 Llamadores de T5, misma compilación: `ui/main/MainScreen.kt:68-71` (`remember(entry)`), `ui/components/MunicionTopBar.kt` (conjuntos y títulos por clase, fuera 160-166), `MunicionFAB.kt:39-48`, `MunicionBottomBar.kt:91,110` → R1, AC9, AC15
+- [x] T7 Cierre de R1: en `ui/` no quedan `qualifiedName`, `routeName`, `destination.route` ni `contains("…Form")`; verdes `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:shared:testAndroidHostTest`; commit `refactor(ui)` → R1, AC9
 
 ## Fase 3 — Tests (rojo: `:shared:testAndroidHostTest` falla)
 - [ ] T8 `ui/main/SyncActionTest` (nuevo): `Syncing` → `PROGRESS`; `Idle`, `Success`, `SuccessWithParseErrors`, `PartialSuccess` y `Error` → `BUTTON`; un test `AC2` propio para `Error` → AC1, AC2, AC3

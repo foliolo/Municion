@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.resources.cd_save
 import al.ahgitdevelopment.municion.ui.navigation.Compras
 import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
+import al.ahgitdevelopment.municion.ui.navigation.RouteClass
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -28,7 +29,7 @@ val FabClearance = 88.dp
  */
 @Composable
 fun MunicionFAB(
-    currentRoute: String?,
+    currentScreen: RouteClass?,
     onAddLicencia: () -> Unit,
     onAddGuia: () -> Unit,
     onAddCompra: () -> Unit,
@@ -36,14 +37,13 @@ fun MunicionFAB(
     onSave: () -> Unit,
     hasSaveCallback: Boolean,
 ) {
-    when (currentRoute) {
-        Licencias::class.qualifiedName -> AddFAB(onAddLicencia, "Añadir licencia")
-        Guias::class.qualifiedName -> AddFAB(onAddGuia, "Añadir guía")
-        Compras::class.qualifiedName -> AddFAB(onAddCompra, "Añadir compra")
-        Tiradas::class.qualifiedName -> AddFAB(onAddTirada, "Añadir tirada")
+    when (currentScreen) {
+        Licencias::class -> AddFAB(onAddLicencia, "Añadir licencia")
+        Guias::class -> AddFAB(onAddGuia, "Añadir guía")
+        Compras::class -> AddFAB(onAddCompra, "Añadir compra")
+        Tiradas::class -> AddFAB(onAddTirada, "Añadir tirada")
         // Save FAB is driven purely by a registered save callback (set only on form screens, cleared
-        // elsewhere by the NavHost). This avoids matching the route string, which is platform-fragile
-        // (the qualified-name vs route-pattern mismatch hid the FAB on iOS).
+        // elsewhere by the NavHost), so it shows only once the form can actually save.
         else -> if (hasSaveCallback) SaveFAB(onSave)
     }
 }

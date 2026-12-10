@@ -66,9 +66,7 @@ fun MainScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    // Until the NavController reports its first entry, what is on screen is the start destination:
-    // the chrome must match it from the very first frame.
-    val currentRoute = navBackStackEntry?.destination?.route ?: startDestination.routeName
+    val screen = remember(navBackStackEntry) { currentScreen(navBackStackEntry?.destination, startDestination) }
 
     var formSaveCallback by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showLicenciaDialog by remember { mutableStateOf(false) }
@@ -92,7 +90,7 @@ fun MainScreen(
         if (gate == AuthGate.SIGNED_IN) viewModel.initSync()
     }
 
-    val chrome = chromeFor(currentRoute, hasSaveCallback = formSaveCallback != null, showAds = showAds)
+    val chrome = chromeFor(screen, hasSaveCallback = formSaveCallback != null, showAds = showAds)
 
     if (showLicenciaDialog) {
         LicenciaSelectionDialog(
@@ -129,7 +127,7 @@ fun MainScreen(
         topBar = {
             if (chrome.topBar) {
                 MunicionTopBar(
-                    currentRoute = currentRoute,
+                    currentScreen = screen,
                     syncState = syncState,
                     onSyncClick = { viewModel.syncFromFirebase() },
                     onSettingsClick = { navController.navigate(Settings) },
@@ -158,7 +156,7 @@ fun MainScreen(
                     exit = slideOutVertically(targetOffsetY = { it }),
                 ) {
                     MunicionBottomBar(
-                        currentRoute = currentRoute,
+                        currentScreen = screen,
                         onTabClick = { tab ->
                             navController.navigate(tab) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -173,7 +171,7 @@ fun MainScreen(
         floatingActionButton = {
             if (chrome.fab) {
                 MunicionFAB(
-                    currentRoute = currentRoute,
+                    currentScreen = screen,
                     onAddLicencia = { navController.navigate(LicenciaForm()) },
                     onAddGuia = {
                         if (licencias.isEmpty()) {

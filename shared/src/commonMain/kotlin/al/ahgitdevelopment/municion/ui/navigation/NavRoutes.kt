@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.ui.navigation
 
 import kotlinx.serialization.Serializable
+import kotlin.reflect.KClass
 
 /**
  * Type-safe navigation routes.
@@ -11,6 +12,9 @@ import kotlinx.serialization.Serializable
  * (no custom NavType / typeMap / navigateSafely needed).
  */
 sealed interface Route
+
+/** Type of a [Route]: identifies a screen whatever its arguments, unlike the route text. */
+typealias RouteClass = KClass<out Route>
 
 // ----- Auth -----
 @Serializable
@@ -62,3 +66,22 @@ data class CompraForm(
 data class TiradaForm(
     val tiradaId: Int? = null,
 ) : Route
+
+/**
+ * Every screen of the app. A new [Route] must be added here, or the app will not recognise it and
+ * will show it without bars or buttons.
+ */
+val screenRoutes: List<RouteClass> =
+    listOf(
+        Login::class,
+        Migration::class,
+        Licencias::class,
+        Guias::class,
+        Compras::class,
+        Tiradas::class,
+        Settings::class,
+        LicenciaForm::class,
+        GuiaForm::class,
+        CompraForm::class,
+        TiradaForm::class,
+    )

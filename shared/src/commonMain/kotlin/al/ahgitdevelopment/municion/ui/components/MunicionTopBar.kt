@@ -14,9 +14,16 @@ import al.ahgitdevelopment.municion.resources.title_guide
 import al.ahgitdevelopment.municion.resources.title_license
 import al.ahgitdevelopment.municion.resources.title_purchase
 import al.ahgitdevelopment.municion.resources.title_settings
+import al.ahgitdevelopment.municion.ui.main.formScreens
+import al.ahgitdevelopment.municion.ui.main.listScreens
+import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.navigation.Compras
+import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
 import al.ahgitdevelopment.municion.ui.navigation.Guias
+import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
+import al.ahgitdevelopment.municion.ui.navigation.RouteClass
+import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import al.ahgitdevelopment.municion.ui.viewmodel.MainViewModel.SyncState
 import androidx.compose.foundation.layout.Column
@@ -48,7 +55,7 @@ import al.ahgitdevelopment.municion.ui.navigation.Settings as SettingsRoute
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MunicionTopBar(
-    currentRoute: String?,
+    currentScreen: RouteClass?,
     modifier: Modifier = Modifier,
     syncState: SyncState = SyncState.Idle,
     onSyncClick: () -> Unit = {},
@@ -56,20 +63,20 @@ fun MunicionTopBar(
     onBackClick: () -> Unit = {},
     formTitle: String? = null,
 ) {
-    val isListScreen = currentRoute in listScreenRoutes
-    val isFormScreen = currentRoute?.contains("Form") == true
-    val isSettings = currentRoute == SettingsRoute::class.qualifiedName
+    val isListScreen = currentScreen in listScreens
+    val isFormScreen = currentScreen in formScreens
+    val isSettings = currentScreen == SettingsRoute::class
 
     when {
-        isListScreen -> ListTopBar(currentRoute, syncState, onSyncClick, onSettingsClick, modifier)
-        isFormScreen || isSettings -> FormTopBar(formTitle ?: getFormTitle(currentRoute), onBackClick, modifier)
+        isListScreen -> ListTopBar(currentScreen, syncState, onSyncClick, onSettingsClick, modifier)
+        isFormScreen || isSettings -> FormTopBar(formTitle ?: getFormTitle(currentScreen), onBackClick, modifier)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ListTopBar(
-    currentRoute: String?,
+    currentScreen: RouteClass?,
     syncState: SyncState,
     onSyncClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -79,7 +86,7 @@ private fun ListTopBar(
         title = {
             Column {
                 Text(stringResource(Res.string.app_name))
-                Text(text = getSectionTitle(currentRoute), fontSize = 13.sp, fontWeight = FontWeight.Normal)
+                Text(text = getSectionTitle(currentScreen), fontSize = 13.sp, fontWeight = FontWeight.Normal)
             }
         },
         modifier = modifier,
@@ -136,31 +143,22 @@ private fun topAppBarColors() =
     )
 
 @Composable
-private fun getSectionTitle(route: String?): String =
-    when (route) {
-        Licencias::class.qualifiedName -> stringResource(Res.string.section_licencias_title)
-        Guias::class.qualifiedName -> stringResource(Res.string.section_guias_title)
-        Compras::class.qualifiedName -> stringResource(Res.string.section_compras_title)
-        Tiradas::class.qualifiedName -> stringResource(Res.string.section_competiciones_title)
+private fun getSectionTitle(screen: RouteClass?): String =
+    when (screen) {
+        Licencias::class -> stringResource(Res.string.section_licencias_title)
+        Guias::class -> stringResource(Res.string.section_guias_title)
+        Compras::class -> stringResource(Res.string.section_compras_title)
+        Tiradas::class -> stringResource(Res.string.section_competiciones_title)
         else -> ""
     }
 
 @Composable
-private fun getFormTitle(route: String?): String =
-    when {
-        route == null -> ""
-        route == SettingsRoute::class.qualifiedName -> stringResource(Res.string.title_settings)
-        route.contains("LicenciaForm") -> stringResource(Res.string.title_license)
-        route.contains("GuiaForm") -> stringResource(Res.string.title_guide)
-        route.contains("CompraForm") -> stringResource(Res.string.title_purchase)
-        route.contains("TiradaForm") -> stringResource(Res.string.title_competition)
+private fun getFormTitle(screen: RouteClass?): String =
+    when (screen) {
+        SettingsRoute::class -> stringResource(Res.string.title_settings)
+        LicenciaForm::class -> stringResource(Res.string.title_license)
+        GuiaForm::class -> stringResource(Res.string.title_guide)
+        CompraForm::class -> stringResource(Res.string.title_purchase)
+        TiradaForm::class -> stringResource(Res.string.title_competition)
         else -> ""
     }
-
-private val listScreenRoutes =
-    setOf(
-        Licencias::class.qualifiedName,
-        Guias::class.qualifiedName,
-        Compras::class.qualifiedName,
-        Tiradas::class.qualifiedName,
-    )

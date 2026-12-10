@@ -1,12 +1,20 @@
 package al.ahgitdevelopment.municion.ui.main
 
+import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.navigation.Compras
+import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
 import al.ahgitdevelopment.municion.ui.navigation.Guias
+import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.Login
 import al.ahgitdevelopment.municion.ui.navigation.Migration
 import al.ahgitdevelopment.municion.ui.navigation.Route
+import al.ahgitdevelopment.municion.ui.navigation.RouteClass
+import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
+import al.ahgitdevelopment.municion.ui.navigation.screenRoutes
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
 
 /** Shared Scaffold elements (owned by MainScreen) that a destination shows. */
 data class ScreenChrome(
@@ -16,23 +24,34 @@ data class ScreenChrome(
     val banner: Boolean = false,
 )
 
-/** Route string of a parameterless destination, as the NavController reports it. */
-val Route.routeName: String? get() = this::class.qualifiedName
+val authScreens: Set<RouteClass> = setOf(Login::class, Migration::class)
+val listScreens: Set<RouteClass> = setOf(Licencias::class, Guias::class, Compras::class, Tiradas::class)
+val formScreens: Set<RouteClass> = setOf(LicenciaForm::class, GuiaForm::class, CompraForm::class, TiradaForm::class)
 
-private val authScreenRoutes = setOf(Login.routeName, Migration.routeName)
-private val listScreenRoutes = setOf(Licencias.routeName, Guias.routeName, Compras.routeName, Tiradas.routeName)
+/** First of [screenRoutes] that [matches], or `null` if none does. */
+fun screenOf(matches: (RouteClass) -> Boolean): RouteClass? = screenRoutes.firstOrNull(matches)
 
 /**
- * Chrome for [route]. A route that is not known yet shows nothing: guessing drew the ad banner over
+ * Screen on display, by route type: the route text carries the arguments and differs between
+ * platforms (it hid the save button on iOS). Until the NavController reports its first entry
+ * ([destination] is `null`), it is [startDestination], so the chrome matches it from the first frame.
+ */
+fun currentScreen(
+    destination: NavDestination?,
+    startDestination: Route,
+): RouteClass? = if (destination == null) startDestination::class else screenOf { destination.hasRoute(it) }
+
+/**
+ * Chrome for [screen]. A screen that is not known yet shows nothing: guessing drew the ad banner over
  * the login and made the bars pop in one after another at launch. The auth flow never shows chrome.
  */
 fun chromeFor(
-    route: String?,
+    screen: RouteClass?,
     hasSaveCallback: Boolean,
     showAds: Boolean,
 ): ScreenChrome =
-    when (route) {
-        null, in authScreenRoutes -> ScreenChrome()
-        in listScreenRoutes -> ScreenChrome(topBar = true, bottomBar = true, fab = true, banner = showAds)
+    when (screen) {
+        null, in authScreens -> ScreenChrome()
+        in listScreens -> ScreenChrome(topBar = true, bottomBar = true, fab = true, banner = showAds)
         else -> ScreenChrome(topBar = true, fab = hasSaveCallback, banner = showAds)
     }
