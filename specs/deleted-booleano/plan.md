@@ -1,7 +1,7 @@
 # Plan — iOS guarda deleted como booleano
 
 - Spec: `specs/deleted-booleano/spec.md`
-- Estado: `implementado`
+- Estado: `en-curso`
 
 Resumen: Un serializador de `deleted` entrega a GitLive el booleano nativo de cada plataforma (CFBoolean en iOS). La
 lectura ya tolera 0/1 dentro de GitLive y los tests lo fijan. Una resubida única por el outbox, solo en iOS, normaliza

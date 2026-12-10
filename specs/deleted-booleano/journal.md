@@ -233,6 +233,76 @@ Android 3.x podría verlos como no borrados. Disparador: A2 confirmado con usuar
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10
+
+Diff validado: `origin/fix/60-63-cupo-anual-y-orden...HEAD` (12 commits; la rama está rebasada sobre la punta de #81).
+Veredicto: huecos; se añaden T39–T41 y los tres documentos vuelven a `en-curso`.
+
+Checks, todos con `./scripts/sdd/gradle-signal.sh`:
+- `:shared:ktlintCheck` ✅ · `:shared:testAndroidHostTest --rerun` ✅ (155 tests, 0 fallos) · `:shared:compileAndroidMain` ✅
+  · `:shared:compileKotlinIosSimulatorArm64 --rerun` ✅ · `:androidApp:assembleDebug` ✅ · `spec-lint` ok.
+- Hay 6 avisos de iOS; ninguno es nuevo: el de `IosSyncScheduler.kt:46` (`runCatching` sin usar) ya existía con `drainOnce`.
+- `:shared:linkReleaseFrameworkIosArm64 -PappBuildType=release` no se repitió tras el rebase. Estaba en verde antes, y
+  el rebase no toca iosMain.
+
+Criterios trazados:
+- AC1, AC3: no hay código de producción. `MunicionRtdbDatasource.kt:69` decodifica con GitLive y luego pasa por
+  `TolerantParsers`. Tests: `DeletedFlagReadTest` (3).
+- AC2: `RtdbBooleanSerializer.kt:35` + `RtdbBoolean.ios.kt:8`, con la anotación en `Licencia.kt:75`, `Guia.kt:76`,
+  `Compra.kt:71` y `Tirada.kt:60`. Los cuatro `setValue` de `MunicionRtdbDatasource.kt:39-60` son el único camino de
+  escritura a RTDB: no hay `updateChildren` ni escrituras sueltas de `deleted`. Tests: `RtdbBooleanSerializerTest`
+  (3 de AC2). En dispositivo: sin comprobar.
+- AC4–AC7, AC9, AC11: `DeletedFlagNormalizer.kt:27-36`, `SyncDataUseCase.kt:56` y `Modules.kt:101`. Tests:
+  `DeletedFlagNormalizerTest` (8).
+  - AC11 además: el merge de descarga es estricto (`parsed.updatedAt > local.updatedAt`, `GuiaRepository.kt:131` y lo
+    mismo en los otros tres repositorios). Una resubida con el mismo `updatedAt` no se descarga en otros dispositivos.
+- AC8: `DrainUntilIdle.kt` + `IosSyncScheduler.kt:46`. Tests: `DrainUntilIdleTest` (3).
+- AC9: `RtdbBoolean.android.kt:3-5`.
+- AC10: `RtdbBooleanSerializer.kt:35,38`. Tests: `SyncOutboxEnqueuerTest` y `RtdbBooleanSerializerTest` (2 de AC10).
+- R1: `OutboxUpserts.kt` + `Modules.kt:98`. Tests: `SyncOutboxEnqueuerTest`.
+
+Revisión de diseño:
+- **API interna de GitLive.** `SpecialValueSerializer.serialize` exige `FirebaseEncoderImpl`, que es interno.
+  `NativeBooleanSerializer` comprueba la interfaz pública `FirebaseEncoder`, y hoy esa es su única implementación. Si
+  una versión de GitLive añade otra, el drenado lanzaría, pero el test del marcador lo detecta en el host. Con el
+  aviso de `libs.versions.toml` y la ADR, es aceptable.
+- **El `actual` de iOS.** `NSNumber.numberWithBool` devuelve el singleton `CFBoolean`. El encoder appleMain de GitLive
+  2.4.0 (`_encoders.kt`) mete el valor tal cual en un `mutableMapOf`, y K/N no convierte un objeto Objective-C al
+  pasar el mapa a `setValue`. A1 es plausible, pero sigue sin verificar.
+- **Resubida.** Es idempotente por usuario: la marca se escribe tras encolarlo todo. Solo sube los `ok` con
+  `updatedAt > 0`, sin sellar la fecha, tras las cuatro descargas y antes del drenado. Coincide con el plan.
+- **Hueco T39–T40: la resubida pisa escrituras locales concurrentes.** `DeletedFlagNormalizer.kt:31-34` encola una foto
+  de la lista leída antes de empezar.
+  - Caso: el usuario guarda o borra un registro mientras se recorre su tipo.
+    - Si la op del usuario está PENDING, `enqueueCoalescing` (`SyncOperationDao.kt:21`) sustituye su payload por la
+      copia vieja.
+    - Si está IN_FLIGHT o SYNCED, o es un DELETE (que nunca se funde), se inserta una op nueva detrás con la copia
+      vieja.
+  - Resultado: la base remota se queda con la versión vieja y un borrado «resucita» en los demás dispositivos. Este
+    iPhone conserva la versión nueva porque su `updatedAt` es mayor, pero no la vuelve a subir (deuda «sin
+    autorreparación»).
+  - Ventana: segundos, solo en la primera sincronización tras actualizar. La UI no se bloquea mientras sincroniza:
+    solo muestra un indicador en `MunicionTopBar`.
+  - Arreglo propuesto: tomar `since` antes de la primera lectura y no encolar un registro que tenga alguna op creada
+    desde `since`. Las ops SYNCED se conservan 7 días, y `updatePending` renueva `created_at`. La comprobación y el
+    encolado van en una `@Transaction` del DAO.
+- **Drenado en iOS.** No puede quedarse en bucle: para con `failed > 0`, cuando no queda nada y a los 20 lotes. El
+  `Mutex` serializa los disparos: cada uno espera su turno y luego drena. Con más de 1000 ops pendientes, el resto
+  espera al siguiente disparo, mientras que AC8 dice «todos». Queda como observación: cambiar el texto de AC8 o el
+  tope sería un `change`.
+- **Combinación con cupo-anual-y-orden.** Verificado con un test temporal, ya borrado.
+  - Una `Guia` con `ajusteGastado = 120`, `ajusteAnio = 2026` y `deleted = true` sale del `Json` del outbox con las
+    tres claves y vuelve igual.
+  - El `encode` de GitLive deja `ajusteGastado=120`, `ajusteAnio=2026` y `deleted=true`, y `GuiaDto` +
+    `TolerantParsers` la leen igual.
+  - Una guía de 4.1 (`ajusteAnio` null) sale con `ajusteGastado=0` y `ajusteAnio=null`.
+  - Ningún test permanente cubre ese recorrido: T41.
+- **Tests.** Ninguno borrado ni debilitado. `firebase-common-internal` pasó de androidHostTest a commonMain, y
+  `GuiaDtoCompatTest` sigue en verde.
+- **Resto.** Sin UI ni strings, sin `runBlocking`/`GlobalScope`, sin `shortcut:` y sin tocar código generado.
+- **ADR 0006.** La 0005 no existe en ninguna rama; según el journal de implement, la reserva otra rama del sprint.
+  Revisar la numeración al integrar.
+
 ## Excepciones
 
 <Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del

@@ -1,7 +1,7 @@
 # Tareas — iOS guarda deleted como booleano
 
 - Spec: `specs/deleted-booleano/spec.md` · Plan: `specs/deleted-booleano/plan.md` · Log: `specs/deleted-booleano/journal.md`
-- Estado: `implementado`
+- Estado: `en-curso`
 
 Tests primero, en `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/`; checks con `./scripts/sdd/gradle-signal.sh`.
 Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no aprobado, «No comprobado» en el PR.
@@ -53,3 +53,8 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T36 Cada AC1–AC11 tiene un test cuyo nombre en backticks lo cita
 - [x] T37 ADR con `./scripts/sdd/new-adr.sh`: booleanos nativos hacia RTDB por serializador de campo sobre API interna de GitLive (D1–D3)
 - [x] T38 Texto del issue de seguimiento en `journal.md`, sección «Issue de seguimiento»: exigir true/false cuando no queden iPhones 4.1.0 y AC2 esté verificado; redacción funcional, sin detalles de seguridad
+
+## Fase 6 — Huecos de converge
+- [ ] T39 `SyncOutboxEnqueuerTest` (`FakeSyncOperationDao`): el encolado de la resubida se salta un registro con alguna op creada desde `since` (en cualquier estado, UPSERT o DELETE) y lo encola si solo las hay anteriores → AC11
+- [ ] T40 Primero en rojo `DeletedFlagNormalizerTest`: el normalizador toma `since` antes de su primera lectura y encola con el método de T39. Luego el código: un método nuevo en `OutboxUpserts` que comprueba y encola en una `@Transaction` de `SyncOperationDao` → AC11
+- [ ] T41 `RtdbBooleanSerializerTest`: una guía con `ajusteGastado`, `ajusteAnio` y `deleted = true` pasa por el `Json` del outbox, el `encode` de GitLive y `GuiaDto` + `TolerantParsers` sin perder campos → AC2, AC10
