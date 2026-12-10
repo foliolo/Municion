@@ -9,7 +9,7 @@ salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
 ## Fase 1 — Preparación
 
 - [x] T1 Añadir `tmp/` a `.gitignore` (D7)
-- [ ] T2 Nombre real de la tarea del analizador: `./gradlew :androidApp:tasks --all | grep -i r8`; sin ella, otra ruta de la skill
+- [x] T2 Nombre real de la tarea del analizador: `./gradlew :androidApp:tasks --all | grep -i r8`; sin ella, otra ruta de la skill
 - [x] T3 Línea base: `:androidApp:assembleRelease` sin cambios; tamaño del APK y de sus `classes*.dex` → AC9
 
 ## Fase 2 — Tests (rojo): guard
@@ -21,11 +21,11 @@ salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
 
 - [x] T6 Crear `scripts/r8-guard.sh [mapping]` (D4): rutas de `NavRoutes.kt`, `*Worker` de `androidMain`; T5 en verde → AC4, AC5, AC7
 - [x] T7 El guard falla si no lee ninguna ruta o worker; resuelve rutas desde su directorio, no desde el cwd → AC7
-- [ ] T8 Release de `androidApp/build.gradle.kts`: `isMinifyEnabled = true`, `isShrinkResources = true`, sin `TODO` (D1) → AC1
-- [ ] T9 `:androidApp:assembleRelease` con las reglas actuales; si R8 falla, `-dontwarn` puntuales de `missing_rules.txt` → AC1
-- [ ] T10 Existen `mapping.txt`, `usage.txt` y `configuration.txt` en `outputs/mapping/release/`; tamaño intermedio → AC1, AC9
-- [ ] T11 `./gradlew :androidApp:assembleRelease --dry-run` lista la subida a Crashlytics y T9 la completó; si no, D5 → AC3
-- [ ] T12 Primer informe del analizador (plan, *Método*) → AC6
+- [x] T8 Release de `androidApp/build.gradle.kts`: `isMinifyEnabled = true`, `isShrinkResources = true`, sin `TODO` (D1) → AC1
+- [x] T9 `:androidApp:assembleRelease` con las reglas actuales; si R8 falla, `-dontwarn` puntuales de `missing_rules.txt` → AC1
+- [x] T10 Existen `mapping.txt`, `usage.txt` y `configuration.txt` en `outputs/mapping/release/`; tamaño intermedio → AC1, AC9
+- [x] T11 `./gradlew :androidApp:assembleRelease --dry-run` lista la subida a Crashlytics y T9 la completó; si no, D5 → AC3
+- [x] T12 Primer informe del analizador (plan, *Método*) → AC6
 
 ## Fase 4 — Refactor R1 (preserva el comportamiento; commit propio)
 

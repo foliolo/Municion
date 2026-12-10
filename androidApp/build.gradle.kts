@@ -68,10 +68,10 @@ android {
         getByName("debug") {
         }
         getByName("release") {
-            // TODO(release hardening): enable minify + shrink with the R8 rules in
-            // proguard-rules.pro once the full feature set is ported (phase 10/11).
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 shrinks, optimizes and obfuscates; Crashlytics uploads the mapping and fastlane
+            // sends it to Play (specs/r8-release). Debug stays without R8.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

@@ -172,6 +172,49 @@ el motivo. Entradas con `### AAAA-MM-DD — título`.>
   fusionada por R8. Exit 0 / 1 (renombrada o ausente) / 2 (sin mapping o nada que comprobar).
   Compatible con el bash 3.2 de macOS (probado con `/bin/bash`).
 
+### 2026-12-10 — implement: R8 con las reglas de partida (T8-T11, AC1, AC3, AC9)
+
+- T2 resuelto: con minify activo aparecen `analyzeReleaseR8Config`, `minifyReleaseWithR8` y
+  `uploadCrashlyticsMappingFileRelease`. Ruta A de la skill.
+- `:androidApp:assembleRelease` en verde a la primera (2 min 49 s): sin `missing_rules.txt`, no hace falta
+  ningún `-dontwarn` (con las reglas de partida, que aún llevan `-dontwarn com.google.android.gms.**`).
+- `outputs/mapping/release/`: `mapping.txt` (104 MB), `usage.txt`, `configuration.txt`, `seeds.txt`,
+  `resources.txt`, `mapping.prt` y además `configanalyzer.{pb,html}` (AGP 9.5 los deja también ahí).
+- **APK intermedio: 14 397 596 bytes (14,40 MB; 13,73 MiB)**, −56,5 % frente a la base. 2 dex: 16 711 160
+  bytes sin comprimir (7 169 000 comprimidos); `res/` + `resources.arsc`: 92 entradas, 1 022 828 bytes;
+  305 entradas en total.
+- AC3 / D5: `--dry-run` lista `:androidApp:uploadCrashlyticsMappingFileRelease` y el build de T9 la ejecutó
+  sin error tras `assembleRelease`. No hace falta `mappingFileUploadEnabled`. Esta build local subió su
+  mapping a Crashlytics (aceptado, Q3).
+- Guard con el mapping real: `OK — 11 routes and 2 workers keep their names` (aún con la `-keepnames` de
+  paquete de `proguard-rules.pro`).
+
+### 2026-12-10 — implement: primer informe del analizador (T12, AC6)
+
+`:androidApp:analyzeReleaseR8Config` (50 s) → `convert_pb_to_json.py` → `analyze.py`, venv en
+`tmp/venv-r8` (protobuf 7.37.0). Clases en el build: 61 065; vivas: 34 878.
+
+**Puntuaciones**: optimización 52,61 % · ofuscación 52,74 % · reducción 52,80 %.
+
+**Reglas propias** (`androidApp/proguard-rules.pro`; clases / campos / métodos que conservan):
+
+| Línea | Regla | Conserva | Acción (R1) |
+|---|---|---|---|
+| 17 | `-keep class com.google.android.gms.** { *; }` | 38,27 % · 13 158 / 34 706 / 61 989 | Quitar: GMS, AdMob, UMP y Billing traen sus reglas (26 de ellas quedan subsumidas por esta) |
+| 16 | `-keep class com.google.firebase.** { *; }` | 5,73 % · 1 633 / 5 152 / 9 675 | Quitar: Firebase trae sus reglas (`ComponentRegistrar` subsumida) |
+| 11 | `-keep public class * extends java.lang.Exception` | 0,16 % · 467 / 0 / 0 | Quitar: global; el mapping ya desofusca |
+| 24 | `-keep class …room.entities.** { *; }` | 0,16 % · 19 / 127 / 316 | Quitar: Room KMP y los serializers generados no reflejan |
+| 29 | `-keepnames class …ui.navigation.** { *; }` | 22 / 35 / 146 | Acotar a `implements Route` y mover a `:shared` |
+| 37 | `-if @Serializable … Companion` | 0 / 269 / 0 | Quitar: idéntica a `kotlinx-serialization-core-jvm:1.13.0` (l.3) |
+| 41 | `-if @Serializable … serializer(...)` | 0 / 0 / 291 | Quitar: la cubre la librería (`kotlinx-serialization-r8.pro`) |
+
+`-keepattributes` (l.5-8, 34-35) y `-dontwarn` (l.18) no son keep rules: el analizador no los mide.
+
+**Reglas de librerías de más impacto** (no editables): `com.google.android.recaptcha.**` (recaptcha 18.6.1,
+1,68 %), enums de `com.revenuecat.**` (purchases 11.5.0, 0,39 %), enums de AGP (0,28 %),
+`com.google.android.play.core.integrity.**` y `okhttp3.**` (recaptcha, 0,18 % y 0,14 %), `CREATOR` de
+`Parcelable` (AGP, 0,12 %; idéntica en `play-services-basement`).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta
