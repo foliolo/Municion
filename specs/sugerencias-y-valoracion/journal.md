@@ -191,6 +191,26 @@ el motivo.>
 - Con R1 tal cual, todas las anteriores fuera de `db/` pasarían a rechazarse. Según T4 y el riesgo del plan, se para en
   un gate de `change` antes de T5/T6; las reglas no se han tocado.
 
+### 2026-12-10 — implement: cierre
+
+- Errores del formulario: `FeedbackFormState.errors` lleva los errores del dominio (`FeedbackErrors`) y
+  `FeedbackFormContent` los traduce con `stringResource`, porque los textos llevan los límites 10/2000 como argumento;
+  el fallo de envío sí es `FeedbackUiState.Error(StringResource)` (D7).
+- Un valor técnico o un idioma en blanco se envía como `unknown` (`feedbackField`): las reglas exigen 1–64 caracteres y
+  un envío así fallaría siempre.
+- El FAB compartido muestra «Enviar mensaje» (icono de enviar, `cd_send_feedback`) en `FeedbackForm`, no «Guardar».
+- En el simulador de iOS `uname` da `arm64`; en un iPhone da el identificador (`iPhone16,1`). Sin comprobar en
+  dispositivo.
+- Reglas en local: `nvm exec 24 node <firebase de Node 20> emulators:exec --only database --project demo-municion
+  "npm --prefix functions run test:rules"`. El CLI avisa de credenciales caducadas al arrancar; con el proyecto demo no
+  se usa ninguna. En CI va con `npx firebase-tools@15.18.0`.
+- `AnnualQuotaTest` (`cupo-anual-y-orden AC3 the mirror does not change the effective spent ammunition`) falló una vez
+  y pasó en las demás ejecuciones: compara dos `Guia` cuyo `updatedAt` sale del reloj con 1 ms de diferencia. Es
+  anterior a esta feature y no se ha tocado; queda para quien mantenga ese spec.
+- Checks finales: ktlint, 29 clases de `testAndroidHostTest`, `compileAndroidMain`, `compileKotlinIosSimulatorArm64` y
+  `assembleDebug` (con `--rerun-tasks`) en verde; `functions`: `npm ci`, 15 tests unitarios, `npm run build` y 54
+  tests de reglas en el emulador, en verde.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `FormUiState` lleva texto literal

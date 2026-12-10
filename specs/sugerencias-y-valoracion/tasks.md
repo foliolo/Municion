@@ -1,7 +1,7 @@
 # Tareas — Sugerencias desde la app y valorar la app
 
 - Spec: `specs/sugerencias-y-valoracion/spec.md` · Plan: `specs/sugerencias-y-valoracion/plan.md` · Log: `specs/sugerencias-y-valoracion/journal.md`
-- Estado: `en-curso` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador)
+- Estado: `implementado` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador)
 
 Kotlin: tests en `commonTest`, código en `commonMain` salvo que se diga; rutas relativas a `al/ahgitdevelopment/municion/`.
 Tests con `sugerencias-y-valoracion AC#` en el nombre, también en vitest. Gradle con `./scripts/sdd/gradle-signal.sh`.
@@ -50,10 +50,10 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 
 ## Fase 5 — Validación
 - [x] T34 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
-- [ ] T35 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
-- [ ] T36 `cd functions && npm ci && npm run lint --if-present && npm test`, `npm run build` y las reglas (`… "npm --prefix functions run test:rules"`) en verde
-- [ ] T37 Mismas claves en `values/` y `values-en/`; `@Preview` en `MunicionTheme` para cada composable sin estado nuevo
-- [ ] T38 `./scripts/sdd/spec-lint.sh sugerencias-y-valoracion` sin errores ni avisos
+- [x] T35 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
+- [x] T36 `cd functions && npm ci && npm run lint --if-present && npm test`, `npm run build` y las reglas (`… "npm --prefix functions run test:rules"`) en verde
+- [x] T37 Mismas claves en `values/` y `values-en/`; `@Preview` en `MunicionTheme` para cada composable sin estado nuevo
+- [x] T38 `./scripts/sdd/spec-lint.sh sugerencias-y-valoracion` sin errores ni avisos
 
 No comprobado (pasos del propietario, no son tareas): desplegar reglas y función · secretos en Secret Manager · relay de
 correo de Apple · etiquetas de privacidad de las tiendas · envío real en Android e iOS con correo recibido (AC6, AC9) · lector de pantalla.

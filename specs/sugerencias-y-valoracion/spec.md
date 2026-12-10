@@ -1,7 +1,7 @@
 # Spec — Sugerencias desde la app y valorar la app
 
 - Slug: `sugerencias-y-valoracion`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: #75
 - Plataformas: Android · iOS · backend (reglas de Realtime Database y Cloud Function)
 

@@ -1,7 +1,7 @@
 # Plan — Sugerencias desde la app y valorar la app
 
 - Spec: `specs/sugerencias-y-valoracion/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: Formulario desde Ajustes que escribe `feedback/{key}` y `feedbackMeta/lastAt` en `users/{uid}` en una sola
 actualización; reglas por rama (R1), función de 2.ª gen que manda el correo por SMTP de Workspace y `PlatformInfo` (R2).
