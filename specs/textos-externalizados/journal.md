@@ -1,0 +1,157 @@
+# Journal — Textos de la UI externalizados
+
+Log de solo-añadir de esta feature. Nada aquí es normativo: lo son el spec, el plan y las tareas. Aquí
+vive todo lo que si no los inflaría, para que sigan siendo baratos de releer. Los agentes lo leen por
+secciones, nunca entero.
+
+Añade las entradas al final de su sección. Nunca reescribas ni borres una anterior: táchala si resultó
+ser incorrecta y di por qué.
+
+## Descubrimiento
+
+### 2026-12-10 — define (rama `feature/64-textos-externalizados`, apilada sobre PR-C → PR-B → #81)
+
+Inventario verificado en esta rama (con los cambios de PR-B: `MunicionFAB` ya compara `Licencias::class`). PR-C
+(`sugerencias-y-valoracion`) aún no tiene código: sus textos y `FeedbackUiState` llegarán con el rebase.
+
+**Recursos.** `values/strings.xml` = español (374 claves), `values-en/strings.xml` = inglés (366: faltan solo las 8
+`translatable="false"`). Sin `plurals` todavía. La regla de oro 1 de `.claude/sdd/reglas.md` dice «inglés en `values/`,
+español en `values-es/`», al revés que el repo; #64 copia esa regla. Se sigue el repo (D1, engram #613, receta
+`ui/i18n-compose-resources`). Candidato a corregir en `reglas.md`, fuera de este PR.
+
+**Comprobado en la librería** (JetBrains `compose-multiplatform`, `Resource.kt`): `Resource.equals`/`hashCode` comparan
+solo `id`, así que `assertEquals(Res.string.x, …)` y un `data class UiText` con `StringResource` funcionan en tests
+(precedente: `CompraDeleteNoticeTest`). Plurales: `PluralStringResource`, `pluralStringResource(res, quantity, *args)` y
+`getPluralString`; la cantidad elige la forma pero no rellena `%1$d`: hay que pasarla también como argumento (hilo de
+Slack de Kotlin con `%d` sin sustituir).
+
+**Código muerto (R1).** Sin llamadores: `LicenciaViewModel.saveLicencia/updateLicencia`, `GuiaViewModel.saveGuia/updateGuia`,
+`TiradaViewModel.saveTirada/updateTirada`, `CompraViewModel.createCompra/updateCompra` (y por tanto sus dependencias
+`CreateCompraUseCase`/`UpdateCompraUseCase`, que sí usa `CompraFormViewModel`). Las pantallas de lista solo llaman a
+`delete*`. `Tirada.descripcionCompleta()` («en $localizacion») sin llamadores; `formatPuntuacion()` solo lo usa
+`TiradaItem`. También muerto pero sin texto visible: `FirebaseAuthRepository.migrateFromLegacy` (deuda, abajo).
+
+**Literal → clave.** ✓ = clave existente con el mismo texto; ~ = existe sin uso y se corrige su valor (D5); + = nueva.
+- `ui/main/MainScreen.kt:116` «Error de sincronización: ${msg}» → + `sync_error` (sin el texto interno, AC6); `:118`
+  «Sincronizado con N elementos por revisar» → + plural `sync_items_to_review`; `:170`/`:177` «No hay licencias/guías.
+  Crea una … primero.» → + `snackbar_create_license_first` / `snackbar_create_guide_first` (`dialog_no_*_available`
+  tiene otro texto).
+- Cuatro `*Screen.kt:57-63` `showSnackbar(s.message)` y «Error: ${s.message}» → `UiText`; error → + `error_delete`.
+  `entityLabel = "licencia"/"guía"/"compra"/"tirada"` → + plurales `data_quality_licencias|guias|compras|tiradas`.
+- `components/DataQualityBanner.kt:56-65` construye «N licencias necesitan revisión: faltan datos por un bug anterior.
+  Ábrelas y recréalas si la información no es correcta.»; en singular dice «Ábrelas» (se corrige a «Ábrela», D5).
+- `components/MunicionFAB.kt:43-46` «Añadir licencia/guía/compra/tirada» → + `cd_add_license|guide|purchase|competition`.
+- `components/ImagePickerField.kt:53` `label = "Foto"` (se quita el valor por defecto), `:104` «Sin foto» → +
+  `image_none`, `:120` «Cámara» ✓ `option_camera`, `:124` «Galería» ✓ `option_gallery`, `:130` «Eliminar» ✓ `delete`.
+- `components/DatePickerField.kt:87` «OK» → + `action_ok` («OK» también en español, D5).
+- `licencias/LicenciaItem.kt:77` y `guias/LicenciaSelectionDialog.kt:45` «Licencia Tipo ${tipo}» → + `license_type_fallback`;
+  `LicenciaItem.kt:155` `estadoDescripcion()` (entidad, R3): «Caducada» ✓ `license_status_expired`, «Activa» ✓
+  `license_status_active`, «Caduca en N días» → + plural `license_expires_in_days`; `:157` «Caduca: ${fecha}» ✓ `licencia_caduca`.
+- `compras/CompraItem.kt:143` «${unidades} uds.» → + plural `compra_units_short` («ud.»/«uds.»; en «rd»/«rds»).
+- `tiradas/TiradaItem.kt:140` `formatPuntuacion()` «85 pts» / «85 %» → + `tirada_score_points` / `tirada_score_percent`.
+- `settings/AccountSettingsScreen.kt:358-359` «Google»/«Apple» → + `provider_google`/`provider_apple` (no traducibles, D6).
+- `auth/MigrationScreen.kt:76-123`: «Protege tu cuenta» +, texto de explicación +, «Email» ✓ `auth_email_label`,
+  «Contraseña» ✓ `auth_password_label`, «Repite la contraseña» ✓ `auth_confirm_password_label`, «Vincular cuenta» +.
+- `forms/licencia/LicenciaFormScreen.kt`: ✓ `label_license_photo`, `label_license_type`, `label_dni_license_number`,
+  `label_issue_date`, `label_expiry_date`, `label_scale`, `label_category`, `label_subscriber_number`,
+  `label_policy_number`, `label_age`; ~ `label_autonomous_community` («Comunidad autónoma»); + «Permiso de conducir».
+- `forms/guia/GuiaFormScreen.kt`: ✓ `label_weapon_photo`, `label_weapon_type`, `marca`, `apodo`, `calibre`,
+  `label_guide_number`, `label_weapon_number`, `label_custom_quota`, `label_annual_quota`, `label_spent_ammunition`;
+  ~ `modelo` (hoy «Modelo  » con espacios); + «Segundo calibre» (compartida con compra).
+- `forms/compra/CompraFormScreen.kt`: ✓ `calibre`, `marca`, `label_ammunition_type`, `peso_municion`, `unidades`,
+  `fecha`; + «Foto de la compra», «Precio (€)», «Lugar de compra».
+- `forms/tirada/TiradaFormScreen.kt`: ✓ `label_description`, `label_tirada_localizacion`, `label_category`,
+  `lbl_modalidad_tirada`, `fecha`; + «Puntuación», + `tirada_score_max` («Máximo %1$d»).
+- ViewModels de formulario. Errores de campo: ✓ `error_enter_license_number`, `error_enter_issue_date`,
+  `error_enter_policy_number`, `error_valid_quota`, `error_valid_units`; ~ `error_enter_age` («Introduce la edad»),
+  ~ `error_exceeds_quota` («Excede el cupo disponible (%1$d)»); + marca, modelo, apodo, calibre, número de guía,
+  número de arma, tipo de munición, peso, precio, fecha, lugar de compra, descripción. Mensajes: + `error_check_fields`
+  («Revisa los campos obligatorios»), + `error_image_upload`, + `error_save`; ✓ `licencia_saved|updated`,
+  `guia_saved|updated`, `tirada_saved|updated`, `compra_updated`; ~ `compra_saved` (hoy «Compra creada exitosamente»).
+  Excepciones de dominio: ✓ `error_insufficient_quota_detail`, ✓ `error_guide_not_found_detail` (R3).
+- ViewModels de lista: ✓ `licencia_deleted`, `guia_deleted`, `compra_deleted`, `tirada_deleted`.
+- `viewmodel/LoginViewModel.kt` y `MigrationViewModel.kt`: ✓ `error_passwords_not_match`, `error_invalid_email`,
+  `error_enter_email`, `error_enter_password`; + `error_password_min_length` (%1$d). `mapError` (148-171): ✓
+  `error_no_account`, `error_wrong_credentials`, `error_weak_password`, `error_account_exists`, `error_network`;
+  ~ `error_too_many_attempts` («Inténtalo»); + cancelado, proveedor no configurado, no se pudo abrir, error genérico.
+- `viewmodel/MainViewModel.kt:66` «Error de sincronización» como texto de `SyncState.Error` → objeto sin texto.
+
+Claves con ~ comprobadas sin uso con `grep Res.string.<clave>` en `src/` (2026-12-10).
+
+**Fuera de `ui/` con texto que se ve.** `Licencia.estadoDescripcion` y `Tirada.formatPuntuacion` (R3). Excepciones de
+`CreateCompraUseCase:31,36` y `UpdateCompraUseCase:23,30` («Guía no encontrada», «Cupo insuficiente…») llegan a la
+UI por `it.message` en los formularios (R3). Las de los providers sociales (`AndroidSocialAuthProvider:35,64,76,79,127`,
+`IosSocialAuthProvider:59,107,131,151`) llegan por `mapError`, que además busca «No se pudo abrir» y «no está
+configurado» en nuestros propios textos (R4). Se quedan, por ser datos o claves: `TolerantParsers` («Sin marca»…),
+`Tirada.MODALIDAD_PRECISION`, `Licencia.getDescripcionCalendario` (notas del recordatorio; `deleteEvents` compara título
+y notas en Android e iOS). Mensajes de `RevenueCatRemoveAdsManager` y `FirebaseAuthRepository`: solo logs.
+
+**Heurística de `UiLiteralsTest` (D7).** Por cada `.kt` bajo `src/commonMain/kotlin/**/ui/**`: corta en la primera
+línea con `@Preview`; ignora líneas de comentario (`//`, `*`, `/*`) y la que lleve `// i18n-ignore`; extrae literales
+`"…"` (no `"""`); quita `${…}`, `$ident` y escapes; marca el literal si lo que queda tiene una letra y además un
+espacio, una mayúscula o una letra no ASCII. Así pasan claves (`"data_quality_banner"`), ids (`"google.com"`) y
+patrones en minúscula; caen «Foto», «OK», «Google», «${n} uds.» o «Licencia Tipo ${t}». Hoy necesitaría marcador:
+`PRIVACY_POLICY_URL` (`AccountSettingsScreen.kt:274`, por la «M»). La prueba falla si no encuentra ficheros.
+
+**Previews.** Faltan en los cuatro `*ListContent`, `DataQualityBanner`, `ImagePickerField`, `DatePickerField`, los
+`*Item`, los formularios y `MigrationScreen`. Los formularios y `MigrationScreen` reciben el ViewModel: no hay función sin
+estado que previsualizar (deuda). Los `*Item` se ven dentro de las previews de lista.
+
+**Compatibilidad con PR-C.** Su plan usa `onSaved(getString(feedback_thanks))` y un `FeedbackUiState` propio con
+`StringResource` (D7 de PR-C). Este plan no cambia `onSaved` ni toca `FeedbackUiState` (Q2). Su deuda «`FormUiState`
+lleva texto literal» queda resuelta aquí; absorber `FeedbackUiState` se decide cuando exista su código.
+
+## Hallazgos
+
+### 2026-12-10 — los recordatorios de calendario dependen del idioma del dispositivo
+
+`LicenseReminders.remindersFor` usa títulos traducidos (`calendar_event_expires_*`) y `deleteEvents` borra por título y
+notas. Si el usuario cambia el idioma del sistema, editar o borrar la licencia no encuentra los recordatorios antiguos.
+Previo a esta feature y fuera de alcance; candidato a issue (identificar el evento por un id, no por el texto).
+
+## Deuda de diseño
+
+### 2026-12-10 — formularios y migración sin contenido sin estado
+
+`LicenciaFormScreen`, `GuiaFormScreen`, `CompraFormScreen`, `TiradaFormScreen` y `MigrationScreen` reciben su ViewModel
+y pintan directamente: no admiten `@Preview` (regla del proyecto). Separarlos es un cambio por pantalla sin relación con
+los textos. Disparador: el próximo cambio visual en un formulario.
+
+### 2026-12-10 — `FirebaseAuthRepository.migrateFromLegacy` sin llamadores
+
+Código de la migración v2.x sin uso que repite la clasificación de errores de Firebase por texto. No muestra texto, así
+que se queda. Disparador: R4 en implement, si es trivial reusar `AuthError`, o una limpieza de `auth/`.
+
+### 2026-12-10 — el login no registra errores desconocidos
+
+`LoginViewModel` no tiene `CrashReporter`; tras AC6 el texto interno de un error desconocido ya no se ve en pantalla y
+tampoco queda en Crashlytics (salvo los de Google, que registra el provider). Disparador: un informe de soporte de login.
+
+### 2026-12-10 — claves antiguas sin uso en `strings.xml`
+
+Muchas claves de la app nativa 3.x (contraseñas, pregunta de seguridad, `lbl_*`) siguen en los dos ficheros sin uso.
+Borrarlas no es parte de #64. Disparador: una limpieza de recursos con un detector de claves sin uso.
+
+### 2026-12-10 — permisos de iOS solo en español
+
+`iosApp/iosApp/Info.plist:29-36` (`NS*UsageDescription`) está en español y no tiene `InfoPlist.strings` en inglés.
+Fuera de `commonMain`. Disparador: issue aparte antes de 4.2.0.
+
+## Cambios tras la aprobación
+
+### <YYYY-MM-DD> — <qué cambió>
+
+<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+## Hallazgos de converge
+
+### <YYYY-MM-DD>
+
+<Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
+checks y qué huecos se añadieron a `tasks.md`.>
+
+## Excepciones
+
+<Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del
+repositorio que bloquean un check van aquí, para no confundirlos con deuda de esta feature. También los
+checks de dispositivo que el usuario no aprobó, con el comando exacto.>
