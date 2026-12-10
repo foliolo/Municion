@@ -243,6 +243,20 @@ Leídas de `kmp-recipes` 0.2.0 (`skills/build-release/`). Diferencias que el pla
 - `docs/decisions/README.md` dice «propuesta» para 0002 y 0003, que están aceptadas. Disparador: el próximo
   `new-adr.sh` lo regenera.
 
+### 2026-12-10 — vista en converge
+
+- iOS no tiene el equivalente de `next_version_code`/`upload_apk_draft` de R1: `beta` y `release_from_tag` repiten
+  `latest_testflight_build_number(...).to_i + 1` y los cinco parámetros de `upload_to_testflight`
+  (`iosApp/fastlane/Fastfile:202-217` y `260-277`). Si uno cambia (p. ej. `distribute_external` o un changelog), la
+  subida de CI deja de ser la de `beta`. Arreglo: helpers `next_testflight_build(api_key)` y
+  `upload_ipa_to_testflight(api_key)`. Disparador: el próximo cambio en cualquiera de los dos lanes.
+- `parse_tag` y `dry_run?` están copiados en los dos Fastfiles (Android 16-26, iOS 56-66). Si uno relaja la regla del
+  tag, un mismo tag publica en una sola plataforma. Disparador: tocar la regla del tag o el modo ensayo.
+- Un secreto que falte deja vacío su valor en `local.properties`: `localProperty()` de `shared/build.gradle.kts:23`
+  devuelve `""` sin fallar, el ensayo sale verde y el binario lleva ids de AdMob o la clave de RevenueCat vacíos.
+  Hoy existen los 27 secretos que citan los flujos (`gh secret list`, solo nombres). Arreglo: que los pasos «Render
+  local.properties» fallen ante un valor vacío. Disparador: renombrar, borrar o añadir un secreto.
+
 ## Cambios tras la aprobación
 
 ### 2026-12-10 — número del ADR: 0007
@@ -256,6 +270,60 @@ apuntan a 0007. No es material: spec y plan no citaban el número.
 <Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
 
 ## Hallazgos de converge
+
+### 2026-12-10 — converge: convergido, con AC1, AC2 y AC13 pendientes de ejecución real
+
+Diff `origin/develop...HEAD` (18 commits). Sin Kotlin: no aplican Gradle, ktlint, strings ni `@Preview`.
+
+Checks (sin `CI` en el entorno; ningún lane de publicación ejecutado):
+
+- `ruby -c` de los dos Fastfiles y de `iosApp/fastlane/test/altool_upload_result_test.rb`: Syntax OK.
+- `bundle exec fastlane lanes`: sale 0 en `androidApp/` (2 lanes) y en `iosApp/` (6 lanes; «matches the minimum
+  requirement of 2.240.0»). `fastlane --version`: 2.242.0.
+- Test de altool: 2 PASS, sale 0 (AC3 y el control del rechazo real).
+- `YAML.load_file` de `build.yml`, `deploy-android.yml` y `deploy-ios.yml`: OK. `actionlint` no instalado.
+- `parse_tag` y `dry_run?` evaluados aislados de cada Fastfile, con `UI` simulado: `v4.2.0` → `4.2.0`; `4.2`,
+  `v4.2`, `v4.2.0-rc1`, `v4.2.0\n` y `refs/tags/v4.2.0` fallan. Ensayo salvo `false` exacto (vacío, `False` o sin
+  variable → ensayo); la opción del lane manda sobre `RELEASE_DRY_RUN`.
+- Paso «Check the release ref» de los dos flujos ejecutado con bash y el entorno de seis casos: tag empujado (0),
+  ensayo desde rama (0), real desde rama (1), real desde `develop` (1), real desde el tag (0), real desde otro tag (1).
+- `Gemfile.lock`: PLATFORMS `arm64-darwin-25`, `ruby`, `x86_64-linux`; `prism` con variantes `arm64-darwin` y
+  `x86_64-linux-gnu`. Todas las gemas del lock admiten Ruby 3.3. Bundler 2.7.2 `validate_platforms!` no falla si
+  `ruby` está bloqueada, así que otra versión de Darwin en el runner no rompe `setup-ruby`.
+- Secretos: los 27 nombres de `secrets.*` de los dos flujos existen en el repositorio (`gh secret list`).
+- `./scripts/sdd/spec-lint.sh workflows-publicacion`: ok, 0 avisos.
+
+Trazas:
+
+- AC1: `deploy-*.yml` `on.push.tags: ["v*"]` y `RELEASE_DRY_RUN` → `false` en push; lanes suben en la rama `else`
+  (Android `Fastfile:73-75`, iOS `Fastfile:270-278`). Ejecución real: la primera publicación por tag.
+- AC3: `altool_upload_result_test.rb` + `Gemfile.lock` 2.242.0 + `min_fastlane_version` (`iosApp/fastlane/Fastfile:26`).
+- AC4: `CLAUDE.md` «Releases» (tag, ensayo, reintento, lanes, ADR 0007).
+- AC5: input `dry_run` `default: true`; `dry_run?` (Android 24, iOS 64).
+- AC6: `actions/checkout@v4` sin `ref:`.
+- AC7: primer paso de los dos flujos, antes del checkout.
+- AC8: `parse_tag` antes de cualquier red (Android 63-65; iOS 251-256, antes de `setup_ci`).
+- AC9: `next_version_code` sin `rescue` (Android 30-32).
+- AC10: `build_signed_apk` borra y comprueba `androidApp-release.apk` (Android 34-45).
+- AC11: `archive_release_ipa` con `xcargs` y `get_ipa_info_plist_value` (iOS 115-153). Esa acción captura sus errores
+  y devuelve `nil`; la comparación con `to_s` lo convierte en fallo.
+- AC12: `UI.important` con versión y número (Android 72, iOS 269).
+- AC13: `internal` y `beta` no leen `dry_run` y suben siempre.
+- R1 y R2: helpers en Android 30-57 e iOS 115, usados por todos los lanes previstos.
+
+`latest_testflight_build_number` toma el build subido más reciente (`get_build_uploads`, `-uploadedDate`), no el
+máximo; igual en 2.237.0 y 2.242.0 (sin diferencias en ese método).
+
+Hallazgos (ninguno bloquea; sin tareas nuevas):
+
+- Deuda nueva en «Deuda de diseño — vista en converge»: duplicación residual en el Fastfile iOS, helpers copiados entre
+  plataformas y secretos vacíos que no fallan.
+- Riesgo operativo: un tag empujado ejecuta los flujos y Fastfiles del commit etiquetado. Etiquetar un commit
+  anterior a este cambio (p. ej. `v4.1.0` sobre `master` `23907a7`, hoy sin tag) lanzaría los flujos viejos: subida
+  real sin ensayo y `rescue → 1`. Los tags deben ir sobre commits que contengan este PR.
+
+No comprobado: AC2 (ensayo en CI con secretos reales, lo lanza el dueño), AC1 (primer tag), AC13 (próxima subida
+local), `actionlint`, y la plataforma que informa la Ruby de `setup-ruby` en `macos-26`.
 
 ### <YYYY-MM-DD>
 
