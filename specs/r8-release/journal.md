@@ -158,9 +158,28 @@ el motivo. Entradas con `### AAAA-MM-DD — título`.>
 - Disparador: issue aparte, a proponer al owner; o el primer fallo de cromo en iOS; o la próxima pantalla
   nueva con cromo propio.
 
+### 2026-12-10 — Actualización (paso tasks): la aborda #71
+
+- ~~Disparador: issue aparte~~: no se crea issue; #71 (`fix/ui-sync-y-navegacion`, este sprint) cambia el
+  reconocimiento de pantalla a `hasRoute`.
+- Este cambio conserva la `-keepnames` de `Route` y la parte de rutas del guard: inocuas tras #71. Retirarlas
+  queda para después de mergear ambos, en otro cambio.
+
 ## Cambios tras la aprobación
 
 <Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+### 2026-12-10 — tasks: rebase sobre #82 y relación con #71 (no material)
+
+- La rama se rebasó sobre `feature/66-workflows-publicacion` (PR #82). El Fastfile ya no tiene dos llamadas a
+  `upload_to_play_store`: ambas lanes usan `build_signed_apk` y `upload_apk_draft`, con rutas absolutas desde
+  `ROOT_DIR`. La descripción del Fastfile en *Descubrimiento* (l.28-30) es anterior a #82.
+- plan.md: paso 6, D3 y D4 apuntan a esos helpers (una edición cada uno). El guard va en `build_signed_apk`, tras
+  comprobar el APK, y antes se borra el mapping previo: un mapping viejo no puede pasar el guard, y el ensayo
+  (`dry_run`) también lo ejecuta. AC7 se cumple igual (para antes de subir).
+- plan.md: opción C y *Riesgos* citan #71; el comentario de la consumer rule ya no cita `ScreenChrome.kt:20`,
+  que #71 cambia.
+- Spec y criterios sin cambios. Aprobación previa del owner para define y tasks (2026-12-10).
 
 ## Hallazgos de converge
 

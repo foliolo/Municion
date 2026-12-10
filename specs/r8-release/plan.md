@@ -15,7 +15,7 @@ APK medido antes y después.
 3. Build con las reglas actuales: tamaño intermedio, `missing_rules.txt` si R8 falla, primer informe.
 4. R1 (ver *Reglas*); segundo build e informe; comparar puntuaciones y tamaños.
 5. Guard `scripts/r8-guard.sh` (D4): rojo con un mapping alterado en `tmp/`, luego verde con el real.
-6. Fastfile: `mapping:` en las dos llamadas a `upload_to_play_store` y el guard antes de cada una (D3, D4).
+6. Fastfile (helpers de #82): `mapping:` en `upload_apk_draft` y el guard en `build_signed_apk` (D3, D4).
 7. Evidencia estática (ver *Estrategia de test*), ADR y checklist de dispositivo en el PR (AC8).
 
 ### Método del analizador (`android-skills:r8-analyzer`, ruta A: AGP 9.5.3 ≥ 9.3)
@@ -46,7 +46,7 @@ APK medido antes y después.
 - L29 `-keepnames class …ui.navigation.** { *; }` → acotar a las rutas y mover a `:shared`.
 - L34-46 reglas de kotlinx.serialization → quitar: idénticas a las de `kotlinx-serialization-core` 1.13.0.
 - Nueva en `shared/consumer-rules.pro`: `-keepnames class * implements al.ahgitdevelopment.municion.ui.navigation.Route`,
-  con comentario a `ScreenChrome.kt:20`.
+  con comentario: el cromo compara rutas por nombre de clase hasta #71.
 - DSL en `shared/build.gradle.kts` (doc oficial del plugin KMP, *Publish consumer keep rules*):
   `kotlin { android { optimization { consumerKeepRules.apply { publish = true; file("consumer-rules.pro") } } } }`.
 - La regla debe aparecer en `androidApp/build/outputs/mapping/release/configuration.txt`.
@@ -71,7 +71,7 @@ APK medido antes y después.
 - Opciones:
   - A — activar con las reglas actuales · S · deja Firebase y GMS enteros sin reducir.
   - B — R1 y además rutas por `NavDestination.hasRoute` sin keepnames · M · cambia el cromo en dos plataformas.
-  - C — R1 ahora; lo de las rutas a `Deuda de diseño` con issue aparte.
+  - C — R1 ahora; las rutas por `hasRoute` las hace #71 (`fix/ui-sync-y-navegacion`) este sprint; la `-keepnames` queda.
 - Recomendación: C, porque R1 es el núcleo del ticket y B toca UI sin verificación en dispositivo este sprint.
 - Refactors aprobados: R1 reglas junto al código que las protege (rutas como consumer rule de `:shared`, acotada a `Route`) y `proguard-rules.pro` sin duplicados de librerías.
 
@@ -81,12 +81,12 @@ APK medido antes y después.
   marcaba `isMinifyEnabled` en el variant (arreglado en 9.3.3) y Crashlytics decide la subida por la ofuscación.
 - D2 Reglas que protegen código de `:shared`: consumer rules de `:shared`; en `:androidApp`, solo las del
   shell. Descartado todo en `proguard-rules.pro`: acopla la app a paquetes internos de `:shared`.
-- D3 Mapping a Play: `mapping: "../androidApp/build/outputs/mapping/release/mapping.txt"` (misma base que
-  `apk:`); `supply` lo sube para cada version code del APK. Descartado esperar al AAB (#73).
+- D3 Mapping a Play: `mapping:` en `upload_apk_draft` (única llamada a `upload_to_play_store` tras #82), con ruta
+  desde `ROOT_DIR` como `RELEASE_APK`; `supply` lo sube por version code del APK. Descartado esperar al AAB (#73).
 - D4 Guard: sí. `scripts/r8-guard.sh` (mapping opcional; por defecto el de release) falla si una ruta de
-  `NavRoutes.kt` o un `*Worker` de `androidMain` sale renombrado o falta. Las lanes lo llaman con
-  `sh("../../scripts/r8-guard.sh")` (el `sh` de fastlane corre en `androidApp/fastlane/`). Descartados: build
-  de release en CI (lento, secretos, terreno de #66) y `commonTest` (no ve la salida de R8).
+  `NavRoutes.kt` o un `*Worker` de `androidMain` sale renombrado o falta. `build_signed_apk` borra el mapping
+  previo y llama al guard tras comprobar el APK, también en el ensayo. Descartados: build de release en CI
+  (lento, secretos, terreno de #66) y `commonTest` (no ve la salida de R8).
 - D5 Crashlytics: sin bloque `firebaseCrashlytics {}`; el plugin 3.0.8 sube el mapping de variantes ofuscadas.
   Si `./gradlew :androidApp:assembleRelease --dry-run` no muestra su tarea de subida, se añade
   `mappingFileUploadEnabled = true` en release.
@@ -144,6 +144,6 @@ APK de release firmado, instalado encima de la 4.1.0 de Play con sesión y datos
 - R8 falla por clases ausentes → `missing_rules.txt`; `-dontwarn` puntuales con su librería.
 - La consumer rule no llega a la app → se ve en `configuration.txt`; si falta, va a `proguard-rules.pro`.
 - Cada build de release local sube un mapping a Crashlytics y necesita red → inocuo; sin red puede fallar.
-- Conflicto al rebasar sobre #66 (Fastfile) → una línea por cambio y lane; si #66 une las lanes, van junto
-  a la llamada a `upload_to_play_store` que quede.
+- #71 deja de comparar rutas por nombre de clase → la consumer rule y la parte de rutas del guard quedan
+  inocuas; se retiran en otro cambio. El comentario de la regla no debe citar `ScreenChrome.kt:20`.
 - Pantalla nueva comparada por nombre de clase → la regla cubre toda `Route` y el guard lee `NavRoutes.kt`.
