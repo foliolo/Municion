@@ -22,12 +22,18 @@ import al.ahgitdevelopment.municion.resources.settings_privacy_options
 import al.ahgitdevelopment.municion.resources.settings_privacy_policy
 import al.ahgitdevelopment.municion.resources.settings_provider_anonymous
 import al.ahgitdevelopment.municion.resources.settings_provider_email
+import al.ahgitdevelopment.municion.resources.settings_rate_app
+import al.ahgitdevelopment.municion.resources.settings_rate_app_description
 import al.ahgitdevelopment.municion.resources.settings_restore_purchase
 import al.ahgitdevelopment.municion.resources.settings_section_account
+import al.ahgitdevelopment.municion.resources.settings_section_help
 import al.ahgitdevelopment.municion.resources.settings_section_premium
 import al.ahgitdevelopment.municion.resources.settings_section_privacy
+import al.ahgitdevelopment.municion.resources.settings_send_feedback
+import al.ahgitdevelopment.municion.resources.settings_send_feedback_description
 import al.ahgitdevelopment.municion.resources.settings_sign_out_message
 import al.ahgitdevelopment.municion.resources.sign_out
+import al.ahgitdevelopment.municion.ui.navigation.FeedbackForm
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.AccountSettingsViewModel
 import al.ahgitdevelopment.municion.ui.viewmodel.AccountSettingsViewModel.AccountInfo
@@ -53,8 +59,10 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Policy
+import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
@@ -182,6 +190,8 @@ fun AccountSettingsContent(
                 // Thrown only when no app can open web links: nothing to show, and not worth a crash.
             }
         },
+        onSendFeedback = { navController.navigate(FeedbackForm) },
+        onRateApp = { openFirstUri(viewModel.storeReviewUris, uriHandler::openUri) },
         onSignOut = { showSignOut = true },
         onDeleteAccount = {
             deleteNeedsPassword = viewModel.deleteRequiresPassword()
@@ -201,6 +211,8 @@ private fun SettingsScreenContent(
     onRestorePurchase: () -> Unit,
     onPrivacyOptions: () -> Unit,
     onPrivacyPolicy: () -> Unit,
+    onSendFeedback: () -> Unit,
+    onRateApp: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
 ) {
@@ -247,6 +259,21 @@ private fun SettingsScreenContent(
                     onClick = onPrivacyOptions,
                 )
             }
+        }
+
+        SettingsSection(title = stringResource(Res.string.settings_section_help)) {
+            SettingsRow(
+                icon = Icons.Filled.Feedback,
+                label = stringResource(Res.string.settings_send_feedback),
+                supportingText = stringResource(Res.string.settings_send_feedback_description),
+                onClick = onSendFeedback,
+            )
+            SettingsRow(
+                icon = Icons.Filled.RateReview,
+                label = stringResource(Res.string.settings_rate_app),
+                supportingText = stringResource(Res.string.settings_rate_app_description),
+                onClick = onRateApp,
+            )
         }
 
         SettingsSection(title = stringResource(Res.string.settings_section_account)) {
@@ -536,6 +563,8 @@ private fun PreviewSettingsScreenContent() {
                 onRestorePurchase = {},
                 onPrivacyOptions = {},
                 onPrivacyPolicy = {},
+                onSendFeedback = {},
+                onRateApp = {},
                 onSignOut = {},
                 onDeleteAccount = {},
             )
@@ -566,6 +595,8 @@ private fun PreviewSettingsScreenContentPremium() {
                 onRestorePurchase = {},
                 onPrivacyOptions = {},
                 onPrivacyPolicy = {},
+                onSendFeedback = {},
+                onRateApp = {},
                 onSignOut = {},
                 onDeleteAccount = {},
             )
