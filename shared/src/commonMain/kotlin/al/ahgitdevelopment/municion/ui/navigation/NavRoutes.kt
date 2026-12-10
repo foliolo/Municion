@@ -88,4 +88,5 @@ val screenRoutes: List<RouteClass> =
         GuiaForm::class,
         CompraForm::class,
         TiradaForm::class,
+        FeedbackForm::class,
     )

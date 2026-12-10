@@ -2,6 +2,7 @@ package al.ahgitdevelopment.municion.ui.main
 
 import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.navigation.Compras
+import al.ahgitdevelopment.municion.ui.navigation.FeedbackForm
 import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
 import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
@@ -27,7 +28,8 @@ data class ScreenChrome(
 
 val authScreens: Set<RouteClass> = setOf(Login::class, Migration::class)
 val listScreens: Set<RouteClass> = setOf(Licencias::class, Guias::class, Compras::class, Tiradas::class)
-val formScreens: Set<RouteClass> = setOf(LicenciaForm::class, GuiaForm::class, CompraForm::class, TiradaForm::class)
+val formScreens: Set<RouteClass> =
+    setOf(LicenciaForm::class, GuiaForm::class, CompraForm::class, TiradaForm::class, FeedbackForm::class)
 
 /** First of [screenRoutes] that [matches], or `null` if none does. */
 fun screenOf(matches: (RouteClass) -> Boolean): RouteClass? = screenRoutes.firstOrNull(matches)
