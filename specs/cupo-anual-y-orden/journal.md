@@ -246,6 +246,19 @@ Como en los VMs de compra (`compra-guia-link`), los errores del formulario de gu
 («Introduce la marca»…). Este spec solo externaliza el texto nuevo (D14). Disparador: cualquier cambio de i18n en
 formularios.
 
+### 2026-12-10 — repositorios sin test por la dependencia directa de RTDB (converge)
+
+Sin test propio, por la misma causa: las lecturas resueltas de `GuiaRepository` (`guias`, `getGuiaById`,
+`guiaBySyncId`) y su `refreshGastado` (T25, T26), y que `GuiaFormViewModel.save` no guarde con `gastadoError` (T31).
+`MunicionRtdbDatasource` recibe un `FirebaseDatabase` de GitLive que no se puede construir ni simular, y todos los
+repositorios lo piden. Riesgo concreto: `FakeGuiaQuota` reimplementa el cableado del repositorio, así que si una
+lectura dejara de resolver (devolviera el espejo `gastado`), `CompraUseCasesTest` seguiría en verde. Hoy el cableado
+son cuatro líneas sobre funciones probadas y converge lo revisó una a una. Propuesta, que necesita un `R#` o un
+`change` (regla 6): que `MunicionRtdbDatasource` reciba `() -> FirebaseDatabase`. La clase y sus métodos ya son
+`open`, así que un test podría heredar de ella sin Firebase. Después, `GuiaRepositoryTest` con DAOs falsos.
+Disparador: el siguiente cambio en las lecturas o escrituras de `GuiaRepository` (p. ej. #76), o cualquier spec que
+pida tests de repositorio o de ViewModel.
+
 ## Cambios tras la aprobación
 
 ### 2026-12-10 — R2 incluye `getGuiaByNumero` (no material)
@@ -273,6 +286,62 @@ y un lector propio de los esquemas exportados. Cubre lo mismo (filas, `gastado`,
 
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
+
+### 2026-12-10 — converge: convergido, sin tareas nuevas
+
+Diff revisado: `git diff origin/develop...HEAD` (14 commits, 50 ficheros). Rutas relativas a
+`shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`.
+
+Criterios contra el código y los tests (todos los nombres citan `cupo-anual-y-orden AC#`; los 17 AC tienen al menos uno):
+- AC1, AC2: `domain/usecase/AnnualQuota.kt:22` (`quotaPeriodOf`) y `:25` (`unitsCounted`); lecturas resueltas en
+  `data/repository/GuiaRepository.kt:35-43`. Tests: `AnnualQuotaTest`.
+- AC3: `AnnualQuota.resolveAll` (`:48`, agrupa con `CompraGuiaLink`), `data/sync/TolerantParsers.kt:122-123`. El
+  outbox sube la entidad entera (`MunicionRtdbDatasource.writeGuia`, `setValue(entity)`). Tests: `AnnualQuotaTest`, `TolerantParsersTest`.
+- AC4: `AnnualQuota.kt:88` (D4), `data/local/room/MunicionDatabase.kt:38`, `:84` y `:421`. Tests: `AnnualQuotaTest`,
+  `MunicionMigrationTest` (host), `TolerantParsersTest`.
+- AC5, AC7: `ui/forms/guia/GuiaFormState.kt:55`, `:71`, `:97`; `GuiaFormViewModel.kt:98` y `:133`;
+  `GuiaFormScreen.kt:198-201`. Tests: `GuiaFormStateTest`, `AnnualQuotaTest`.
+- AC6, AC8, AC14, AC15, AC16: los tres casos de uso (`Create…:33-41`, `Update…:26-35`, `Delete…:21-33`);
+  `ui/forms/compra/CompraFormState.kt:66` y `:134`. Tests: `CompraUseCasesTest`, `CompraFormStateTest`, `AnnualQuotaTest`.
+- AC9: `AnnualQuota.refreshedRow` (`:62`) y `GuiaRepository.refreshGastado` (`:101`). Tests: `AnnualQuotaTest`,
+  `GuiaFormStateTest`, `GuiaDtoCompatTest`. La copia `GuiaDto410` coincide campo a campo (22) con `GuiaDto` en `origin/master`.
+- AC10–AC13: `util/DateOrder.kt`, `Compra.kt:104`, `Licencia.kt:127`, `CompraRepository.kt:28`,
+  `LicenciaRepository.kt:32`. Tests: `CompraOrderTest`, `LicenciaOrderTest`. AC17 y R1: `Tirada.kt:120`; `DateOrderTest`,
+  y `TiradaOrderTest` no se ha tocado.
+- R2: borrado comprobado en el diff de `GuiaDao`, `CompraDao`, `LicenciaDao`, `Guia` y los repositorios; compila.
+
+Checks (`gradle-signal.sh`), todos OK: `:shared:ktlintCheck`, `:shared:testAndroidHostTest` (repetido con `--rerun`:
+133 tests, 0 fallos), `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`.
+`spec-lint.sh cupo-anual-y-orden` OK.
+
+Comprobaciones pedidas:
+- Esquemas: borrado `34.json` y regenerado con `:shared:kspAndroidMain --rerun :shared:copyRoomSchemas`, sale igual
+  byte a byte (`cmp`). `33.json` generado por KSP en un worktree de `origin/develop` (versión 33), también igual byte a
+  byte. Los dos están versionados, y `!shared/schemas/**` funciona: un `NN.json` nuevo aparece como untracked.
+  `sqlite-bundled-jvm` 2.6.2 trae nativos `linux_x64`, que es lo que necesita el CI (`ubuntu-latest`).
+- `commonMain`: ninguna API de JVM en las líneas añadidas (`java.*`, `String.format`, `System.*`, `runBlocking`,
+  `GlobalScope`). `androidMain`, `iosMain` y los shells no leen `gastado`.
+- Strings: `error_gastado_below_purchases` está en `values/strings.xml:313` (es) y en `values-en/strings.xml:301` (en).
+  Sin composable nuevo sin estado, así que no hace falta `@Preview`.
+- Periodo: `quotaPeriodOf` es el único sitio que define el año. `ajusteAnio` sale de `period.start.year`
+  (`AnnualQuota.kt:82`, `GuiaFormViewModel.kt:52`). `endOfYearDdMmYyyy` es anterior y es de la caducidad de licencias.
+- Tests debilitados: en `commonTest` solo cambia el montaje de `FakeGuiaQuota` y de `CompraFormState`; no se borra
+  ningún assert.
+- Documentos: los tres en `implementado` y commiteados (6a49cc5); ADR 0004 en `docs/decisions/`.
+
+T25/T31 sin test propio: no bloquea. La lógica de AC1–AC3 y AC7 vive en funciones puras con tests. El cableado sin
+test (cuatro líneas en el repositorio y dos en el VM) se ha revisado aquí. Las dos únicas lecturas en crudo son
+`getAllGuiasIncludingDeleted` en el merge de sync y `getGuiaBySyncId` dentro de `refreshGastado`, y las dos son
+correctas. La costura que lo haría testeable es estructural; queda como deuda con disparador («repositorios sin test
+por la dependencia directa de RTDB»).
+
+Observación sin tarea: `Update` y `Delete` ahora escriben la compra antes de `refreshGastado` y devuelven el fallo de
+este. Si falla la escritura de la guía, la UI muestra un error aunque la compra ya se haya guardado o borrado; en
+`Create` (como en `develop`), reintentar la duplica. Con el gastado derivado, ese fallo solo deja viejo el espejo
+(D6). Alternativa: registrarlo en `crashReporter` y devolver éxito. No se cambia sin decisión del owner.
+
+No comprobado: dispositivo (actualizar desde 4.1.0 con datos reales), CI de la rama (sin push), clientes 3.x con claves
+desconocidas (A1) y despliegue de reglas (D13).
 
 ## Excepciones
 
