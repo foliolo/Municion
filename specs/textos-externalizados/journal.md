@@ -219,6 +219,74 @@ Fuera de `commonMain`. Disparador: issue aparte antes de 4.2.0.
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10 — converge: convergido; un «debería» en inglés, T41
+
+Diff revisado: `git diff feature/75-sugerencias-y-valoracion...HEAD` (21 commits, 68 ficheros). Rutas Kotlin
+relativas a `shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`.
+
+Checks (`gradle-signal.sh`): `:shared:ktlintFormat` sin cambios; `:shared:ktlintCheck`, `:shared:testAndroidHostTest`
+(repetido con `--rerun`: 223 tests, 0 fallos), `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64
+--rerun` y `:androidApp:assembleDebug` en verde. Los dos avisos del compilador iOS (`IosSyncScheduler.kt:40,48`) son
+previos. `spec-lint.sh textos-externalizados` sin avisos.
+
+Criterios contra el código:
+- AC1: `UiLiteralsTest` en verde. Fuera de `ui/`, con la misma heurística: `auth/` y los providers de
+  `androidMain`/`iosMain` solo tienen mensajes internos en inglés que nunca llegan a pantalla (`AuthError.of` los
+  clasifica; `SocialAuthUnavailableException` lleva `reason`); `domain/usecase/CompraExceptions.kt` igual; en `data/`
+  quedan «Sin marca»/«Sin descripción» (`data/sync/TolerantParsers.kt`, fuera de alcance) y
+  `GuiaRepository.kt:106` «Guía no encontrada» (excepción que acaba en `error_save`). `RevenueCatRemoveAdsManager`
+  lanza mensajes en español, pero `AccountSettingsViewModel.kt:104,117` solo enseña `StringResource`. FAB y
+  descripciones: `ui/components/MunicionFAB.kt:51-54`; `ImagePickerField.kt:113-139`; `DatePickerField.kt:88`.
+- AC2: `StringsParityTest` (6 casos). `values/` solo añade claves y corrige ocho valores; las ocho (`modelo`,
+  `error_exceeds_quota`, `error_enter_age`, `label_price_eur`, `label_autonomous_community`, `error_too_many_attempts`,
+  `migration_title`, `compra_saved`) tenían 0 referencias en la rama base y su nuevo valor es el literal que se
+  borra (comprobado literal a clave en cada hunk). Plurales `one`/`other` en los dos idiomas (CLDR: el `many` del
+  español cae en `other`, T3). Argumentos: `%1$d`/`%2$d` iguales en los dos ficheros y en las llamadas
+  (`pluralStringResource(res, n, n)` en `CompraItem.kt:145`, `DataQualityBanner.kt:56`, `LicenciaStatus.kt:34`,
+  `MainScreen.kt:125`; `saveErrorMessage` pasa `(requested, available)` en ese orden, `ui/forms/FormUiState.kt:29`).
+- AC3: `ui/UiText.kt:12`; `EntityUiState.kt:12,16`; `FormUiState.kt:18,22`; `LoginViewModel.kt:124`;
+  `MigrationViewModel.kt:52`; errores de campo `UiText?` en los cuatro `*FormState`. Ningún ViewModel llama a
+  `getString`. `onSaved: (String) -> Unit` intacto en los cinco formularios; el de sugerencias (PR-C) sigue
+  resolviendo `feedback_thanks` en `FeedbackFormScreen.kt:42`. Test: `FormValidationTest` (10).
+- AC4: emparejado cada literal borrado con la clave que lo sustituye en el mismo hunk: todos iguales salvo los cambios
+  de AC5–AC8 que el journal ya lista. `StringsParityTest` fija las ocho correcciones.
+- AC5: `ui/licencias/LicenciaStatus.kt:34`, `CompraItem.kt:145`, `DataQualityBanner.kt:56`, `MainScreen.kt:125`.
+  Test: `LicenciaStatusTest`.
+- AC6: `saveErrorMessage` (`FormUiState.kt:27`); `MainViewModel.kt:66,90`; `error_delete` en los cuatro VMs de lista
+  (`GuiaViewModel.kt:71`, `CompraViewModel.kt:59`, `LicenciaViewModel.kt:63`, `TiradaViewModel.kt:59`); login `UNKNOWN`.
+  Tests: `SaveErrorMessageTest`, `AuthErrorTest`.
+- AC7: `domain/usecase/CreateCompraUseCase.kt:35`, `UpdateCompraUseCase.kt:29` → `FormUiState.kt:29`. En una edición
+  «pedidas» es el incremento; solo se ve si el cupo cambia entre abrir y guardar, porque `CompraFormState.validated()`
+  lo frena antes.
+- AC8: `auth/AuthError.kt:34-49`; `Credentials.kt:34`; `LoginViewModel.kt:52,70,87,103`; `MigrationViewModel.kt:34`.
+  Los dos cambios de clasificación (Apple en Android, credencial de Google sin token) están documentados en
+  «Hallazgos»; el de Apple es inalcanzable desde el login. Test: `AuthErrorTest` (7).
+- AC9: `CompraViewModel.kt:44,73`; `ComprasScreen.kt:58-70` enseña el `Success` del aviso igual que el de borrado; el
+  `Loading` intermedio evita que dos avisos iguales seguidos se pierdan. Test: `CompraDeleteNoticeTest` (3, los dos
+  previos intactos).
+- R1–R5: commits `003f784`, `772b31d`, `384c9f1`, `422866e`, `bd4cf83`. Ningún test borrado ni debilitado: el único
+  test previo que cambia es `SyncActionTest` (`SyncState.Error` sin mensaje, mismas aserciones).
+- T36: el diff no toca `getDescripcionCalendario`, `reminderTitles`, `deleteEvents` ni `calendar_event_*`. Contra la
+  rama de PR #90 (`origin/fix/89-recordatorios-por-marcador`), `git merge-tree` da un único conflicto, en
+  `Licencia.kt`: se queda el KDoc del marcador de #90 y se borra `estadoDescripcion` (R3). `LicenciaFormViewModel`
+  y `LicenciaFormState` se mezclan solos y el `save()` resultante es coherente (`withSyncId` tras validar).
+- Heurística de `UiLiteralsTest`: sin falsos negativos en el código actual (los literales en minúscula de `ui/` son
+  claves, ids y URLs; después de la primera `@Preview` de cada fichero solo hay previews). Siete `// i18n-ignore`,
+  todos justificados: URL, dos marcas, datos de preview y tres mensajes de log. Punto ciego, sin caso hoy: un
+  composable escrito después de una preview no se revisaría.
+
+Hallazgo (debería): cuatro claves de 3.x que #64 reutiliza tienen un inglés que contradice su propio campo:
+`calibre` «Diameter Bore» (`CompraFormScreen.kt:111`, `GuiaFormScreen.kt:142`) junto a «Enter the caliber» y «Second
+caliber»; `marca` «Brand of the weapon» como marca de la munición (`CompraFormScreen.kt:141`); `apodo` «Nick» junto a
+«Enter the nickname» (`GuiaFormScreen.kt:134`). Ninguna tenía uso antes de #64, así que cambiar su inglés no afecta a
+nada más. → T41.
+
+Estaría bien, sin tarea: `auth/AuthError.kt:17-29` guarda el `StringResource` en `auth/` y solo lo lee
+`ui/viewmodel/Credentials.kt:34`; el precedente del repo (`DeleteCompraOutcome.notice()`) deja ese mapeo en `ui/`.
+
+No comprobado: T40 (ver «Excepciones») y las `@Preview` nuevas renderizadas. Riesgos: el conflicto de `Licencia.kt` con
+PR #90 y el rebase tras el squash de PR #91.
+
 ## Excepciones
 
 <Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del

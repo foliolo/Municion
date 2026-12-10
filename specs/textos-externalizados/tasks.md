@@ -1,7 +1,7 @@
 # Tareas — Textos de la UI externalizados
 
 - Spec: `specs/textos-externalizados/spec.md` · Plan: `specs/textos-externalizados/plan.md` · Log: `specs/textos-externalizados/journal.md`
-- Estado: `implementado` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador; T40 pendiente de dispositivo)
+- Estado: `implementado` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador; T40 pendiente de dispositivo; converge añadió T41)
 
 Tests primero; su nombre cita el `AC#` o `R#`. Rutas = source set + paquete (`commonTest/ui/forms/` está en
 `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/ui/forms/`). Gradle con `./scripts/sdd/gradle-signal.sh`;
@@ -56,3 +56,5 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T38 ADR en `docs/decisions/`: los ViewModels exponen el texto como `UiText` y dos pruebas de host vigilan literales y paridad (D2, D7)
 - [x] T39 `./scripts/sdd/spec-lint.sh textos-externalizados` sin errores
 - [ ] T40 Android e iOS en inglés y en español, con TalkBack y VoiceOver (necesita aprobación)
+## Fase 6 — Hueco de converge (2026-12-10)
+- [ ] T41 Primero `StringsParityTest`: las etiquetas que #64 reutiliza dicen en inglés lo mismo que sus errores (`calibre` «Caliber», `marca` «Brand», `apodo` «Nickname») (rojo); luego esos tres valores en `values-en/strings.xml`; el español no cambia → AC2
