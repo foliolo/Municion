@@ -155,6 +155,15 @@ el motivo.>
   incompletos que se quedan con 0/1 (D6) los lee bien también 3.3.0.
 - `v3.2.3` no tiene campo `deleted` en remoto (sin tombstones): ni true/false ni 0/1 le afectan de forma distinta.
 
+### 2026-12-10 — implement: lectura de 0/1 (T8–T10, Q3)
+
+- `DeletedFlagReadTest` (decode de GitLive 2.4.0 + `TolerantParsers`, mapas crudos con los tipos del SDK de Android:
+  `Long`, `Double`) verde de entrada: una guía con `deleted` 1L/0L no es `null` y queda borrada/activa; los cuatro DTOs
+  leen true, 1L, 1, 1.0 y `1.toByte()` como borrado y false, 0L, 0 y ausente como activo.
+- Q3 cerrada: no hace falta lector tolerante propio; sin `change`.
+- El camino iOS de lectura (`appleMain/_decoders.kt`, `NSNumber`) no se prueba en el host; engram #594 y el código de
+  GitLive dicen que `decodeBoolean` recibe un `Number` también allí.
+
 ## Deuda de diseño
 
 ### <YYYY-MM-DD> — <título corto>

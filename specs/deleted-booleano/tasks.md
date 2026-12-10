@@ -18,9 +18,9 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T7 `data/sync/OutboxUpserts.kt` con los cuatro `enqueueUpsert`; `SyncOutboxEnqueuer` lo implementa; `di/Modules.kt:93` añade `bind OutboxUpserts::class`; T6 verde; commit propio → R1
 
 ## Fase 3 — Tests (rojo)
-- [ ] T8 `data/sync/DeletedFlagReadTest` (`decode` de GitLive + `TolerantParsers`): guía con `deleted` 1L y 0L no es `null`; queda borrada y activa → AC1
-- [ ] T9 `DeletedFlagReadTest`: los cuatro DTOs con true, false, 1L, 0L, 1, 0, 1.0, `1.toByte()` y ausente → AC3
-- [ ] T10 T8–T9 son caracterización, verdes de entrada; si alguno sale rojo, parar y abrir `change` (Q3) → AC1, AC3
+- [x] T8 `data/sync/DeletedFlagReadTest` (`decode` de GitLive + `TolerantParsers`): guía con `deleted` 1L y 0L no es `null`; queda borrada y activa → AC1
+- [x] T9 `DeletedFlagReadTest`: los cuatro DTOs con true, false, 1L, 0L, 1, 0, 1.0, `1.toByte()` y ausente → AC3
+- [x] T10 T8–T9 son caracterización, verdes de entrada; si alguno sale rojo, parar y abrir `change` (Q3) → AC1, AC3
 - [ ] T11 `data/sync/RtdbBooleanSerializerTest`: con un serializador de prueba que mapea a un marcador, el `encode` de GitLive deja el marcador en el mapa → AC2
 - [ ] T12 `RtdbBooleanSerializerTest`: el `encode` de GitLive de las cuatro entidades deja en `deleted` el valor de `rtdbBoolean`; en el host, un `Boolean` como hoy → AC2, AC9
 - [ ] T13 `RtdbBooleanSerializerTest`: todo elemento `BOOLEAN` de las cuatro entidades usa `RtdbBooleanSerializer` → AC2
