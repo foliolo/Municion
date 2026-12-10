@@ -57,11 +57,22 @@ anual legal por arma, y tiradas. Package/bundle `al.ahgitdevelopment.municion` e
 
 | | Local | CI |
 |---|---|---|
-| Android | `cd androidApp && bundle exec fastlane internal` → APK firmado a la pista *internal* (borrador) | `deploy-android.yml` con tag `v*` |
-| iOS | `cd iosApp && bundle exec fastlane beta` → TestFlight | `deploy-ios.yml` con tag `v*` |
+| Android | `cd androidApp && bundle exec fastlane android internal version_name:X.Y.Z` → APK firmado a la pista *internal* (borrador) | `deploy-android.yml` |
+| iOS | `cd iosApp && bundle exec fastlane ios beta [version_name:X.Y.Z]` → TestFlight | `deploy-ios.yml` |
 
-Hasta ahora todas las subidas se han hecho en local; los workflows de deploy nunca se han ejecutado.
-El build number lo calcula fastlane a partir de la tienda (último + 1).
+- **Publicar**: empujar un tag `vX.Y.Z` (solo números; `-rc1` no vale) lanza los dos flujos, que suben el
+  APK borrador a *internal* y la build a TestFlight con esa versión. El número (versionCode / build) es
+  el último de la tienda + 1.
+- **Ensayar antes del tag**: `gh workflow run deploy-android.yml --ref <rama> -f tag=vX.Y.Z` (ídem
+  `deploy-ios.yml`). A mano, `dry_run` vale `true` por defecto: compila el código de `--ref`, firma e
+  imprime versión y número, sin subir nada. Si GitHub rechaza la rama (puede pasar mientras el flujo no haya corrido nunca),
+  ensaya desde `develop` tras el merge.
+- **Reintentar una plataforma**: `gh workflow run deploy-ios.yml --ref vX.Y.Z -f tag=vX.Y.Z -f dry_run=false`.
+  Una subida real a mano solo se acepta con `--ref` igual al tag; si no, el flujo falla antes de compilar.
+- Lanes: `release_from_tag` es ensayo salvo `dry_run:false` o `RELEASE_DRY_RUN=false`; `internal` y `beta`
+  suben siempre. fastlane ≥ 2.240.0 (`Gemfile.lock`): las versiones anteriores dan por fallida una subida
+  a TestFlight correcta.
+- Decisión: `docs/decisions/0007-publicacion-por-tag-con-ensayo-manual.md`.
 
 ## Trampas conocidas
 
