@@ -2,9 +2,11 @@ package al.ahgitdevelopment.municion.ui.forms.compra
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
+import al.ahgitdevelopment.municion.domain.usecase.AnnualQuota
 import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.purchase_guia_missing
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 
 /**
@@ -13,7 +15,8 @@ import org.jetbrains.compose.resources.StringResource
  * are preserved across edits.
  *
  * Spanish law: ammunition bought IN A STORE counts against the annual quota; ammunition bought AT
- * THE SHOOTING RANGE ("campo de tiro") does not (consumed on site). [excedeCupo] respects this.
+ * THE SHOOTING RANGE ("campo de tiro") does not (consumed on site). [excedeCupo] respects this, and
+ * only counts a purchase dated in [quotaPeriod] ([AnnualQuota.unitsCounted]).
  */
 data class CompraFormState(
     val calibre1: String = "",
@@ -32,6 +35,8 @@ data class CompraFormState(
     val guiaSyncId: String? = null,
     val cupoDisponible: Int = 0,
     val cupoTotal: Int = 0,
+    /** Quota period of [cupoDisponible]; a purchase dated outside it takes nothing from it. */
+    val quotaPeriod: ClosedRange<LocalDate>? = null,
     // Edit metadata / passthrough
     val compraId: Int = 0,
     val syncId: String = "",
@@ -55,14 +60,13 @@ data class CompraFormState(
     val isCompraCampoTiro: Boolean get() = CreateCompraUseCase.isCompraCampoTiro(tienda)
 
     /**
-     * Whether the entered units exceed the available quota. Shooting-range purchases never exceed
-     * the quota because they do not count against it.
+     * Whether the entered units exceed the available quota. A purchase that does not count against it
+     * (shooting range, or dated outside [quotaPeriod]) never exceeds it.
      */
     val excedeCupo: Boolean
         get() {
-            if (isCompraCampoTiro) return false
-            val unidadesInt = unidades.toIntOrNull() ?: 0
-            return unidadesInt > cupoDisponible
+            val counted = quotaPeriod?.let { AnnualQuota.unitsCounted(toCompra(), it) } ?: 0
+            return counted > 0 && counted > cupoDisponible
         }
 
     /** Why this purchase cannot be saved regardless of its fields, or null when it can. */
@@ -102,8 +106,10 @@ data class CompraFormState(
         fun fromCompra(
             compra: Compra,
             guia: Guia?,
+            quotaPeriod: ClosedRange<LocalDate>,
         ): CompraFormState =
             CompraFormState(
+                quotaPeriod = quotaPeriod,
                 compraId = compra.id,
                 syncId = compra.syncId,
                 guiaId = guia?.id ?: compra.idPosGuia,
@@ -124,12 +130,8 @@ data class CompraFormState(
                 imagePath = compra.imagePath,
                 fotoUrl = compra.fotoUrl,
                 storagePath = compra.storagePath,
-                // When editing, only add back the original units if they counted against the quota.
-                // Shooting-range purchases never subtracted, so there is nothing to recover.
-                cupoDisponible =
-                    guia?.let {
-                        it.disponible() + if (CreateCompraUseCase.isCompraCampoTiro(compra.tienda)) 0 else compra.unidades
-                    } ?: 0,
+                // When editing, only add back the units the original purchase took from this period's quota.
+                cupoDisponible = guia?.let { it.disponible() + AnnualQuota.unitsCounted(compra, quotaPeriod) } ?: 0,
                 cupoTotal = guia?.cupo ?: 0,
                 isEditing = true,
             )
@@ -138,8 +140,10 @@ data class CompraFormState(
         fun fromGuia(
             guia: Guia,
             fecha: String,
+            quotaPeriod: ClosedRange<LocalDate>,
         ): CompraFormState =
             CompraFormState(
+                quotaPeriod = quotaPeriod,
                 guiaId = guia.id,
                 guiaSyncId = guia.syncId,
                 calibre1 = guia.calibre1,

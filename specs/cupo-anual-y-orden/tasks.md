@@ -24,7 +24,7 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T11 `CompraUseCasesTest`: con ajuste fijado, una compra de tienda de 2026 sube el gastado esas unidades → AC6
 - [x] T12 `CompraUseCasesTest`: crear o editar una compra de tienda de 2025 por encima del disponible la guarda sin cambiar el gastado → AC8
 - [x] T13 `CompraUseCasesTest`: mover a 2026 una compra de 2025 que excede el disponible se rechaza → AC14
-- [ ] T14 `ui/forms/compra/CompraFormStateTest`: los actuales reciben el periodo 2026; `excedeCupo` y `fromCompra` ignoran compras de otro año → AC8
+- [x] T14 `ui/forms/compra/CompraFormStateTest`: los actuales reciben el periodo 2026; `excedeCupo` y `fromCompra` ignoran compras de otro año → AC8
 - [ ] T15 `ui/forms/guia/GuiaFormStateTest` (nuevo): `toGuia` guarda `ajusteGastado = gastado − comprasGastado` del año y espejo = gastado; en alta, ajuste 0 → AC5, AC9
 - [ ] T16 `GuiaFormStateTest`: un gastado menor que `comprasGastado` da `gastadoError` con esa suma y bloquea el guardado (D7) → AC7
 - [ ] T17 `data/sync/TolerantParsersTest`: lee `ajusteGastado` (negativo a 0) y `ajusteAnio`; un DTO sin ellos da `ajusteAnio` nulo → AC3, AC4
@@ -40,7 +40,7 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T25 `GuiaRepository` recibe `CompraDao`; `guias` (con `combine`), `guiaBySyncId` y `getGuiaById` devuelven la guía resuelta con `today()` → AC1, AC2, AC3
 - [x] T26 Puerto `GuiaQuota`: `refreshGastado(guia, userId)` sustituye a `adjustGastado`, más `currentPeriod()`; `GuiaRepository` escribe `refreshedRow` con `updatedAt` nuevo y lo encola → AC3, AC9
 - [x] T27 `Create/Update/DeleteCompraUseCase`: primero la compra, luego `refreshGastado` con la guía resuelta antes (D6); una sola comprobación por `diff`; T10–T13 verdes → AC6, AC8, AC14, AC15, AC16
-- [ ] T28 `ui/forms/compra/CompraFormState`: `quotaPeriod` en `fromGuia`/`fromCompra`, `excedeCupo` con `unitsCounted`; el VM usa `currentPeriod()`; T14 verde → AC8
+- [x] T28 `ui/forms/compra/CompraFormState`: `quotaPeriod` en `fromGuia`/`fromCompra`, `excedeCupo` con `unitsCounted`; el VM usa `currentPeriod()`; T14 verde → AC8
 - [ ] T29 `error_gastado_below_purchases` en `composeResources/values/strings.xml` (es) y `values-en/strings.xml` (D14) → AC7
 - [ ] T30 `ui/forms/guia/GuiaFormState`: `comprasGastado`, `ajusteAnio`, `gastadoError`; `toGuia` con el ajuste; T15–T16 verdes → AC5, AC7, AC9
 - [ ] T31 `GuiaFormViewModel.save` no guarda con `gastadoError` y `onGastado` lo limpia; `GuiaFormScreen.kt` lo muestra bajo «Munición gastada» → AC7
