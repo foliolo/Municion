@@ -360,6 +360,69 @@ de librerías y de AGP (recaptcha, Compose, `@Keep`, `Parcelable`, kotlinx-seria
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10 — converge
+
+Diff: `git diff origin/feature/66-workflows-publicacion...HEAD` (8 commits; base = punta de PR #82, `134f4e3`).
+
+Checks, todos en verde:
+
+- `./scripts/sdd/gradle-signal.sh :shared:ktlintCheck :shared:testAndroidHostTest :androidApp:assembleDebug`
+  (al día); `:shared:testAndroidHostTest --rerun`: 98 tests, 0 fallos.
+- `:androidApp:assembleRelease` (2 min 34 s): corrieron `minifyReleaseWithR8` y
+  `uploadCrashlyticsMappingFileRelease`; APK de 13 072 234 B.
+- `:shared:compileKotlinIosSimulatorArm64` (cambió `shared/build.gradle.kts`).
+- `scripts/r8-guard.sh` (11 rutas, 2 workers) · `scripts/test/r8-guard-test.sh` (8 de 8) ·
+  `ruby -c androidApp/fastlane/Fastfile` · `bundle exec fastlane lanes` sin `CI` (`release_from_tag`,
+  `internal`; ninguna lane ejecutada) · `./scripts/sdd/spec-lint.sh r8-release`.
+
+Evidencia por criterio:
+
+- AC1 — `androidApp/build.gradle.kts:71-74`; `outputs/mapping/release/` tiene `mapping.txt`, `usage.txt`,
+  `configuration.txt` y `resources.txt`.
+- AC2 — `Fastfile:59`, `mapping:` en `upload_apk_draft`, que usan las dos lanes. supply 2.242.0
+  (`uploader.rb:380-385`) sube el mapping por cada version code de APK subido; su `verify_block` exige que el
+  fichero exista. Subida real sin comprobar (ver *Excepciones*).
+- AC3 — `uploadCrashlyticsMappingFileRelease` corre tras `assembleRelease` sin configurar nada (D5 no hizo
+  falta). En CI también: `deploy-android.yml:71-74` restaura `google-services.json`.
+- AC4 — `shared/consumer-rules.pro:10` llega a `configuration.txt`, en la sección «Local project :::shared
+  (… `exportAndroidMainConsumerProguardFiles` …)»; guard en verde; `seeds.txt` conserva `INSTANCE` o
+  `Companion` y `serializer()` de las 11 rutas. El guard también lee bien el `NavRoutes.kt` de #71
+  (`fix/ui-sync-y-navegacion`, con `RouteClass` y `screenRoutes`): 11 rutas, OK.
+- AC5 — guard en verde (workers); las claves de `FirebaseDtos.kt` salen como literales en los `classes*.dex`;
+  `MunicionDatabase_Impl` sin renombrar. Toda clase que el manifest fusionado nombra en un `meta-data`
+  (registrars de Firebase, inicializadores de `androidx.startup`, `CredentialProviderPlayServicesImpl`)
+  conserva su nombre en el mapping: lo que protegían las reglas de paquete de Firebase y GMS lo cubren las
+  reglas de cada librería.
+- AC6 — `androidApp/proguard-rules.pro` queda con una regla (`-keepattributes SourceFile,LineNumberTable`, con
+  su motivo) y `shared/consumer-rules.pro` con una `-keepnames` acotada a `Route`. Lo borrado está cubierto:
+  `kotlinx-serialization-core-jvm` 1.13.0 trae un superconjunto de las reglas quitadas, y `Signature`,
+  `InnerClasses` y `EnclosingMethod` los conserva `proguard-android-optimize.txt` (`configuration.txt:14-20`).
+- AC7 — `Fastfile:40` borra APK y mapping; `Fastfile:51` llama al guard tras comprobar el APK, antes de
+  cualquier subida y también en el ensayo. `sh` con argumentos separados (sin shell); una salida distinta de
+  0 para la lane. Gradle regenera el `mapping.txt` borrado: lo escribe `mergeReleaseComposeMapping`, no
+  `minifyReleaseWithR8`, y puede salir `UP-TO-DATE` o `FROM-CACHE` con la fecha antigua del fichero; tras
+  borrarlo volvió idéntico.
+- AC8 — sin comprobar (ver *Excepciones*).
+- AC9 — 33,11 MB → 13,07 MB (ADR-0008); el build de converge da 13 072 234 B.
+
+Revisión de diseño:
+
+- R1 hecho como se aprobó; D1-D7 respetadas. El índice de ADR pasa 0002 y 0003 a «aceptada»: lo regenera
+  `new-adr.sh` a partir de los ficheros, que ya lo decían.
+- Hallazgo 1 (debería): `scripts/test/r8-guard-test.sh` no corre en CI y depende de las fuentes reales. Con
+  una ruta nueva en `NavRoutes.kt` (probado con `Calendario` en un checkout falso), el guard la busca en
+  `intact.txt` y el caso «intact mapping passes» se pone en rojo; sin CI nadie lo ve y el test se pudre.
+  Tareas T30 (desacoplar) y T31 (paso en `build.yml`). T31 añade `.github/workflows/build.yml` a las áreas
+  afectadas; `plan.md` está en su presupuesto (150 líneas), así que queda anotado aquí (no material).
+- Hallazgo 2 (estaría bien): el parser del guard ignora una ruta declarada en una sola línea con su
+  anotación (`@Serializable data object X : Route`): probado, lee 11 y da OK. Hoy no hay ninguna así, la
+  consumer rule la protegería igual y la parte de rutas se retira tras #71. Sin tarea.
+- Hallazgo 3 (estaría bien): el comentario de `/tmp/` en `.gitignore` cita «guard fixtures», que ya viven en
+  `scripts/test/r8-guard/fixtures/`. Sin tarea.
+- Riesgo: `mapping.txt` pesa 127,6 MB y supply lo sube con `timeout` de 300 s por defecto; el límite de la
+  API (`edits.deobfuscationfiles.upload`) es 2 GB. Con una subida lenta en local, `SUPPLY_TIMEOUT`.
+- Estado: `tasks.md` pasa a `en-curso` (T30 y T31 abiertas); spec y plan siguen en `implementado`.
+
 ## Excepciones
 
 - 2026-12-10 — AC8 (regresión en dispositivo real) no aprobada este sprint. Checklist en `plan.md`, sección

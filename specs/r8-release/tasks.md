@@ -1,7 +1,7 @@
 # Tareas — R8 en la build de release de Android
 
 - Spec: `specs/r8-release/spec.md` · Plan: `specs/r8-release/plan.md` · Log: `specs/r8-release/journal.md`
-- Estado: `implementado`
+- Estado: `en-curso`
 
 Ordenadas por dependencia. Builds de release aprobados; dispositivo no. Gradle con `./scripts/sdd/gradle-signal.sh`
 salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
@@ -52,6 +52,8 @@ salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
 - [x] T27 ADR con `scripts/sdd/new-adr.sh` (D1, D2, D4), numerado tras el último rebase
 - [ ] T28 Regresión en dispositivo (necesita aprobación, no concedida): checklist del plan al PR como No comprobado, con la subida real de AC2 → AC8
 - [x] T29 `./scripts/sdd/spec-lint.sh r8-release` en verde; `Estado:` de los cuatro documentos al día
+- [ ] T30 `r8-guard-test.sh`: casos de mapping sobre el checkout falso con fuentes propias en `fixtures/`; uno nuevo, fuentes reales y mapping vacío, exige leer rutas y workers → AC7
+- [ ] T31 Paso `scripts/test/r8-guard-test.sh` en el job `ktlint` de `.github/workflows/build.yml` (sin build ni secretos), tras T30 → AC7
 
 ---
 Presupuesto: 60 líneas, una línea por tarea. Esto es una checklist, no un log: la narrativa va a
