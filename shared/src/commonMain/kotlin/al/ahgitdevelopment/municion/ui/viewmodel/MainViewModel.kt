@@ -6,6 +6,7 @@ import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,10 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- * Drives data sync from the main screen. Ads gating ([showAds]) is wired to RevenueCat in
- * phase 7; until then ads are shown by default.
- */
+/** Drives data sync from the main screen and whether ads are shown ([showAds]). */
 class MainViewModel(
     private val syncDataUseCase: SyncDataUseCase,
     private val currentUserId: CurrentUserIdProvider,
@@ -29,10 +27,7 @@ class MainViewModel(
 
     /** Show ads unless the user has the remove-ads entitlement. The native ad pool gates itself
      * inside [al.ahgitdevelopment.municion.ads.NativeAdManager] implementations. */
-    val showAds: StateFlow<Boolean> =
-        removeAdsManager.hasRemovedAds
-            .map { !it }
-            .stateIn(viewModelScope, SharingStarted.Lazily, true)
+    val showAds: StateFlow<Boolean> = showAdsOf(removeAdsManager.hasRemovedAds, viewModelScope)
 
     val userId: String? get() = currentUserId.currentUserId()
 
@@ -85,3 +80,13 @@ class MainViewModel(
         ) : SyncState()
     }
 }
+
+/**
+ * Whether to show ads: not with the remove-ads purchase. Seeded from the purchase already known (the
+ * cached one at launch), not from "show": a default of `true` drew the banner slot for a frame to
+ * users who bought the purchase.
+ */
+fun showAdsOf(
+    hasRemovedAds: StateFlow<Boolean>,
+    scope: CoroutineScope,
+): StateFlow<Boolean> = hasRemovedAds.map { !it }.stateIn(scope, SharingStarted.Eagerly, !hasRemovedAds.value)
