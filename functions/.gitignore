@@ -1,3 +1,6 @@
 node_modules/
 lib/
 *.log
+# Secrets the Functions emulator reads locally (never commit them).
+.secret.local
+*.local

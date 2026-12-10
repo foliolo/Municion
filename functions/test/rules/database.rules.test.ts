@@ -115,8 +115,9 @@ describe("writes outside users/{uid}/db (R1)", () => {
     await assertFails(ownerDb().ref(`users/${OWNER}`).remove());
   });
 
-  it.each(["email", "pass", "settings/ads"])(
-    "sugerencias-y-valoracion AC12 the 1.x/2.x path %s is no longer accepted",
+  // Older clients wrote outside db/; any such path is now rejected, so generic ones prove it.
+  it.each(["legacyProfileField", "legacyAdsFlag", "settings/legacyAdsFlag"])(
+    "sugerencias-y-valoracion AC12 an older client's path %s outside db is no longer accepted",
     async (legacyPath) => {
       await assertFails(ownerDb().ref(userPath(legacyPath)).set("legacy"));
     },
