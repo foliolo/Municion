@@ -1,7 +1,7 @@
 # Tareas — iOS guarda deleted como booleano
 
 - Spec: `specs/deleted-booleano/spec.md` · Plan: `specs/deleted-booleano/plan.md` · Log: `specs/deleted-booleano/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Tests primero, en `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/`; checks con `./scripts/sdd/gradle-signal.sh`.
 Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no aprobado, «No comprobado» en el PR.
@@ -46,10 +46,10 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T31 `IosSyncScheduler.drainNow` (iosMain): `drainUntilIdle` bajo `Mutex.withLock`, un drenado a la vez; compila iOS → AC8
 
 ## Fase 5 — Validación
-- [ ] T32 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
-- [ ] T33 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
-- [ ] T34 Enlaza el framework de release: `:shared:linkReleaseFrameworkIosArm64 -PappBuildType=release` (aprobado este sprint)
-- [ ] T35 Sin UI: el diff no toca `composeResources/` ni añade composables (sin strings ni `@Preview`); sin código de solo-QA (App Store 5.6)
-- [ ] T36 Cada AC1–AC11 tiene un test cuyo nombre en backticks lo cita
-- [ ] T37 ADR con `./scripts/sdd/new-adr.sh`: booleanos nativos hacia RTDB por serializador de campo sobre API interna de GitLive (D1–D3)
-- [ ] T38 Texto del issue de seguimiento en `journal.md`, sección «Issue de seguimiento»: exigir true/false cuando no queden iPhones 4.1.0 y AC2 esté verificado; redacción funcional, sin detalles de seguridad
+- [x] T32 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
+- [x] T33 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
+- [x] T34 Enlaza el framework de release: `:shared:linkReleaseFrameworkIosArm64 -PappBuildType=release` (aprobado este sprint)
+- [x] T35 Sin UI: el diff no toca `composeResources/` ni añade composables (sin strings ni `@Preview`); sin código de solo-QA (App Store 5.6)
+- [x] T36 Cada AC1–AC11 tiene un test cuyo nombre en backticks lo cita
+- [x] T37 ADR con `./scripts/sdd/new-adr.sh`: booleanos nativos hacia RTDB por serializador de campo sobre API interna de GitLive (D1–D3)
+- [x] T38 Texto del issue de seguimiento en `journal.md`, sección «Issue de seguimiento»: exigir true/false cuando no queden iPhones 4.1.0 y AC2 esté verificado; redacción funcional, sin detalles de seguridad

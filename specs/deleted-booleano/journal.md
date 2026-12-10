@@ -164,6 +164,37 @@ el motivo.>
 - El camino iOS de lectura (`appleMain/_decoders.kt`, `NSNumber`) no se prueba en el host; engram #594 y el código de
   GitLive dicen que `decodeBoolean` recibe un `Number` también allí.
 
+### 2026-12-10 — implement: escritura, resubida y drenado (T6–T31)
+
+- R1 en commit propio (`refactor(sync): extract the outbox upserts port`), con `SyncOutboxEnqueuerTest` de
+  caracterización verde antes y después.
+- `SpecialValueSerializer(...)` sin tipo explícito infiere `T = Nothing` por la lambda de `fromNativeValue` que lanza;
+  hace falta `SpecialValueSerializer<Boolean>(...)`.
+- El serializador se llama `NativeBooleanSerializer(serialName, toNative)` (abierto) y `RtdbBooleanSerializer` es el
+  `object` que le pasa `::rtdbBoolean`: así el test de AC2 usa un mapeo a un marcador y comprueba que el valor nativo
+  llega al mapa de GitLive, cosa que con `rtdbBoolean` en el host (un `Boolean`) no se distingue de `encodeBoolean`.
+- En el host, T12 (el `encode` de GitLive deja `rtdbBoolean(deleted)`) y T14 (payloads de 4.1.0) son verdes antes y
+  después: en Android `rtdbBoolean` es la identidad. Lo único rojo antes del serializador eran el marcador, el
+  descriptor de los cuatro tipos y el `Json` con el serializador.
+- Esquema de Room sin cambios (sin diff en `shared/schemas/`).
+- `SyncDataUseCase` llama al normalizador entre `resetFailedToRetry()` y `requestImmediateDrain()`, en `try/catch`
+  que relanza `CancellationException` y manda el resto a `crashReporter` (mismo patrón que `SyncOutboxDrainer`).
+- `IosSyncScheduler.drainNow`: `Mutex.withLock { runCatching { drainUntilIdle { drainer.drainOnce() } } }`. Los
+  disparos que llegan durante un drenado esperan su turno; el siguiente encuentra el outbox vacío y sale en un lote.
+- Una vez `compileAndroidHostTest` falló con «Incremental compilation failed: The following FqNames can't be derived
+  from DirtyData.dirtyLookupSymbols» (Kotlin IC); el reintento compiló sin cambios. Fallo del compilador incremental,
+  no del código.
+
+### 2026-12-10 — implement: checks
+
+- `:shared:ktlintCheck` verde; `:shared:testAndroidHostTest` verde (120 tests, 0 fallos; base 98).
+- `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug` verdes.
+- `:shared:linkReleaseFrameworkIosArm64 -PappBuildType=release` verde (5 min 44 s).
+- Sin cambios en `composeResources/`, sin composables nuevos, sin código de solo-QA (`platformWroteNumericDeleted` es
+  una constante por plataforma en compilación).
+- ADR: el script `new-adr.sh` numera solo (habría dado 0004, ocupado por otra rama del sprint); la 0006 se creó a mano
+  con la plantilla y su fila se añadió a `docs/decisions/README.md`.
+
 ## Deuda de diseño
 
 ### <YYYY-MM-DD> — <título corto>
@@ -218,6 +249,14 @@ checks de dispositivo que el usuario no aprobó, con el comando exacto.>
 - `spec-lint` no se ejecutó en define: este agente no tiene shell. Presupuestos contados a mano (spec 59, plan 148,
   evaluación de diseño 14).
 
+### 2026-12-10 — implement
+
+- AC2 en dispositivo sigue sin comprobar (no aprobado): guardar y borrar una tirada desde el simulador de iOS y leer
+  `users/{uid}/db/tiradas/{syncId}/deleted` en la consola de Firebase; debe salir `true`/`false`. Es la única prueba
+  de A1.
+- AC4 (resubida) y AC8 (drenado completo) en iOS real: sin comprobar en dispositivo; cubiertos por tests de
+  commonTest y por la compilación de iosMain.
+
 ## Gate define — 2026-12-10
 
 Pre-aprobado en la planificación del sprint (2026-12-10): spec y plan en `aprobado`, sin parada. Decisiones del
@@ -232,3 +271,25 @@ sprint aplicadas: criterio 5 aplazado; AC2 sin simulador; AC4 desde la app, sin 
 - T6 (caracterización de R1) fija también la escritura de AC10; T14 fija la lectura de un payload de 4.1.0.
 - `spec-lint` no se ejecutó: este agente no tiene shell. Presupuesto y trazabilidad contados a mano (55 líneas;
   AC1–AC11 y R1 con tarea; sin marcadores de plantilla).
+
+## Issue de seguimiento
+
+Texto para el issue que abre el orquestador al abrir el PR (redacción funcional):
+
+> **Título:** Exigir true/false en la marca de borrado cuando todos los iPhone usen la versión corregida
+>
+> Tras #76, iOS envía la marca de borrado de licencias, guías, compras y tiradas como true/false, como Android, y cada
+> iPhone corrige una vez sus registros al sincronizar. La base remota todavía acepta también 0 y 1 para no rechazar los
+> cambios de los iPhone que sigan con la 4.1.0.
+>
+> Cuándo hacerlo:
+> - Se ha comprobado en un iPhone (o en el simulador) con la versión corregida que, al guardar y al borrar un registro,
+>   la base remota guarda la marca como true/false y no como 1/0.
+> - Ya no quedan usuarios de iOS con la 4.1.0 (según las estadísticas de versiones de App Store Connect).
+>
+> Qué hacer:
+> - Que la base remota acepte solo true/false (o ausente) en la marca de borrado de los cuatro tipos de registro.
+> - Desplegarlo y comprobar que guardar y borrar sigue funcionando en Android y en iOS.
+>
+> Si la comprobación en iPhone muestra que sigue llegando 1/0, no endurecer: hay que revisar el arreglo antes (plan B en
+> `docs/decisions/0006-booleanos-nativos-hacia-rtdb-por-serializador-de-campo.md`).
