@@ -1,0 +1,199 @@
+# Journal — Sugerencias desde la app y valorar la app
+
+Log de solo-añadir de esta feature. Nada aquí es normativo: lo son el spec, el plan y las tareas. Aquí
+vive todo lo que si no los inflaría, para que sigan siendo baratos de releer. Los agentes lo leen por
+secciones, nunca entero.
+
+Añade las entradas al final de su sección. Nunca reescribas ni borres una anterior: táchala si resultó
+ser incorrecta y di por qué.
+
+## Descubrimiento
+
+### 2026-12-10 — define
+
+Fuente normativa: issue #75 (AC1–AC11) más las decisiones del propietario del 2026-12-10 (SMTP de Workspace, registro
+del dominio en Apple, retención, enlaces de tienda, `PlatformInfo`, despliegues y dispositivo fuera del alcance de los
+agentes, trigger de 2.ª gen, límite de 1/min, sin cola sin conexión). El spec añade AC12 (sync sin cambios, por R1) y
+AC13 (cuenta anónima).
+
+#### Ficheros y puntos de inserción
+
+- `ui/settings/AccountSettingsScreen.kt`: `AccountSettingsContent` 103-191 (recibe `navController`; `LocalUriHandler`
+  116; `onPrivacyPolicy` 178-184 captura `IllegalArgumentException`); `SettingsScreenContent` 193-272 con ProfileHeader,
+  Premium, Privacidad y Cuenta (11 parámetros); `PRIVACY_POLICY_URL` 274; `SettingsSection` 370-386; `SettingsRow`
+  388-410 (icono con `contentDescription = null`, la etiqueta la da el texto); previews 502-595. Comentario 437-438:
+  `TextFieldState` porque `value`/`onValueChange` desordenaba el texto en iOS.
+- `ui/viewmodel/AccountSettingsViewModel.kt`: mensajes como `StringResource` (`purchaseMessage`, `deleteMessage`) que la
+  pantalla resuelve con `getString` → patrón de D7. `AccountInfo.email` es `null` en anónimos.
+- `ui/navigation/NavRoutes.kt`: `Route`, `RouteClass`, `screenRoutes` 74-87. `MunicionNavHost.kt`: formularios 67-102.
+- `ui/main/ScreenChrome.kt`: `formScreens` 30; `chromeFor` da barra y FAB (si hay `hasSaveCallback`) a todo lo que no es
+  auth ni lista → `FeedbackForm` no necesita rama nueva. `MunicionTopBar.kt`: `isFormScreen` 71, `getFormTitle` 159-167.
+  `MunicionFAB.kt`: `SaveFAB` con `cd_save` 63-68. `MainScreen.kt`: `formSaveCallback` 70, `onFormSaved` 197-201
+  (`popBackStack` y snackbar en el scope de `MainScreen`, que sobrevive al formulario).
+- La guardia `ScreenRoutesTest` de PR-B (D11 de barra-sync-y-navegacion) aún no está en esta rama; `ScreenChromeTest`
+  80-95 monta su propia lista de 11 rutas, así que añadir `FeedbackForm` no lo rompe.
+- Formularios: `ui/forms/tirada/TiradaFormScreen.kt` 32-62 (`DisposableEffect` + `LaunchedEffect`);
+  `TiradaFormViewModel.kt` con textos literales; `ui/forms/FormUiState.kt` lleva `String`.
+- DI: `di/Modules.kt` (`dataModule` 67-111, `presentationModule` 122-137); `expect val platformModule`
+  (`di/PlatformModule.kt`), actuals en `PlatformModule.android.kt` (usa `androidContext()`) y `PlatformModule.ios.kt`.
+  Patrón de port de plataforma: `platform/CalendarManager.kt` con `AndroidCalendarManager`/`IosCalendarManager`.
+- `Platform.kt` + `Platform.android.kt` + `Platform.ios.kt`: plantilla; `getPlatform()` sin llamadores (grep en `.kt` y
+  `.swift`).
+- `firebase/CurrentUserIdProvider.kt` (fun interface); `commonTest/fakes/FakeCrashReporter.kt`.
+- `data/sync/MunicionRtdbDatasource.kt`: la única escritura del cliente 4.x es
+  `users/$uid/db/{licencias,guias,compras,tiradas}/{syncId}` con `setValue`. Nada escribe `_meta` en 4.x. Sin
+  `setPersistenceEnabled` en el código.
+- `shared/build.gradle.kts:151`: `androidx.core.ktx` en androidMain → `PackageInfoCompat.getLongVersionCode`.
+- Textos: `composeResources/values/strings.xml` = español (por defecto), `values-en/strings.xml` = inglés;
+  `settings_section_*` en 328-330 (es) y 316-318 (en).
+- `firebase.json`: solo `database` y `storage`; sin `.firebaserc` (siempre `--project municion-95caa`). Instancia RTDB
+  por defecto `municion-95caa` en us-central1.
+- `docs/privacy_policy.md`: es §2 a–g, §3 encargados (l. 45), §5 conservación (l. 57); en §3 (l. 130), §5 (l. 142).
+- `.github/workflows/build.yml`: jobs `ktlint`, `android`, `ios`; ninguno de Node.
+
+#### Reglas: herencia y rutas de escritura
+
+- Hoy `users/$uid` tiene `.read` y `.write` (`database.rules.json:11-12`). En RTDB un permiso concedido en un padre no
+  lo revoca ningún hijo, y `.validate` no se evalúa en borrados: con ese `.write`, el cliente podría editar o borrar
+  `feedback` y borrar `feedbackMeta/lastAt` para saltarse el límite. De ahí R1.
+- Escrituras bajo `users/$uid`: 4.x solo `db/…`; 3.3 `db/…` y `db/_meta/format_version` (`SYNC_REDESIGN.md` §4.7);
+  3.2.x y anteriores sin verificar. `internal-docs/firebase_rules_deploy.md` dice que las reglas phase-1 no rompen a los
+  escritores 3.2.x y solo definen hijos de `db`, lo que apunta a `db/…`, pero hay que comprobarlo con git (`v3.3.0` y
+  tags anteriores) antes de tocar las reglas.
+- La extensión `delete-user-data` y la función usan Admin SDK: las reglas no les afectan.
+- Una actualización multiruta se valida sobre el estado final: en `feedback/$id`, `newData` ya ve el `lastAt` nuevo. Las
+  claves hoja (`feedback/$key/type`…) pasan por el `.write` de `$id`, cuyo `data` aún no existe.
+- Un `lastAt` suelto, sin mensaje, se permite: solo bloquea al propio usuario un minuto.
+- Forma propuesta para implement:
+
+```json
+"users": { "$uid": {
+  ".read": "auth != null && auth.uid === $uid",
+  "db": { ".write": "auth != null && auth.uid === $uid", "…": "validaciones actuales sin cambios" },
+  "feedback": {
+    ".indexOn": ["createdAt"],
+    "$id": {
+      ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+      ".validate": "newData.hasChildren(['type','message','createdAt','locale']) && newData.parent().parent().child('feedbackMeta/lastAt').val() === now",
+      "type":      { ".validate": "newData.isString() && (newData.val() === 'suggestion' || newData.val() === 'bug' || newData.val() === 'other')" },
+      "message":   { ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 2000" },
+      "createdAt": { ".validate": "newData.val() === now" },
+      "platform":  { ".validate": "newData.isString() && (newData.val() === 'android' || newData.val() === 'ios')" },
+      "appVersion|appBuild|osVersion|deviceModel|locale": "isString y longitud 1–64, cada uno por separado",
+      "$other":    { ".validate": false }
+    }
+  },
+  "feedbackMeta": { "lastAt": {
+    ".write": "auth != null && auth.uid === $uid && newData.exists()",
+    ".validate": "newData.val() === now && (!data.exists() || data.val() < now - 60000)"
+  } }
+} }
+```
+
+- Tests del emulador: el `now` es real, así que los 60 s se prueban sembrando `lastAt` con
+  `withSecurityRulesDisabled` (hace 61 s → se permite; hace 10 s → se rechaza).
+
+#### GitLive 2.4.0 (fuentes del tag v2.4.0 en GitHub)
+
+- `DatabaseReference.updateChildren(update: Map<String, Any?>, buildSettings)`, `push()`, `key` y
+  `ServerValue.TIMESTAMP` (`@Serializable(with = ServerValueSerializer)`) existen. El README codifica mapas con valores
+  mixtos; un `ServerValue` dentro del mapa no está comprobado → sondeo en androidHostTest.
+- Android `setValueEncoded`/`updateEncodedChildren`: `if (persistenceEnabled) await() else awaitWhileOnline(database)`.
+  `awaitWhileOnline` compite la tarea con `.info/connected` (debounce 2 s) y lanza `DatabaseException` si sigue sin red;
+  la escritura nativa queda en la cola del SDK y sale al reconectar si el proceso vive. La fuente de iOS dio 404: se
+  asume igual. Es lo que retiene GitLive en 2.4.0 (`gradle/libs.versions.toml:53-56`).
+- El SDK cierra la conexión ociosa y `.info/connected` es local: como comprobación previa daría «sin red» en falso (D9).
+- engram #594: en iOS un `Boolean` se guarda como 0/1 → solo cadenas (D10). engram #605: `FirebaseDatabase` no se puede
+  construir en tests → el ViewModel depende del port `FeedbackRepository`.
+
+#### Función y correo
+
+- Cloud Run functions: `nodejs20` deprecado el 2026-04-30 y retirado el 2026-10-30; `nodejs22` hasta 2027-04-30;
+  `nodejs24` (2.ª gen) hasta 2028-04-30 → `engines.node "24"`. Local: Node 20.19.5, firebase-tools 15.18.0, Java 21.
+- Docs de triggers de RTDB: la región de la función debe coincidir con la de la instancia → `us-central1`.
+- `functions/`: `package.json` (`firebase-admin`, `firebase-functions`, `nodemailer`; dev `typescript`, `vitest`,
+  `@firebase/rules-unit-testing`, `firebase`, `@types/nodemailer`; versiones a comprobar en npm al implementar),
+  `tsconfig.json`, `.gitignore` (`lib/`, `node_modules/`), `src/{index,handleFeedback,feedbackMail}.ts`,
+  `test/{feedbackMail,handleFeedback}.test.ts`, `test/rules/database.rules.test.ts` (lee `../database.rules.json`).
+- Correo: From `"Tu Armería" <SMTP_USER>`, To `admin@apptolast.com`, Reply-To del usuario si existe. Asunto
+  `[Tu Armería] {Sugerencia|Error|Otro}` y, con datos técnicos, ` · {appVersion} ({Android|iOS})`. Cuerpo: tipo, fecha
+  en Europe/Madrid, uid, correo o «sin correo (cuenta anónima)», idioma, mensaje, datos técnicos o «no incluidos», id.
+- Tope: `ref("users/{uid}/feedback").orderByChild("createdAt").startAt(createdAt - 86_400_000)` → `numChildren()`;
+  envía si es 10 o menos. Reintentos desactivados: el mensaje se queda en RTDB y el error en el log.
+- Workspace: la contraseña de aplicación exige verificación en dos pasos en esa cuenta; el límite diario de envío queda
+  muy por encima del volumen esperado.
+
+#### Enlaces de tienda (D5)
+
+- Android, en orden: `market://details?id=al.ahgitdevelopment.municion`, luego
+  `https://play.google.com/store/apps/details?id=al.ahgitdevelopment.municion`. En Android, `LocalUriHandler.openUri`
+  convierte `ActivityNotFoundException` en `IllegalArgumentException` (la captura ya existente de la política de
+  privacidad se apoya en eso); `startActivity` no necesita `<queries>`.
+- iOS: `https://apps.apple.com/app/id6778791673?action=write-review` (siempre abre App Store o Safari).
+- Sin Play In-App Review ni `SKStoreReviewController` desde un botón: ambas tiendas piden no hacerlo.
+
+#### Pasos del propietario (lista del PR)
+
+1. `firebase functions:secrets:set SMTP_USER` y `SMTP_PASSWORD` con `--project municion-95caa`.
+2. Copia de las reglas desplegadas (`firebase database:get /.settings/rules --project municion-95caa`); desplegar
+   reglas y función; publicar la app después.
+3. Apple Developer → Sign in with Apple for Email Communication: registrar `admin@apptolast.com` o el dominio.
+4. Etiquetas de privacidad de App Store Connect y seguridad de los datos de Play Console (mensajes de soporte,
+   diagnóstico).
+5. Envío real en Android e iOS y correo recibido (AC6, AC9): requiere su aprobación para el dispositivo.
+
+#### ADR 0005 (esquema para implement)
+
+Contexto: sin canal de contacto y repositorio público. Decisión: mensajes en `users/{uid}/feedback` (create-only) y
+función de 2.ª gen con SMTP de Workspace (D1–D3, R1). Alternativas: `mailto:` desde el cliente (depende de una app de
+correo y no deja registro), servicio transaccional, Firestore, contador para el tope. Consecuencias: cambia el modelo de
+permisos bajo `users/$uid`; retención (Q3); pasos manuales; primer backend de servidor del proyecto.
+
+## Hallazgos
+
+### <YYYY-MM-DD> — <título corto>
+
+<Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
+el motivo.>
+
+## Deuda de diseño
+
+### 2026-12-10 — `FormUiState` lleva texto literal
+
+`ui/forms/FormUiState.kt` transporta `String` y los cuatro formularios escriben mensajes en español en el ViewModel. El
+formulario de sugerencias usa su propio estado con `StringResource` (D7). Disparador: #64 (externalizar textos); entonces
+`FormUiState` puede pasar a `StringResource` y absorber `FeedbackUiState`.
+
+### 2026-12-10 — Una ruta de formulario nueva toca cuatro sitios
+
+`screenRoutes` (`NavRoutes.kt`), `formScreens` (`ScreenChrome.kt`), `getFormTitle` (`MunicionTopBar.kt`) y el
+`composable` del NavHost. Esperó porque es el diseño recién aprobado de PR-B. Disparador: la próxima ruta de formulario;
+candidato a derivar clase de pantalla y título de la propia ruta.
+
+### 2026-12-10 — `SettingsScreenContent` llega a 13 parámetros
+
+Dos lambdas más (`onSendFeedback`, `onRateApp`). Disparador: la próxima fila de Ajustes; agrupar las acciones en un
+objeto.
+
+## Cambios tras la aprobación
+
+### <YYYY-MM-DD> — <qué cambió>
+
+<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+## Hallazgos de converge
+
+### <YYYY-MM-DD>
+
+<Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
+checks y qué huecos se añadieron a `tasks.md`.>
+
+## Excepciones
+
+### 2026-12-10 — define
+
+- Dispositivo no aprobado (decisión del propietario): envío real en Android e iOS con el correo recibido (AC6),
+  «Valorar la app» en ambas tiendas (AC9) y lector de pantalla (AC10). Lo desbloquea su aprobación para cada ejecución
+  (skill `verify-on-device`).
+- Despliegues fuera del alcance de los agentes: reglas, secretos y función los hace el propietario (D12). Hasta entonces,
+  AC6 y AC7 en producción quedan No comprobados; los cubren los tests locales y el emulador `demo-municion`.
