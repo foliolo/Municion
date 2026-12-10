@@ -27,9 +27,9 @@ Tests con prefijo `#89 ACn` o `#89 Rn`; los 15 tests actuales de `LicenseReminde
 - [ ] T11 `LicenseRemindersTest`: `#89 AC5` notas = descripción + `\n[tuarmeria:s-1]`; es el test dorado de D7 → AC5
 - [ ] T12 `LicenseRemindersTest`: `#89 AC1` crear con títulos en español, editar y borrar en inglés; solo quedan los avisos nuevos → AC1
 - [ ] T13 `LicenseRemindersTest`: `#89 AC2` avisos sin marcador y con título en español se borran con títulos en inglés → AC2
-- [ ] T14 `LicenseRemindersTest`: `#89 AC3` sin acceso, un calendario con avisos queda idéntico tras editar y borrar (verde hoy) → AC3
-- [ ] T15 `LicenseRemindersTest`: `#89 AC6` un evento del usuario y los avisos de otra licencia, el mismo día, siguen (verde hoy) → AC6
-- [ ] T16 `LicenseRemindersTest`: `#89 AC7` con `syncId`, dos avisos a las 9:00, días 0 y −30, títulos actuales (verde hoy) → AC7
+- [x] T14 `LicenseRemindersTest`: `#89 AC3` sin acceso, un calendario con avisos queda idéntico tras editar y borrar (verde hoy) → AC3
+- [x] T15 `LicenseRemindersTest`: `#89 AC6` un evento del usuario y los avisos de otra licencia, el mismo día, siguen (verde hoy) → AC6
+- [x] T16 `LicenseRemindersTest`: `#89 AC7` con `syncId`, dos avisos a las 9:00, días 0 y −30, títulos actuales (verde hoy) → AC7
 - [ ] T17 `CalendarReminderTest`: `#89 AC4` `reminderDeleteSelection` con marcador (LIKE o notas exactas) y sin él (solo notas exactas) → AC4
 - [ ] T18 `CalendarReminderTest`: `#89 AC4` el argumento de LIKE escapa `%`, `_` y `\` con `\` (D5) → AC4
 
