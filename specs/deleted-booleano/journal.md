@@ -1,0 +1,202 @@
+# Journal — iOS guarda deleted como booleano
+
+Log de solo-añadir de esta feature. Nada aquí es normativo: lo son el spec, el plan y las tareas. Aquí
+vive todo lo que si no los inflaría, para que sigan siendo baratos de releer. Los agentes lo leen por
+secciones, nunca entero.
+
+Añade las entradas al final de su sección. Nunca reescribas ni borres una anterior: táchala si resultó
+ser incorrecta y di por qué.
+
+## Descubrimiento
+
+### 2026-12-10 — define
+
+Raíz: `shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`.
+
+**Camino de escritura**
+
+- `data/sync/MunicionRtdbDatasource.kt:35-61`: `writeLicencia/Guia/Compra/Tirada` →
+  `collection(uid, col).child(entity.syncId).setValue(entity) { encodeDefaults = true }`. Es la única escritura a RTDB
+  de la app (grep de `setValue(` y `updateChildren(` en `shared/src`).
+- `SyncOutboxEnqueuer` serializa la entidad con `Json { encodeDefaults = true }` en `payload_json`;
+  `SyncOutboxDrainer.process` la decodifica y llama a `write*`. Ningún repositorio escribe en RTDB directamente
+  (`SyncOperation.kt:12-15`).
+- Campos `Boolean` sincronizados: solo `deleted` (`Licencia.kt:74`, `Guia.kt:65`, `Compra.kt:69`, `Tirada.kt:58`;
+  DTOs en `FirebaseDtos.kt:34/60/86/103`, `Boolean? = null`). `AppPurchase.isAcknowledged` no va a RTDB.
+
+**Camino de lectura**
+
+- `MunicionRtdbDatasource.readChildren` (`:77-87`): `valueEvents.first()` y, por hijo,
+  `runCatching { child.value(XDto.serializer()) }.getOrNull()`. Un `null` acaba como `ParseError("InvalidShape")` en
+  el repositorio (p. ej. `GuiaRepository.kt:115-117`).
+- `TolerantParsers.parse*`: `deleted = dto.deleted ?: false` (`:75/:127/:171/:201`). No ve el valor crudo: recibe el
+  DTO ya decodificado por GitLive. Por eso un lector tolerante «en TolerantParsers» no tiene sentido (D2).
+- Merge (`GuiaRepository.syncFromFirebase:104-134`, igual en los otros tres): salta los `syncId` con op pendiente en el
+  outbox; inserta si no hay local o si `remoto.updatedAt > local.updatedAt`. Los tombstones remotos vuelven a entrar
+  aunque se hayan purgado en local (local == null).
+- `SyncDataUseCase.syncFromFirebase`: las cuatro descargas en paralelo, luego `resetFailedToRetry()` y
+  `requestImmediateDrain()`. `MainViewModel.initSync()` la lanza al arrancar con sesión.
+
+**GitLive 2.4.0 (tag v2.4.0 de firebase-kotlin-sdk)**
+
+- `firebase-common-internal/commonMain/encoders.kt`: `FirebaseEncoderImpl.encodeBoolean` guarda el `Boolean` crudo en
+  `value`. `FirebaseCompositeEncoder.encodeSerializableElement` crea un `FirebaseEncoderImpl` hijo, llama a
+  `encodeSerializableValue(serializer, value)` y guarda su `.value` en el mapa. `appleMain/_encoders.kt`: una clase se
+  codifica como `mutableMapOf<Any?, Any?>()`.
+- `Polymorphic.kt`: `encodePolymorphically` llama directamente a `serializer.serialize(this, value)` si el serializador
+  no es polimórfico → un serializador propio recibe el `FirebaseEncoderImpl`.
+- `serializers.kt`: `public class SpecialValueSerializer<T>(serialName, toNativeValue, fromNativeValue)`; `serialize`
+  hace `encoder.value = toNativeValue(value)` si el encoder es `FirebaseEncoderImpl` y lanza en otro caso. Su
+  descriptor es de clase → no se puede poner directamente en el campo (el `Json` del outbox lanzaría); de ahí el
+  serializador propio que delega solo con el encoder de GitLive.
+- `dev.gitlive.firebase.FirebaseEncoder` (firebase-common, dependencia directa) es público y sin miembros propios;
+  `FirebaseEncoderImpl` es `@PublishedApi internal`.
+- `firebase-database/appleMain/database.kt`: `setValueEncoded(encodedValue)` →
+  `ios.await(persistenceEnabled) { setValue(encodedValue, it) }`, sin convertir a tipos de Foundation. La espera usa
+  `awaitWhileOnline` (lanza si `.info/connected` pasa a false). `DatabaseReference.ios` es público.
+- `decoders.kt`: `decodeBoolean(value)` = `is Boolean -> value; is Number -> value.toInt() != 0; is String ->
+  value.toBoolean()`. `decodeInt`/`decodeLong` lanzan si reciben un Boolean. Leer 0/1 ya funciona (engram #594).
+- `encode(strategy, value, buildSettings)` y `decode(strategy, value)` son públicos en `dev.gitlive.firebase.internal`.
+- `firebase-common-internal` llega solo como dependencia de runtime (en el `.module` de 2.8.0 de la caché de Gradle
+  aparece en `releaseRuntimeElements`, no en `releaseApiElements`; 2.4.0 no está en la caché local). Para compilar
+  contra `SpecialValueSerializer`, `encode` y `decode` hay que declararlo (D3).
+- `androidMain/_encoders.kt` y `_decoders.kt`: solo kotlinx.serialization + stdlib → `encode`/`decode` corren en
+  `testAndroidHostTest` sin Firebase.
+
+**Por qué iOS guarda 0/1 (razonamiento; no verificado en dispositivo)**
+
+- K/N entrega un `Boolean` de Kotlin que viaja dentro de un mapa como `KotlinBoolean` (subclase de `NSNumber`), no
+  como el singleton `__NSCFBoolean`.
+- Firebase iOS solo envía `true/false` para el CFBoolean; cualquier otro `NSNumber` sale como número → 0/1.
+- `NSNumber.numberWithBool(...)` devuelve el singleton CFBoolean; con tipo estático `NSNumber`, K/N lo guarda como
+  objeto Objective-C y al cruzar el puente de vuelta entrega el mismo objeto. Base de A1.
+- En contra de A1: un hilo del Slack de Kotlin
+  (https://slack-chats.kotlinlang.org/t/13706667/hi-is-there-anyone-using-firebase-realtime-database-from-kot)
+  cuenta 0/1 desde K/N «haga lo que haga», también con `NSNumber.numberWithBool()`, sin solución publicada. No se pudo
+  leer entero (HTTP 429). Por eso A1 es el riesgo principal y la verificación en dispositivo es requisito antes de
+  endurecer reglas.
+
+**Outbox y drenado**
+
+- `SyncOutboxDrainer.drainOnce`: empieza con `resetInFlight()`, toma un lote de 50 (`SyncOutboxConfig.BATCH_SIZE`),
+  `hasMore = failed > 0 || batch.size == 50`.
+- Android (`SyncOutboxWorker.doWork`): si `hasMore`, encola otro one-shot único (`ExistingWorkPolicy.KEEP`) →
+  encadena lotes, de uno en uno.
+- iOS (`IosSyncScheduler`): `drainNow()` = `scope.launch { runCatching { drainer.drainOnce() } }` al arrancar, al volver
+  a primer plano y tras cada escritura. Un solo lote por disparo y sin exclusión mutua. Con más de 50 ops, el resto
+  espera a otro disparo; mientras, esos registros no se descargan (op pendiente) y luego se suben encima de lo remoto.
+- `SyncOperationDao.enqueueCoalescing`: un UPSERT pendiente del mismo `syncId` se reemplaza en vez de duplicarse.
+
+**Marca de «hecho»**
+
+- `db/_meta/format_version` solo aparece en `database.rules.json:15-19` (número, no decreciente) y en
+  `internal-docs/SYNC_REDESIGN.md`; el código 4.x no lo lee ni lo escribe.
+- `Settings()` (multiplatform-settings no-arg) es `single` en `di/Modules.kt:87`; hoy lo usa
+  `RevenueCatRemoveAdsManager`. `ClearLocalDataUseCase` (cierre de sesión) borra Room pero no `Settings` → la marca
+  lleva el `userId`.
+
+**Datos heredados e incompletos**
+
+- `TolerantParsers` rellena huecos (`"Sin marca"`, `"0000"`, `"N/A"`, `"01/01/2000"`, `edad 18`, `cupo ≥ 1`,
+  `peso ≥ 1`) y marca `degraded`/`lost`. La calidad se recalcula al leer a partir de los campos, no de
+  `dto.dataQuality`. Resubir un incompleto escribiría los rellenos y en otros dispositivos se vería como `ok` (dejaría
+  de contar en `countNeedsAttentionFlow`).
+- Registros antiguos: clave Int y sin `syncId` en remoto, `updatedAt` ausente (→ 0 al parsear). La escritura 4.x va a
+  `child(entity.syncId)`, así que resubirlos crearía un nodo duplicado bajo el UUID determinista.
+- Todo guardado 4.x sella `updatedAt = nowMillis()` en el repositorio → todo lo que escribió iOS tiene `updatedAt > 0`.
+  Frontera exacta para D6.
+
+**Reglas**
+
+- `database.rules.json:25/33/43/52`: `deleted` acepta booleano, 0, 1 o null. `internal-docs/firebase_rules_deploy.md`
+  documenta que hay que volver a exigir booleano tras arreglar y normalizar.
+
+**Tests e infraestructura**
+
+- `commonTest`: kotlin-test + coroutines-test + fakes a mano en `fakes/`. `TolerantParsersTest` (6 tests) no cubre
+  `deleted`.
+- Los binarios de test de iOS no enlazan (FirebaseCore solo por SPM): lo de iosMain se prueba compilando.
+- `MapSettings` vive en `com.russhwolf:multiplatform-settings-test`, que hoy no está declarado (D8).
+
+**Conocimiento previo**
+
+- engram #594: confirma decoder tolerante y encoder crudo en GitLive 2.4.0; #76 es solo de escritura en iOS.
+- kmp-recipes / android-skills: sin receta aplicable (RTDB vía GitLive no está en el recetario; sin UI ni código Android
+  nuevo). Este agente no puede cargar skills.
+
+## Hallazgos
+
+### <YYYY-MM-DD> — <título corto>
+
+<Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
+el motivo.>
+
+### 2026-12-10 — enfoques descartados para la normalización
+
+- Resubir desde Android también: ver D5. Los usuarios solo de Android son la mayoría y nunca tuvieron 0/1.
+- Escribir solo el hijo `deleted`: menos superficie, pero crea nodos con solo `deleted` para registros que aún no están
+  en remoto (otros dispositivos los verían como registros incompletos), y pide una operación nueva en el outbox.
+- Detectar al leer qué registros tienen 0/1 con el valor crudo de `DataSnapshot`: en iOS el crudo es `NSNumber` y
+  distinguir CFBoolean exige código de plataforma que no se puede probar en commonTest.
+- Fecha de corte (primer guardado posible de iOS 4.x): no está documentada; `updatedAt > 0` es una frontera exacta.
+- Escritura directa tras la descarga, sin outbox: rompe «el outbox es el único que escribe en RTDB».
+- `_meta/format_version`: ver D4.
+
+## Deuda de diseño
+
+### <YYYY-MM-DD> — <título corto>
+
+<Un refactor aplazado a propósito (opción C), o un `shortcut:` que quedó en el código: qué y dónde, por
+qué esperó, y el disparador para revisarlo.>
+
+### 2026-12-10 — la entidad de Room es también el formato remoto
+
+Opción B de la evaluación de diseño: DTOs de escritura separados de las entidades, con mapeo explícito. Hoy la entidad
+lleva una anotación que solo importa a RTDB, y cualquier campo local nuevo se sube sin pensarlo. Esperó porque
+triplicaba el ticket. Disparador: el próximo cambio de formato remoto, o la subida de GitLive (≥ 2.8 / 3.0).
+
+### 2026-12-10 — sin autorreparación de ediciones pisadas
+
+Si un dispositivo sube una copia vieja sobre una edición más nueva, el que tiene la nueva no la vuelve a subir (su
+`updatedAt` local es mayor y no hay op pendiente). Idea: en `syncFromFirebase`, si `local.updatedAt > remoto.updatedAt`
+y no hay op pendiente, re-encolar el local. Afecta a todo el sync, no solo a esta resubida. Disparador: un informe de
+ediciones que «vuelven atrás».
+
+### 2026-12-10 — registros incompletos que se quedan con 0/1
+
+Los registros `degraded`/`lost` que editó o borró iOS 4.1.0 conservan 0/1 (D6). 4.x los lee bien; si A2 se confirma,
+Android 3.x podría verlos como no borrados. Disparador: A2 confirmado con usuarios 3.x activos.
+
+## Cambios tras la aprobación
+
+### <YYYY-MM-DD> — <qué cambió>
+
+<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+## Hallazgos de converge
+
+### <YYYY-MM-DD>
+
+<Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
+checks y qué huecos se añadieron a `tasks.md`.>
+
+## Excepciones
+
+<Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del
+repositorio que bloquean un check van aquí, para no confundirlos con deuda de esta feature. También los
+checks de dispositivo que el usuario no aprobó, con el comando exacto.>
+
+### 2026-12-10 — define
+
+- AC2 en dispositivo: no aprobado este sprint. Comprobación pendiente: guardar y borrar una tirada desde el simulador
+  de iOS con una cuenta de prueba y leer `users/{uid}/db/tiradas/{syncId}/deleted` en la consola de Firebase (o con
+  `firebase database:get`). Debe salir `true`/`false`, no `1`/`0`. Desbloquea A1 y el issue de reglas.
+- Criterio 5 del ticket (exigir booleano en las reglas): aplazado. Issue de seguimiento al abrir el PR, con redacción
+  funcional.
+- `spec-lint` no se ejecutó en define: este agente no tiene shell. Presupuestos contados a mano (spec 59, plan 148,
+  evaluación de diseño 14).
+
+## Gate define — 2026-12-10
+
+Pre-aprobado en la planificación del sprint (2026-12-10): spec y plan en `aprobado`, sin parada. Decisiones del
+sprint aplicadas: criterio 5 aplazado; AC2 sin simulador; AC4 desde la app, sin scripts contra producción.
