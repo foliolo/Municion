@@ -298,6 +298,7 @@
     <string name="error_guide_not_found_detail">Error: The selected document no longer exists.</string>
     <string name="purchase_deleted_quota_unchanged">Purchase deleted. The quota was not adjusted because its document is not on this device.</string>
     <string name="purchase_guia_missing">This purchase\'s document is not on this device. It cannot be saved, but it can be deleted.</string>
+    <string name="error_gastado_below_purchases">It cannot be less than this year\'s store purchases (%1$d)</string>
 
     <!-- Compose TopBar and Navigation (v3.0.0) -->
     <string name="action_sync">Sync</string>

@@ -2,6 +2,7 @@ package al.ahgitdevelopment.municion.ui.forms.guia
 
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.calibres
+import al.ahgitdevelopment.municion.resources.error_gastado_below_purchases
 import al.ahgitdevelopment.municion.resources.tipo_armas
 import al.ahgitdevelopment.municion.ui.components.DropdownField
 import al.ahgitdevelopment.municion.ui.components.FabClearance
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -193,6 +195,11 @@ fun GuiaFormScreen(
                 value = state.gastado,
                 onValueChange = viewModel::onGastado,
                 label = { Text("Munición gastada") },
+                isError = state.gastadoError != null,
+                supportingText =
+                    state.gastadoError?.let { compras ->
+                        { Text(stringResource(Res.string.error_gastado_below_purchases, compras)) }
+                    },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),

@@ -310,6 +310,7 @@
     <string name="error_guide_not_found_detail">Error: La guía seleccionada ya no existe.</string>
     <string name="purchase_deleted_quota_unchanged">Compra eliminada. El cupo no se ha ajustado porque su guía no está en este dispositivo.</string>
     <string name="purchase_guia_missing">La guía de esta compra no está en este dispositivo. No se puede guardar, pero sí eliminar.</string>
+    <string name="error_gastado_below_purchases">No puede ser menor que las compras de tienda de este año (%1$d)</string>
 
     <!-- Compose TopBar and Navigation (v3.0.0) -->
     <string name="action_sync">Sincronizar</string>

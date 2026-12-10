@@ -203,6 +203,14 @@ lectura), un cambio estructural fuera del plan. Queda cubierto por `AnnualQuotaT
 compilación; las tres lecturas (`guias`, `getGuiaById`, `guiaBySyncId`) son una línea cada una sobre esas funciones.
 Propuesta para converge: un `R#` que extraiga la lectura remota a una interfaz si se quieren tests de repositorio.
 
+### 2026-12-10 — T31: el bloqueo del guardado de guía no tiene test de VM
+
+`GuiaFormViewModel` recibe `GuiaRepository`, que no se puede construir en un test (ver «T25»). AC7 se prueba en el
+estado (`GuiaFormStateTest`: `withGastadoChecked()` da el error con la suma; `toGuia()` nunca guarda un ajuste
+negativo); que `save()` no escriba con ese error y que `onGastado` lo limpie queda en el código del VM (dos líneas) sin
+test propio. El error se muestra como `supportingText` del campo «Munición gastada»; no se extrae composable, así
+que no hay `@Preview` nueva (T38).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — aviso `DeletedWithoutQuota` con el gastado derivado

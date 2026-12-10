@@ -25,8 +25,8 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T12 `CompraUseCasesTest`: crear o editar una compra de tienda de 2025 por encima del disponible la guarda sin cambiar el gastado → AC8
 - [x] T13 `CompraUseCasesTest`: mover a 2026 una compra de 2025 que excede el disponible se rechaza → AC14
 - [x] T14 `ui/forms/compra/CompraFormStateTest`: los actuales reciben el periodo 2026; `excedeCupo` y `fromCompra` ignoran compras de otro año → AC8
-- [ ] T15 `ui/forms/guia/GuiaFormStateTest` (nuevo): `toGuia` guarda `ajusteGastado = gastado − comprasGastado` del año y espejo = gastado; en alta, ajuste 0 → AC5, AC9
-- [ ] T16 `GuiaFormStateTest`: un gastado menor que `comprasGastado` da `gastadoError` con esa suma y bloquea el guardado (D7) → AC7
+- [x] T15 `ui/forms/guia/GuiaFormStateTest` (nuevo): `toGuia` guarda `ajusteGastado = gastado − comprasGastado` del año y espejo = gastado; en alta, ajuste 0 → AC5, AC9
+- [x] T16 `GuiaFormStateTest`: un gastado menor que `comprasGastado` da `gastadoError` con esa suma y bloquea el guardado (D7) → AC7
 - [ ] T17 `data/sync/TolerantParsersTest`: lee `ajusteGastado` (negativo a 0) y `ajusteAnio`; un DTO sin ellos da `ajusteAnio` nulo → AC3, AC4
 - [ ] T18 `data/sync/GuiaDtoCompatTest`: `decode` de GitLive con copia del `GuiaDto` de 4.1.0 y claves nuevas conserva `gastado`; verde ya, fija D11; si falta `decode`, `firebase-common-internal` solo en `androidHostTest` → AC9
 - [x] T19 `data/local/room/MunicionMigrationTest`: v33 con guías y compras migra a 34; filas y `gastado` intactos, `ajuste_gastado` 0, `ajuste_anio` NULL → AC4
@@ -41,9 +41,9 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T26 Puerto `GuiaQuota`: `refreshGastado(guia, userId)` sustituye a `adjustGastado`, más `currentPeriod()`; `GuiaRepository` escribe `refreshedRow` con `updatedAt` nuevo y lo encola → AC3, AC9
 - [x] T27 `Create/Update/DeleteCompraUseCase`: primero la compra, luego `refreshGastado` con la guía resuelta antes (D6); una sola comprobación por `diff`; T10–T13 verdes → AC6, AC8, AC14, AC15, AC16
 - [x] T28 `ui/forms/compra/CompraFormState`: `quotaPeriod` en `fromGuia`/`fromCompra`, `excedeCupo` con `unitsCounted`; el VM usa `currentPeriod()`; T14 verde → AC8
-- [ ] T29 `error_gastado_below_purchases` en `composeResources/values/strings.xml` (es) y `values-en/strings.xml` (D14) → AC7
-- [ ] T30 `ui/forms/guia/GuiaFormState`: `comprasGastado`, `ajusteAnio`, `gastadoError`; `toGuia` con el ajuste; T15–T16 verdes → AC5, AC7, AC9
-- [ ] T31 `GuiaFormViewModel.save` no guarda con `gastadoError` y `onGastado` lo limpia; `GuiaFormScreen.kt` lo muestra bajo «Munición gastada» → AC7
+- [x] T29 `error_gastado_below_purchases` en `composeResources/values/strings.xml` (es) y `values-en/strings.xml` (D14) → AC7
+- [x] T30 `ui/forms/guia/GuiaFormState`: `comprasGastado`, `ajusteAnio`, `gastadoError`; `toGuia` con el ajuste; T15–T16 verdes → AC5, AC7, AC9
+- [x] T31 `GuiaFormViewModel.save` no guarda con `gastadoError` y `onGastado` lo limpia; `GuiaFormScreen.kt` lo muestra bajo «Munición gastada» → AC7
 - [ ] T32 `data/sync/dto/FirebaseDtos.kt` (`GuiaDto`) y `TolerantParsers.parseGuia` con los campos nuevos; T17 verde → AC3, AC4
 - [ ] T33 `database.rules.json`: validadores de `ajusteGastado` y `ajusteAnio` (D13); el despliegue queda fuera de esta lista → AC3
 - [ ] T34 `List<Compra>.newestFirst()` en `Compra.kt` y `List<Licencia>.soonestExpiryFirst()` en `Licencia.kt` sobre R1; T20–T21 verdes → AC10, AC11, AC12, AC13
