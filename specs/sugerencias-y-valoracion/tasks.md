@@ -46,7 +46,7 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T30 `.github/workflows/build.yml`: job `functions` de D13 (Node 24, Java 21, `npm ci`, build, unit y reglas con `--project demo-municion`) → AC7, AC12
 - [x] T31 `docs/privacy_policy.md` es/en: §2 mensajes de soporte, §3 Google Workspace como encargado, §5 conservación (Q3) → AC11
 - [x] T32 ADR 0005 con `./scripts/sdd/new-adr.sh` (esquema en el journal) y su fila en `docs/decisions/README.md` → R1, AC6, AC7
-- [ ] T33 `internal-docs/firebase_rules_deploy.md` con el orden de D12; pasos del propietario y etiquetas de App Store y Play listos para el PR → AC11
+- [x] T33 `internal-docs/firebase_rules_deploy.md` con el orden de D12; pasos del propietario y etiquetas de App Store y Play listos para el PR → AC11
 
 ## Fase 5 — Validación
 - [ ] T34 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
