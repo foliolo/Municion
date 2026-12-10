@@ -38,7 +38,7 @@ Resubida única (AC4–AC7, AC11):
 - `enqueueCoalescing` funde la resubida con cambios ya pendientes; el drenado es el de siempre.
 
 Drenado en iOS (AC8):
-- `drainUntilIdle(maxBatches = 20, drainOnce)` en `data/sync/`: repite mientras `hasMore` y `failed == 0`, con tope.
+- `drainUntilIdle(drainOnce)` en `data/sync/`: repite mientras `hasMore`, `failed == 0` y `synced > 0` (T42), con tope de seguridad.
 - `IosSyncScheduler.drainNow` lo usa bajo un `Mutex`, un drenado a la vez: hoy cada disparo lanza uno en paralelo y
   `drainOnce` empieza con `resetInFlight`. Android ya encadena lotes con WorkManager.
 

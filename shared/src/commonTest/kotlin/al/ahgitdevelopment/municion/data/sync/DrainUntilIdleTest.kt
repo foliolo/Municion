@@ -6,11 +6,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DrainUntilIdleTest {
+    /** Hands out [results] in order, then an empty outbox; `drained` lists every batch run. */
     private fun batches(vararg results: DrainResult): Pair<MutableList<DrainResult>, suspend () -> DrainResult> {
         val pending = results.toMutableList()
         val drained = mutableListOf<DrainResult>()
         return drained to {
-            pending.removeFirst().also { drained += it }
+            (pending.removeFirstOrNull() ?: idle).also { drained += it }
         }
     }
 
@@ -44,7 +45,28 @@ class DrainUntilIdleTest {
             assertEquals(4, drained.size)
         }
 
+    @Test
+    fun `deleted-booleano AC8 drains well past 20 batches while each one makes progress`() =
+        runTest {
+            val (drained, drainOnce) = batches(*Array(30) { full }, DrainResult(synced = 7, failed = 0, hasMore = false))
+
+            drainUntilIdle(drainOnce = drainOnce)
+
+            assertEquals(31, drained.size)
+        }
+
+    @Test
+    fun `deleted-booleano AC8 stops when a batch makes no progress`() =
+        runTest {
+            val (drained, drainOnce) = batches(full, DrainResult(synced = 0, failed = 0, hasMore = true), full, full)
+
+            drainUntilIdle(drainOnce = drainOnce)
+
+            assertEquals(2, drained.size)
+        }
+
     private companion object {
         val full = DrainResult(synced = SyncOutboxConfig.BATCH_SIZE, failed = 0, hasMore = true)
+        val idle = DrainResult(synced = 0, failed = 0, hasMore = false)
     }
 }

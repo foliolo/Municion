@@ -3,8 +3,7 @@
 - Spec: `specs/deleted-booleano/spec.md` · Plan: `specs/deleted-booleano/plan.md` · Log: `specs/deleted-booleano/journal.md`
 - Estado: `en-curso`
 
-Tests primero, en `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/`; checks con `./scripts/sdd/gradle-signal.sh`.
-Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no aprobado, «No comprobado» en el PR.
+Tests primero, en `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/`; checks con `./scripts/sdd/gradle-signal.sh`. Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no aprobado, «No comprobado» en el PR.
 
 ## Fase 1 — Preparación
 - [x] T1 `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
@@ -58,3 +57,4 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T39 `SyncOutboxEnqueuerTest` (`FakeSyncOperationDao`): el encolado de la resubida se salta un registro con alguna op creada desde `since` (en cualquier estado, UPSERT o DELETE) y lo encola si solo las hay anteriores → AC11
 - [x] T40 Primero en rojo `DeletedFlagNormalizerTest`: el normalizador toma `since` antes de su primera lectura y encola con el método de T39. Luego el código: un método nuevo en `OutboxUpserts` que comprueba y encola en una `@Transaction` de `SyncOperationDao` → AC11
 - [x] T41 `RtdbBooleanSerializerTest`: una guía con `ajusteGastado`, `ajusteAnio` y `deleted = true` pasa por el `Json` del outbox, el `encode` de GitLive y `GuiaDto` + `TolerantParsers` sin perder campos → AC2, AC10
+- [x] T42 Primero en rojo `DrainUntilIdleTest`: `drainUntilIdle` sigue mientras cada lote avance (sin tope fijo de 20) y para si no queda nada, si un lote falla o si no avanza (`synced == 0`); conserva un tope de seguridad alto → AC8
