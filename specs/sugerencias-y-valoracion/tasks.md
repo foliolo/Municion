@@ -37,8 +37,8 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T21 `data/repository/RtdbFeedbackRepository.kt`: `feedbackUpdate` (T10 verde), `newKey` con `push().key`, `send` con `updateChildren`; `singleOf … bind` en `dataModule`; el sondeo de T2 pasa a `feedbackUpdate` → AC4, AC5, AC8
 - [x] T22 `ui/forms/feedback/FeedbackFormViewModel.kt` y `FeedbackUiState` (D7, D9); `viewModelOf` en `presentationModule`; T12–T13 verdes → AC2, AC3, AC4, AC5
 - [x] T23 `FeedbackForm` en `NavRoutes.kt` y `screenRoutes`, `formScreens` y `getFormTitle`; T15 y `ScreenRoutesTest` verdes → AC1
-- [ ] T24 `FeedbackFormContent.kt` sin estado: segmentado, campo multilínea con contador y error, casilla con los cinco valores, etiquetas de accesibilidad; previews vacío, con errores y enviando → AC2, AC3, AC10
-- [ ] T25 `FeedbackFormScreen.kt` (patrón de `TiradaFormScreen`, `TextFieldState` con `rememberSaveable`, D8) y `composable<FeedbackForm>` en `MunicionNavHost` con `onFormSaved` → AC4, AC5
+- [x] T24 `FeedbackFormContent.kt` sin estado: segmentado, campo multilínea con contador y error, casilla con los cinco valores, etiquetas de accesibilidad; previews vacío, con errores y enviando → AC2, AC3, AC10
+- [x] T25 `FeedbackFormScreen.kt` (patrón de `TiradaFormScreen`, `TextFieldState` con `rememberSaveable`, D8) y `composable<FeedbackForm>` en `MunicionNavHost` con `onFormSaved` → AC4, AC5
 - [ ] T26 `ui/settings/StoreReview.kt` (T14 verde); `AccountSettingsScreen.kt`: sección `settings_section_help` entre Privacidad y Cuenta, filas a `FeedbackForm` y `openFirstUri`; `AccountSettingsViewModel` con `PlatformInfo`; previews con la sección → AC1, AC9, AC10
 - [ ] T27 `database.rules.json`: `feedback` y `feedbackMeta/lastAt` con la forma del journal (Reglas: herencia y rutas); T5, T6, T18 y T19 verdes → AC4, AC7, AC12
 - [ ] T28 `functions/src/feedbackMail.ts` y `handleFeedback.ts`; T16–T17 verdes → AC6, AC7, AC13
