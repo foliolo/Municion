@@ -15,29 +15,29 @@ import kotlinx.serialization.json.Json
  */
 class SyncOutboxEnqueuer(
     private val outboxDao: SyncOperationDao,
-) {
+) : OutboxUpserts {
     private val json =
         Json {
             ignoreUnknownKeys = true
             encodeDefaults = true
         }
 
-    suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsert(
         entity: Licencia,
         userId: String?,
     ) = enqueueUpsert("Licencia", entity.syncId, json.encodeToString(entity), userId)
 
-    suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsert(
         entity: Guia,
         userId: String?,
     ) = enqueueUpsert("Guia", entity.syncId, json.encodeToString(entity), userId)
 
-    suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsert(
         entity: Compra,
         userId: String?,
     ) = enqueueUpsert("Compra", entity.syncId, json.encodeToString(entity), userId)
 
-    suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsert(
         entity: Tirada,
         userId: String?,
     ) = enqueueUpsert("Tirada", entity.syncId, json.encodeToString(entity), userId)

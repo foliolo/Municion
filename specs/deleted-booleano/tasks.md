@@ -15,7 +15,7 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
 - [x] T6 `data/sync/SyncOutboxEnqueuerTest` de caracterización con un `SyncOperationDao` falso: cada tipo encola UPSERT con su `entityType`, `syncId` y `"deleted":true`; sin `userId` no encola → R1, AC10
-- [ ] T7 `data/sync/OutboxUpserts.kt` con los cuatro `enqueueUpsert`; `SyncOutboxEnqueuer` lo implementa; `di/Modules.kt:93` añade `bind OutboxUpserts::class`; T6 verde; commit propio → R1
+- [x] T7 `data/sync/OutboxUpserts.kt` con los cuatro `enqueueUpsert`; `SyncOutboxEnqueuer` lo implementa; `di/Modules.kt:93` añade `bind OutboxUpserts::class`; T6 verde; commit propio → R1
 
 ## Fase 3 — Tests (rojo)
 - [ ] T8 `data/sync/DeletedFlagReadTest` (`decode` de GitLive + `TolerantParsers`): guía con `deleted` 1L y 0L no es `null`; queda borrada y activa → AC1

@@ -15,6 +15,7 @@ import al.ahgitdevelopment.municion.data.repository.ImageStorageRepository
 import al.ahgitdevelopment.municion.data.repository.LicenciaRepository
 import al.ahgitdevelopment.municion.data.repository.TiradaRepository
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
+import al.ahgitdevelopment.municion.data.sync.OutboxUpserts
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxDrainer
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
 import al.ahgitdevelopment.municion.domain.usecase.AccountGateway
@@ -90,7 +91,7 @@ val dataModule =
 
         // Sync subsystem (SyncScheduler is provided by platformModule)
         singleOf(::MunicionRtdbDatasource)
-        singleOf(::SyncOutboxEnqueuer)
+        singleOf(::SyncOutboxEnqueuer) bind OutboxUpserts::class
         singleOf(::SyncOutboxDrainer)
 
         // Repositories
