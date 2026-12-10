@@ -98,6 +98,38 @@ def prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
   )
 end
 
+# Builds and signs the App Store .ipa shared by `build`, `beta` and `release_from_tag`.
+# `build_number`/`version_name` are optional: nil keeps the values declared in the project.
+def archive_release_ipa(api_key:, build_number: nil, version_name: nil)
+  increment_build_number(build_number: build_number, xcodeproj: XCODEPROJ) if build_number
+  increment_version_number(version_number: version_name, xcodeproj: XCODEPROJ) if version_name
+
+  prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
+
+  match(
+    type: "appstore",
+    readonly: true,
+    app_identifier: [BUNDLE_ID],
+    api_key: api_key
+  )
+
+  build_app(
+    project: XCODEPROJ,
+    scheme: SCHEME,
+    configuration: RELEASE_CONFIG,
+    export_method: "app-store",
+    export_options: {
+      provisioningProfiles: {
+        BUNDLE_ID => APPSTORE_PROFILE_NAME
+      }
+    },
+    xcargs: APPSTORE_SIGNING_XCARGS,
+    include_bitcode: false,
+    include_symbols: true,
+    clean: true
+  )
+end
+
 # ---------------------------------------------------------------------------
 # Lanes
 # ---------------------------------------------------------------------------
@@ -135,32 +167,8 @@ platform :ios do
 
   desc "Build a Release .ipa locally (no upload). Useful for verifying signing + KMP framework integration before pushing to TestFlight."
   lane :build do
-    prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
-
     api_key = app_store_connect_api_key_token
-
-    match(
-      type: "appstore",
-      readonly: true,
-      app_identifier: [BUNDLE_ID],
-      api_key: api_key
-    )
-
-    build_app(
-      project: XCODEPROJ,
-      scheme: SCHEME,
-      configuration: RELEASE_CONFIG,
-      export_method: "app-store",
-      export_options: {
-        provisioningProfiles: {
-          BUNDLE_ID => APPSTORE_PROFILE_NAME
-        }
-      },
-      xcargs: APPSTORE_SIGNING_XCARGS,
-      include_bitcode: false,
-      include_symbols: true,
-      clean: true
-    )
+    archive_release_ipa(api_key: api_key)
     UI.success "Built .ipa at #{lane_context[SharedValues::IPA_OUTPUT_PATH]}"
   end
 
@@ -174,42 +182,7 @@ platform :ios do
       api_key: api_key
     ).to_i + 1
 
-    increment_build_number(
-      build_number: next_build,
-      xcodeproj: XCODEPROJ
-    )
-
-    if options[:version_name]
-      increment_version_number(
-        version_number: options[:version_name],
-        xcodeproj: XCODEPROJ
-      )
-    end
-
-    prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
-
-    match(
-      type: "appstore",
-      readonly: true,
-      app_identifier: [BUNDLE_ID],
-      api_key: api_key
-    )
-
-    build_app(
-      project: XCODEPROJ,
-      scheme: SCHEME,
-      configuration: RELEASE_CONFIG,
-      export_method: "app-store",
-      export_options: {
-        provisioningProfiles: {
-          BUNDLE_ID => APPSTORE_PROFILE_NAME
-        }
-      },
-      xcargs: APPSTORE_SIGNING_XCARGS,
-      include_bitcode: false,
-      include_symbols: true,
-      clean: true
-    )
+    archive_release_ipa(api_key: api_key, build_number: next_build, version_name: options[:version_name])
 
     upload_to_testflight(
       api_key: api_key,
@@ -265,39 +238,7 @@ platform :ios do
       api_key: api_key
     ).to_i + 1
 
-    increment_version_number(
-      version_number: vname,
-      xcodeproj: XCODEPROJ
-    )
-    increment_build_number(
-      build_number: next_build,
-      xcodeproj: XCODEPROJ
-    )
-
-    prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
-
-    match(
-      type: "appstore",
-      readonly: true,
-      app_identifier: [BUNDLE_ID],
-      api_key: api_key
-    )
-
-    build_app(
-      project: XCODEPROJ,
-      scheme: SCHEME,
-      configuration: RELEASE_CONFIG,
-      export_method: "app-store",
-      export_options: {
-        provisioningProfiles: {
-          BUNDLE_ID => APPSTORE_PROFILE_NAME
-        }
-      },
-      xcargs: APPSTORE_SIGNING_XCARGS,
-      include_bitcode: false,
-      include_symbols: true,
-      clean: true
-    )
+    archive_release_ipa(api_key: api_key, build_number: next_build, version_name: vname)
 
     upload_to_testflight(
       api_key: api_key,
