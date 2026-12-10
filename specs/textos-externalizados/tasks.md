@@ -23,7 +23,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 ## Fase 3 — Tests (rojo)
 - [x] T10 `androidHostTest/ui/i18n/StringsParityTest`: mismas claves traducibles y plurales en `values/` y `values-en/`, mismos `%n$`, `one` y `other` en cada plural; falla sin ficheros (verde hoy: vigila lo nuevo) → AC2, AC5
 - [x] T11 `StringsParityTest`: las claves sin uso que D5 corrige tienen en `values/` el literal español de hoy (rojo) → AC4
-- [ ] T12 `androidHostTest/ui/i18n/UiLiteralsTest` con la heurística de `journal.md` y `// i18n-ignore: motivo`; falla con `fichero:línea` y si no encuentra ficheros (rojo) → AC1
+- [x] T12 `androidHostTest/ui/i18n/UiLiteralsTest` con la heurística de `journal.md` y `// i18n-ignore: motivo`; falla con `fichero:línea` y si no encuentra ficheros (rojo) → AC1
 - [x] T13 `commonTest/ui/forms/FormValidationTest`: campo vacío da su `UiText` en los cuatro formularios; compra sobre cupo, `error_exceeds_quota(cupo)`; contraseña corta, `error_password_min_length(6)` → R5, AC3
 - [x] T14 `commonTest/ui/forms/SaveErrorMessageTest`: cupo da `error_insufficient_quota_detail(pedidas, disponible)`, guía `error_guide_not_found_detail`, el resto `error_save` → AC6, AC7
 - [x] T15 `CompraDeleteNoticeTest`: sus casos intactos y uno nuevo, el mensaje de cada borrado (`notice()` o `compra_deleted`) → AC9, R2
@@ -45,7 +45,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T29 `MunicionFAB` (`cd_add_*`), `ImagePickerField` (`label` sin valor por defecto; todos sus llamadores lo pasan) y `DatePickerField` (`action_ok`) → AC1
 - [x] T30 `LicenciaItem` y `LicenciaSelectionDialog` (`license_type_fallback`, estado de T6), `CompraItem` (`compra_units_short`), `TiradaItem` (puntuación de T6) → AC1, AC5
 - [x] T31 `AccountSettingsScreen`: `provider_google`/`provider_apple`; `// i18n-ignore` con motivo en `PRIVACY_POLICY_URL` → AC1
-- [ ] T32 Literales que T12 aún marque, también en el código de PR-C; T12 verde → AC1
+- [x] T32 Literales que T12 aún marque, también en el código de PR-C; T12 verde → AC1
 - [ ] T33 `@Preview` en `MunicionTheme` (D8): los cuatro `*ListContent` con aviso de revisión, `DataQualityBanner` con 1 y con 3, `ImagePickerField` → AC5, AC4
 
 ## Fase 5 — Validación

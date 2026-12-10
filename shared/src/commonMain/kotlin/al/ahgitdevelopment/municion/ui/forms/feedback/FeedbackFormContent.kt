@@ -229,11 +229,11 @@ private fun FeedbackMessageError.text(): String =
 // Brand names: the same in every language.
 private fun AppPlatform.displayName(): String =
     when (this) {
-        AppPlatform.ANDROID -> "Android"
-        AppPlatform.IOS -> "iOS"
+        AppPlatform.ANDROID -> "Android" // i18n-ignore: brand
+        AppPlatform.IOS -> "iOS" // i18n-ignore: brand
     }
 
-private val previewDevice = DeviceInfo(AppPlatform.ANDROID, "4.2.0", "48", "15", "Google Pixel 8")
+private val previewDevice = DeviceInfo(AppPlatform.ANDROID, "4.2.0", "48", "15", "Google Pixel 8") // i18n-ignore: preview data
 
 @Preview
 @Composable
