@@ -195,6 +195,40 @@ el motivo.>
 - ADR: el script `new-adr.sh` numera solo (habría dado 0004, ocupado por otra rama del sprint); la 0006 se creó a mano
   con la plantilla y su fila se añadió a `docs/decisions/README.md`.
 
+### 2026-12-10 — implement: huecos de converge (T39–T42)
+
+- T39–T40 (AC11): `SyncOperationDao.enqueueIfUnchangedSince(op, since)`, `@Transaction` que cuenta las ops del
+  registro con `created_at >= since` (cualquier operación y estado, consulta `countCreatedSince` sobre el índice
+  `entity_type, entity_sync_id`) y solo si no hay ninguna llama a `enqueueCoalescing`. `SyncOutboxEnqueuer` lo expone
+  como `enqueueUpsertIfUnchangedSince` para los cuatro tipos; el normalizador toma `since = clock()` antes de la primera
+  lectura y encola solo por ahí.
+  - El puerto `OutboxUpserts` (R1) queda solo con esos cuatro métodos: su único consumidor es el normalizador. Los
+    `enqueueUpsert` de siempre siguen en `SyncOutboxEnqueuer` para los repositorios.
+  - `clock` se inyecta (por defecto `nowMillis`) para probar que `since` se toma antes de leer; los tests de carrera
+    usan el enqueuer real sobre `FakeSyncOperationDao` y reloj real: la escritura del usuario se simula en el
+    `onRead` de `FakeLocalSyncRecords`, entre la toma de `since` y la lectura de la lista vieja.
+  - Rojo visto: los cuatro tests nuevos del normalizador fallaban por aserción (la copia vieja sustituía el payload
+    del usuario o se ponía detrás de su DELETE o de su op IN_FLIGHT).
+  - La comprobación usa `>=`: una op creada en el mismo milisegundo que `since` también salta el registro (conservador).
+- T41 (AC2, AC10): test permanente del recorrido de una guía borrada con `ajusteGastado`/`ajusteAnio` (y otra de 4.1 sin
+  año) por el `Json` del outbox, el `encode` de GitLive y `GuiaDto` + `TolerantParsers`. Caracterización: verde de
+  entrada, como ya vio converge con un test temporal.
+- T42 (AC8): `drainUntilIdle` ya no para a los 20 lotes; sigue mientras cada lote avance y para si no queda nada, si
+  hay fallos o si un lote no sincroniza nada (`synced == 0`: filas cogidas por otro drenado o en backoff). Tope de
+  seguridad `maxBatches = 1_000` (50 000 ops) solo contra filas que se dieran por sincronizadas sin salir del outbox.
+  Rojo visto: «más de 20 lotes» y «lote sin avance» fallaban por aserción. `plan.md` actualizado en esa línea.
+  - Límite que queda, previo a esta rama: `drainOnce` filtra por backoff después de `nextBatch(50)`; si las 50 filas
+    más antiguas están en backoff, el lote sale vacío y las más nuevas esperan al siguiente disparo.
+- `tasks.md`: para añadir T42 sin pasar de 60 líneas se unieron en una las dos líneas de introducción.
+
+### 2026-12-10 — implement: checks tras T39–T42
+
+- `:shared:ktlintFormat`, `:shared:ktlintCheck`, `:shared:testAndroidHostTest` (165 tests, 0 fallos),
+  `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`: verdes en una
+  sola ejecución de `gradle-signal.sh` sobre `40ebe0c`.
+- `:shared:linkReleaseFrameworkIosArm64 -PappBuildType=release`: verde (9 min 14 s).
+- Esquema de Room sin cambios: solo una consulta nueva (`countCreatedSince`), validada por KSP al compilar.
+
 ## Deuda de diseño
 
 ### <YYYY-MM-DD> — <título corto>

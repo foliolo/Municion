@@ -1,7 +1,7 @@
 # Tareas — iOS guarda deleted como booleano
 
 - Spec: `specs/deleted-booleano/spec.md` · Plan: `specs/deleted-booleano/plan.md` · Log: `specs/deleted-booleano/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Tests primero, en `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/`; checks con `./scripts/sdd/gradle-signal.sh`. Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no aprobado, «No comprobado» en el PR.
 

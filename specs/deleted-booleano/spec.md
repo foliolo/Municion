@@ -1,7 +1,7 @@
 # Spec — iOS guarda deleted como booleano
 
 - Slug: `deleted-booleano`
-- Estado: `en-curso`
+- Estado: `implementado`
 - Ticket: GitHub #76
 - Tipo: bug
 - Plataformas: iOS (escritura) · Android (lectura)
