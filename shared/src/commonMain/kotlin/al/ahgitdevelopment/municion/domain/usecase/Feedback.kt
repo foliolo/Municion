@@ -3,8 +3,16 @@ package al.ahgitdevelopment.municion.domain.usecase
 import al.ahgitdevelopment.municion.platform.AppPlatform
 import al.ahgitdevelopment.municion.platform.DeviceInfo
 
+/** Limits shared with `database.rules.json`, which measures text with the same `length`. */
+const val FEEDBACK_MESSAGE_MIN_LENGTH = 10
+const val FEEDBACK_MESSAGE_MAX_LENGTH = 2000
+const val FEEDBACK_FIELD_MAX_LENGTH = 64
+
+private const val UNKNOWN_FIELD = "unknown"
+
 enum class FeedbackType { SUGGESTION, BUG, OTHER }
 
+/** What the user agrees to attach to a message; mirrors [DeviceInfo], fitted to the rules. */
 data class TechnicalInfo(
     val platform: AppPlatform,
     val appVersion: String,
@@ -20,7 +28,12 @@ data class Feedback(
     val locale: String,
 )
 
+/**
+ * Stores a message in the user's account, from where a Cloud Function mails it to the team.
+ * Implemented over Realtime Database in `data/repository/RtdbFeedbackRepository`.
+ */
 interface FeedbackRepository {
+    /** A fresh key for a message; reusing it on a retry keeps the message from being stored twice. */
     fun newKey(uid: String): String
 
     suspend fun send(
@@ -39,14 +52,39 @@ data class FeedbackErrors(
     val isValid: Boolean get() = !missingType && message == null
 }
 
+/** Checks what the rules check, on the trimmed message, so a valid form is never rejected by the server. */
 fun validateFeedback(
     type: FeedbackType?,
     message: String,
-): FeedbackErrors = TODO("T20")
+): FeedbackErrors {
+    val length = message.trim().length
+    return FeedbackErrors(
+        missingType = type == null,
+        message =
+            when {
+                length < FEEDBACK_MESSAGE_MIN_LENGTH -> FeedbackMessageError.TOO_SHORT
+                length > FEEDBACK_MESSAGE_MAX_LENGTH -> FeedbackMessageError.TOO_LONG
+                else -> null
+            },
+    )
+}
 
+/** The five device values to attach, or `null` when the user unticked them. */
 fun technicalInfoOf(
     device: DeviceInfo,
     include: Boolean,
-): TechnicalInfo? = TODO("T20")
+): TechnicalInfo? =
+    if (!include) {
+        null
+    } else {
+        TechnicalInfo(
+            platform = device.platform,
+            appVersion = feedbackField(device.appVersion),
+            appBuild = feedbackField(device.appBuild),
+            osVersion = feedbackField(device.osVersion),
+            deviceModel = feedbackField(device.deviceModel),
+        )
+    }
 
-fun feedbackField(value: String): String = TODO("T20")
+/** A short field as the rules accept it: trimmed, 1 to [FEEDBACK_FIELD_MAX_LENGTH] characters. */
+fun feedbackField(value: String): String = value.trim().take(FEEDBACK_FIELD_MAX_LENGTH).ifEmpty { UNKNOWN_FIELD }
