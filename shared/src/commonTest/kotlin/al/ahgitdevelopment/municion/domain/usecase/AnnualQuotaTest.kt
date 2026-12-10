@@ -159,6 +159,7 @@ class AnnualQuotaTest {
         val TODAY = LocalDate(2026, 12, 10)
         val JAN_2027 = LocalDate(2027, 1, 15)
         const val GUIA_SYNC_ID = "3b9d0c55-2a1e-4f7b-9c3d-5e6f7a8b9c0d"
+        const val FIXED_UPDATED_AT = 1_700_000_000_000L
 
         fun guia(
             gastado: Int = 0,
@@ -179,6 +180,8 @@ class AnnualQuotaTest {
             ajusteGastado = ajusteGastado,
             ajusteAnio = ajusteAnio,
             syncId = GUIA_SYNC_ID,
+            // Fixed: the entity defaults to the wall clock, and equality checks would flake across a millisecond.
+            updatedAt = FIXED_UPDATED_AT,
         )
 
         fun compra(
