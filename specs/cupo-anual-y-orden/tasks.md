@@ -10,7 +10,7 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T1 Spike D10, con `:shared:testAndroidHostTest` verde antes: `sqlite-bundled-jvm` solo en `androidHostTest`; test humo: v33 creada desde `33.json` con `BundledSQLiteDriver` (`MigrationTestHelper` no corre en host: D10 cambiado); resultado en `journal.md`
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
-- [ ] T2 `util/DateOrder.kt` con `newestFirst(date, id)` y `earliestFirst(date, id)`, fecha nula al final; `List<Tirada>.newestFirst()` delega; `TiradaOrderTest` verde sin tocarlo; commit propio → R1, AC17
+- [x] T2 `util/DateOrder.kt` con `newestFirst(date, id)` y `earliestFirst(date, id)`, fecha nula al final; `List<Tirada>.newestFirst()` delega; `TiradaOrderTest` verde sin tocarlo; commit propio → R1, AC17
 - [ ] T3 Borrar lo listado en R2 (incluido `getGuiaByNumero`, DAO y repo) tras confirmar cero llamadores; `:shared:compileAndroidMain` y tests verdes; commit propio → R2
 
 ## Fase 3 — Tests (rojo)
