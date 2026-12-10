@@ -27,6 +27,7 @@ import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.RouteClass
 import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.MainViewModel.SyncState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -44,6 +45,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
@@ -163,3 +165,19 @@ private fun getFormTitle(screen: RouteClass?): String =
         TiradaForm::class -> stringResource(Res.string.title_competition)
         else -> ""
     }
+
+@Preview
+@Composable
+private fun PreviewMunicionTopBarListAfterError() {
+    MunicionTheme {
+        MunicionTopBar(currentScreen = Licencias::class, syncState = SyncState.Error("Error de red"))
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewMunicionTopBarForm() {
+    MunicionTheme {
+        MunicionTopBar(currentScreen = LicenciaForm::class)
+    }
+}

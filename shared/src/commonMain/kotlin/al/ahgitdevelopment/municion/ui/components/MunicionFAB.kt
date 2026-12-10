@@ -7,6 +7,7 @@ import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.RouteClass
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Save
@@ -14,6 +15,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,5 +64,21 @@ private fun AddFAB(
 private fun SaveFAB(onClick: () -> Unit) {
     FloatingActionButton(onClick = onClick, containerColor = MaterialTheme.colorScheme.primary) {
         Icon(Icons.Default.Save, contentDescription = stringResource(Res.string.cd_save))
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewMunicionFAB() {
+    MunicionTheme {
+        MunicionFAB(
+            currentScreen = Licencias::class,
+            onAddLicencia = {},
+            onAddGuia = {},
+            onAddCompra = {},
+            onAddTirada = {},
+            onSave = {},
+            hasSaveCallback = false,
+        )
     }
 }

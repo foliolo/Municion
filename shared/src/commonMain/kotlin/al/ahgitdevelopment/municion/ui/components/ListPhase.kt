@@ -62,3 +62,11 @@ private fun PreviewListPhaseContentLoaded() {
         }
     }
 }
+
+@Preview
+@Composable
+private fun PreviewListPhaseContentEmptySyncing() {
+    MunicionTheme {
+        ListPhaseContent(items = emptyList<String>(), emptyMessage = "No hay licencias registradas", isSyncing = true) {}
+    }
+}
