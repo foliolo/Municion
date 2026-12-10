@@ -39,10 +39,14 @@ La app solo usa estos permisos cuando tú lo pides y para lo que se indica:
 - **Cámara y fotos:** para hacer o elegir la fotografía que adjuntas a una licencia, una guía o una compra. Solo se guarda la imagen que eliges.
 - **Calendario:** para crear en el calendario de tu dispositivo dos recordatorios de la caducidad de cada licencia (el día de caducidad y un mes antes) y para borrarlos o actualizarlos cuando editas o eliminas esa licencia. La app pide acceso completo porque iOS no permite borrar eventos con un acceso de solo escritura. No lee ni envía a ningún sitio el resto de tus eventos.
 
+### h) Mensajes de soporte
+Si nos envías una sugerencia, un error o un comentario desde Ajustes, guardamos en tu cuenta el **tipo y el texto del mensaje**, la **fecha**, el **idioma** de la app y tu **identificador de usuario** y, si dejas marcada la casilla «Incluir datos técnicos», la **versión de la app, la plataforma, la versión del sistema y el modelo del dispositivo**. Nos llega por correo electrónico a `admin@apptolast.com` junto con el **correo de tu cuenta**, si tiene uno, para poder responderte; si usas la app de forma anónima no podremos contestarte.
+*Finalidad:* atender y responder tu mensaje y mejorar la app. *Base legal:* consentimiento (el envío es voluntario).
+
 ## 3. Encargados y terceros
 
 Compartimos datos con los proveedores que prestan estos servicios, actuando como encargados del tratamiento:
-- **Google** (Firebase Auth, Realtime Database, Storage, Analytics, Crashlytics, App Check; AdMob; UMP).
+- **Google** (Firebase Auth, Realtime Database, Storage, Analytics, Crashlytics, App Check, Cloud Functions; AdMob; UMP; Google Workspace, el correo con el que recibimos y respondemos los mensajes de soporte).
 - **RevenueCat** (gestión de compras).
 - **Apple** (proceso de pago y, en su caso, Inicio de sesión con Apple).
 
@@ -54,7 +58,7 @@ Algunos proveedores (Google, RevenueCat) tratan datos en servidores fuera del Es
 
 ## 5. Conservación de los datos
 
-Conservamos tus datos mientras mantengas la cuenta. Si **eliminas tu cuenta** desde la app, se borran tus datos locales y se solicita el borrado de tus datos en la nube. Los informes de fallos y la analítica se conservan durante periodos limitados según las políticas de Google.
+Conservamos tus datos mientras mantengas la cuenta. Si **eliminas tu cuenta** desde la app, se borran tus datos locales y se solicita el borrado de tus datos en la nube. Los informes de fallos y la analítica se conservan durante periodos limitados según las políticas de Google. Los mensajes de soporte se guardan en tu cuenta mientras exista y se borran con ella; la copia que recibimos por correo se conserva como máximo 24 meses.
 
 ## 6. Tus derechos
 
@@ -124,10 +128,14 @@ The app only uses these permissions when you ask it to, and only for the purpose
 - **Camera and photos:** to take or choose the photo you attach to a licence, a firearm permit or a purchase. Only the image you choose is stored.
 - **Calendar:** to create two reminders of each licence's expiry in your device's calendar (on the expiry date and one month before) and to delete or update them when you edit or delete that licence. The app asks for full access because iOS does not allow deleting events with write-only access. It does not read or send anywhere any of your other events.
 
+### h) Support messages
+If you send us a suggestion, a bug report or a comment from Settings, we store in your account the **message type and text**, the **date**, the app **language** and your **user identifier** and, if you leave the "Include technical data" box ticked, the **app version, platform, system version and device model**. It reaches us by email at `admin@apptolast.com` together with your **account's email address**, if it has one, so that we can reply; if you use the app anonymously we cannot reply to you.
+*Purpose:* to handle and answer your message and to improve the app. *Legal basis:* consent (sending it is voluntary).
+
 ## 3. Processors and third parties
 
 We share data with the providers that deliver these services, acting as data processors:
-- **Google** (Firebase Auth, Realtime Database, Storage, Analytics, Crashlytics, App Check; AdMob; UMP).
+- **Google** (Firebase Auth, Realtime Database, Storage, Analytics, Crashlytics, App Check, Cloud Functions; AdMob; UMP; Google Workspace, the email service we use to receive and answer support messages).
 - **RevenueCat** (purchase management).
 - **Apple** (payment processing and, where applicable, Sign in with Apple).
 
@@ -139,7 +147,7 @@ Some providers (Google, RevenueCat) process data on servers outside the European
 
 ## 5. Data retention
 
-We keep your data for as long as you maintain your account. If you **delete your account** from the app, your local data is erased and deletion of your cloud data is requested. Crash reports and analytics are retained for limited periods according to Google's policies.
+We keep your data for as long as you maintain your account. If you **delete your account** from the app, your local data is erased and deletion of your cloud data is requested. Crash reports and analytics are retained for limited periods according to Google's policies. Support messages are kept in your account for as long as it exists and are deleted with it; the copy we receive by email is kept for at most 24 months.
 
 ## 6. Your rights
 
