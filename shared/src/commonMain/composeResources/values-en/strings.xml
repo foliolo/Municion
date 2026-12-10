@@ -30,11 +30,11 @@
     <string name="title_nueva_guia">New Property Document</string>
     <string name="menu_form_save">Save</string>
     <string name="labelInfoGuia">Information of New Property Documents</string>
-    <string name="apodo">Nick</string>
-    <string name="marca">Brand of the weapon</string>
+    <string name="apodo">Nickname</string>
+    <string name="marca">Brand</string>
     <string name="modelo">Model</string>
     <string name="tipoArma">Type</string>
-    <string name="calibre">Diameter Bore</string>
+    <string name="calibre">Caliber</string>
     <string name="calibre2">Diameter Bore (Additional)</string>
     <string name="numGuia">Number of Property Documents</string>
     <string name="num_arma">Weapon Serial Number</string>

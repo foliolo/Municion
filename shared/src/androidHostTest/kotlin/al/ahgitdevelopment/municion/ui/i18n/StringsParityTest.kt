@@ -75,6 +75,17 @@ class StringsParityTest {
         assertEquals(expected, expected.keys.associateWith { spanish.strings[it] })
     }
 
+    @Test
+    fun `AC2 the form labels this change reuses say in english what their fields ask for`() {
+        val expected =
+            mapOf(
+                "calibre" to "Caliber",
+                "marca" to "Brand",
+                "apodo" to "Nickname",
+            )
+        assertEquals(expected, expected.keys.associateWith { english.strings[it] })
+    }
+
     private fun placeholders(text: String): List<String> =
         PLACEHOLDER
             .findAll(text)

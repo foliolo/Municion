@@ -302,3 +302,9 @@ Comandos (con aprobación, cada uno con `SDD_DEVICE_APPROVED=1` delante):
 - iOS: compilar e instalar desde Xcode en el simulador y lanzar con
   `xcrun simctl launch booted al.ahgitdevelopment.municion -AppleLanguages "(en)"` (y `"(es)"`), con VoiceOver.
 Tampoco se han visto las `@Preview` nuevas renderizadas (no hay Android Studio en esta sesión); compilan.
+
+### 2026-12-10 — T41 cerrada (orquestador)
+
+`StringsParityTest` fija el inglés de las tres etiquetas reutilizadas (`calibre` «Caliber», `marca` «Brand», `apodo`
+«Nickname»). Visto en rojo por aserción; tras cambiar los tres valores de `values-en/strings.xml`, 224 tests en verde,
+ktlint y `assembleDebug` OK. El español no cambia.
