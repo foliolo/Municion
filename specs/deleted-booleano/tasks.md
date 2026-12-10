@@ -14,7 +14,7 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T5 Tras T3–T4: `:shared:compileAndroidMain` y `:shared:compileKotlinIosSimulatorArm64` en verde
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
-- [ ] T6 `data/sync/SyncOutboxEnqueuerTest` de caracterización con un `SyncOperationDao` falso: cada tipo encola UPSERT con su `entityType`, `syncId` y `"deleted":true`; sin `userId` no encola → R1, AC10
+- [x] T6 `data/sync/SyncOutboxEnqueuerTest` de caracterización con un `SyncOperationDao` falso: cada tipo encola UPSERT con su `entityType`, `syncId` y `"deleted":true`; sin `userId` no encola → R1, AC10
 - [ ] T7 `data/sync/OutboxUpserts.kt` con los cuatro `enqueueUpsert`; `SyncOutboxEnqueuer` lo implementa; `di/Modules.kt:93` añade `bind OutboxUpserts::class`; T6 verde; commit propio → R1
 
 ## Fase 3 — Tests (rojo)
