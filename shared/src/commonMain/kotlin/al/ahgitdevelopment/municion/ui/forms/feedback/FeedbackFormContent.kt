@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -116,13 +117,10 @@ private fun TypeSelector(
     val label = stringResource(Res.string.feedback_type_label)
     val error = stringResource(Res.string.feedback_error_type_required)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = label, style = MaterialTheme.typography.titleSmall)
+        // The visible title names the group; repeating it as the group's description made it read twice.
+        Text(text = label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         SingleChoiceSegmentedButtonRow(
-            modifier =
-                Modifier.fillMaxWidth().semantics {
-                    contentDescription = label
-                    if (missing) error(error)
-                },
+            modifier = Modifier.fillMaxWidth().semantics { if (missing) error(error) },
         ) {
             FeedbackType.entries.forEachIndexed { index, type ->
                 SegmentedButton(

@@ -468,7 +468,7 @@
     <string name="feedback_error_type_required">Choose a message type</string>
     <string name="feedback_error_message_too_short">Write at least %1$d characters</string>
     <string name="feedback_error_message_too_long">Write at most %1$d characters</string>
-    <string name="feedback_send_error">The message could not be sent. Check your connection and try again.</string>
+    <string name="feedback_send_error">The message could not be sent. Check your connection or, if you just sent another one, wait a minute and try again.</string>
     <string name="feedback_sending">Sending…</string>
     <string name="feedback_thanks">Thanks! We have received your message.</string>
     <string name="cd_feedback_counter">%1$d of %2$d characters</string>

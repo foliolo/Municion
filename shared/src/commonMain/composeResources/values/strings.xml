@@ -480,7 +480,7 @@
     <string name="feedback_error_type_required">Elige un tipo de mensaje</string>
     <string name="feedback_error_message_too_short">Escribe al menos %1$d caracteres</string>
     <string name="feedback_error_message_too_long">Escribe como máximo %1$d caracteres</string>
-    <string name="feedback_send_error">No se pudo enviar el mensaje. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="feedback_send_error">No se pudo enviar el mensaje. Comprueba la conexión o, si acabas de enviar otro, espera un minuto e inténtalo de nuevo.</string>
     <string name="feedback_sending">Enviando…</string>
     <string name="feedback_thanks">¡Gracias! Hemos recibido tu mensaje.</string>
     <string name="cd_feedback_counter">%1$d de %2$d caracteres</string>
