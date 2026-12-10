@@ -5,6 +5,39 @@ default_platform(:android)
 # NOT enrolled in Play App Signing — the APK is signed solely with our keystore. The APK is
 # uploaded as a DRAFT (manual publish in Play Console). Signing uses keystore.properties
 # (restored on CI from secrets).
+
+RELEASE_APK = "../androidApp/build/outputs/apk/release/androidApp-release.apk"
+
+# Next free versionCode on the Play Internal track.
+def next_version_code
+  google_play_track_version_codes(track: "internal").max.to_i + 1
+rescue
+  1
+end
+
+def build_signed_apk(version_name:, version_code:)
+  gradle(
+    task: ":androidApp:assembleRelease",
+    project_dir: "..",
+    properties: {
+      "appVersionName" => version_name,
+      "appVersionCode" => version_code,
+    },
+  )
+end
+
+def upload_apk_draft
+  upload_to_play_store(
+    track: "internal",
+    release_status: "draft",
+    apk: RELEASE_APK,
+    skip_upload_aab: true,
+    skip_upload_metadata: true,
+    skip_upload_images: true,
+    skip_upload_screenshots: true,
+  )
+end
+
 platform :android do
   desc "Build a signed APK from the current git tag and upload to Play Internal (draft)"
   lane :release_from_tag do
@@ -12,30 +45,9 @@ platform :android do
     version_name = tag.sub(/^v/, "")
     UI.user_error!("Could not derive a version from tag '#{tag}'") if version_name.empty?
 
-    version_code = begin
-      google_play_track_version_codes(track: "internal").max.to_i + 1
-    rescue
-      1
-    end
-
-    gradle(
-      task: ":androidApp:assembleRelease",
-      project_dir: "..",
-      properties: {
-        "appVersionName" => version_name,
-        "appVersionCode" => version_code,
-      },
-    )
-
-    upload_to_play_store(
-      track: "internal",
-      release_status: "draft",
-      apk: "../androidApp/build/outputs/apk/release/androidApp-release.apk",
-      skip_upload_aab: true,
-      skip_upload_metadata: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true,
-    )
+    version_code = next_version_code
+    build_signed_apk(version_name: version_name, version_code: version_code)
+    upload_apk_draft
   end
 
   desc "Build a signed APK with an explicit version and upload to Play Internal (draft). " \
@@ -44,29 +56,8 @@ platform :android do
     version_name = options[:version_name]
     UI.user_error!("Pass version_name, e.g. `fastlane android internal version_name:0.2.0`") if version_name.to_s.empty?
 
-    version_code = options[:version_code] || begin
-      google_play_track_version_codes(track: "internal").max.to_i + 1
-    rescue
-      1
-    end
-
-    gradle(
-      task: ":androidApp:assembleRelease",
-      project_dir: "..",
-      properties: {
-        "appVersionName" => version_name,
-        "appVersionCode" => version_code,
-      },
-    )
-
-    upload_to_play_store(
-      track: "internal",
-      release_status: "draft",
-      apk: "../androidApp/build/outputs/apk/release/androidApp-release.apk",
-      skip_upload_aab: true,
-      skip_upload_metadata: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true,
-    )
+    version_code = options[:version_code] || next_version_code
+    build_signed_apk(version_name: version_name, version_code: version_code)
+    upload_apk_draft
   end
 end
