@@ -200,3 +200,13 @@ checks de dispositivo que el usuario no aprobó, con el comando exacto.>
 
 Pre-aprobado en la planificación del sprint (2026-12-10): spec y plan en `aprobado`, sin parada. Decisiones del
 sprint aplicadas: criterio 5 aplazado; AC2 sin simulador; AC4 desde la app, sin scripts contra producción.
+
+## Gate tasks — 2026-12-10
+
+- Pre-aprobado por el owner (2026-12-10): `tasks.md` en `aprobado`, sin parada. Q1–Q3, D3 y D8 aceptadas como se
+  recomendaron.
+- 38 tareas. Los tests de AC2 «encode = `rtdbBoolean`» y AC9 «en el host sale `Boolean`» del plan se funden en T12: en
+  el host son la misma aserción.
+- T6 (caracterización de R1) fija también la escritura de AC10; T14 fija la lectura de un payload de 4.1.0.
+- `spec-lint` no se ejecutó: este agente no tiene shell. Presupuesto y trazabilidad contados a mano (55 líneas;
+  AC1–AC11 y R1 con tarea; sin marcadores de plantilla).
