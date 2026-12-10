@@ -10,7 +10,7 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 ## Fase 1 — Preparación
 - [x] T1 `functions/`: `package.json` (`engines.node` 24, versiones comprobadas en npm; `build`, `test` sin reglas, `test:rules`), lockfile, `tsconfig.json`, `.gitignore`, vitest (D11); `firebase.json` con `emulators.database`, conserva `database` y `storage`
 - [x] T2 Sondeo en `androidHostTest`: un mapa con una cadena y `ServerValue.TIMESTAMP`, codificado como lo hace `updateChildren` de GitLive 2.4.0, da `{".sv":"timestamp"}`; resultado en el journal; si no, para y `change` → AC4
-- [ ] T3 Strings en `composeResources/values/` (español) y `values-en/` (inglés): sección, filas, título, tipos, campo, contador `%1$d/%2$d`, casilla, errores, fallo de envío, gracias y `cd_*` (D14) → AC10
+- [x] T3 Strings en `composeResources/values/` (español) y `values-en/` (inglés): sección, filas, título, tipos, campo, contador `%1$d/%2$d`, casilla, errores, fallo de envío, gracias y `cd_*` (D14) → AC10
 
 ## Fase 2 — Refactor preparatorio (R1, R2; cada uno en su commit)
 - [ ] T4 Inventario de solo lectura con `git grep` de las escrituras a RTDB en `fffab61` (3.3.0, sin tag `v3.3.0`) y tags 3.x anteriores; resultado en el journal; una ruta fuera de `db/` recibe su `.write` y para en un gate de `change` → R1

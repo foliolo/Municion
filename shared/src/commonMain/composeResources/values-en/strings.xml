@@ -448,4 +448,29 @@
 
     <!-- Ads -->
     <string name="ad_attribution_label">Ad</string>
+
+    <!-- Feedback and store review -->
+    <string name="settings_section_help">Help &amp; feedback</string>
+    <string name="settings_send_feedback">Send suggestions or feedback</string>
+    <string name="settings_send_feedback_description">Tell us an idea or a problem</string>
+    <string name="settings_rate_app">Rate the app</string>
+    <string name="settings_rate_app_description">Leave a review in the store</string>
+    <string name="feedback_title">Suggestions and feedback</string>
+    <string name="feedback_type_label">Message type</string>
+    <string name="feedback_type_suggestion">Suggestion</string>
+    <string name="feedback_type_bug">Bug</string>
+    <string name="feedback_type_other">Other</string>
+    <string name="feedback_message_label">Message</string>
+    <string name="feedback_message_placeholder">Tell us what you would improve or what went wrong</string>
+    <string name="feedback_counter">%1$d/%2$d</string>
+    <string name="feedback_include_technical">Include technical data</string>
+    <string name="feedback_technical_summary">App %1$s (%2$s) · %3$s %4$s · %5$s</string>
+    <string name="feedback_error_type_required">Choose a message type</string>
+    <string name="feedback_error_message_too_short">Write at least %1$d characters</string>
+    <string name="feedback_error_message_too_long">Write at most %1$d characters</string>
+    <string name="feedback_send_error">The message could not be sent. Check your connection and try again.</string>
+    <string name="feedback_sending">Sending…</string>
+    <string name="feedback_thanks">Thanks! We have received your message.</string>
+    <string name="cd_feedback_counter">%1$d of %2$d characters</string>
+    <string name="cd_send_feedback">Send message</string>
 </resources>
