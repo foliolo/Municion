@@ -1,16 +1,16 @@
 # Tareas — Textos de la UI externalizados
 
 - Spec: `specs/textos-externalizados/spec.md` · Plan: `specs/textos-externalizados/plan.md` · Log: `specs/textos-externalizados/journal.md`
-- Estado: `aprobado`
+- Estado: `en-curso`
 
 Tests primero; su nombre cita el `AC#` o `R#`. Rutas = source set + paquete (`commonTest/ui/forms/` está en
 `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/ui/forms/`). Gradle con `./scripts/sdd/gradle-signal.sh`;
 mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` con los tests de la tarea.
 
 ## Fase 1 — Preparación
-- [ ] T1 Rebasar sobre la rama final de PR-C y reverificar el inventario de literales: PR-C añade el formulario de sugerencias, sus recursos y `FeedbackUiState` (no cambia, Q2); diferencias a `journal.md`
-- [ ] T2 Base tras el rebase: `:shared:testAndroidHostTest` y `:shared:compileKotlinIosSimulatorArm64` en verde; anotarlo en `journal.md`
-- [ ] T3 Spike en las fuentes de CMP 1.12.2: firma de `pluralStringResource(res, quantity, *args)` y `getPluralString`, si `%1$d` exige pasar otra vez la cantidad y si el `many` del español cae a `other`; confirma o ajusta D4 en `journal.md` → AC5
+- [x] T1 Rebasar sobre la rama final de PR-C y reverificar el inventario de literales: PR-C añade el formulario de sugerencias, sus recursos y `FeedbackUiState` (no cambia, Q2); diferencias a `journal.md`
+- [x] T2 Base tras el rebase: `:shared:testAndroidHostTest` y `:shared:compileKotlinIosSimulatorArm64` en verde; anotarlo en `journal.md`
+- [x] T3 Spike en las fuentes de CMP 1.12.2: firma de `pluralStringResource(res, quantity, *args)` y `getPluralString`, si `%1$d` exige pasar otra vez la cantidad y si el `many` del español cae a `other`; confirma o ajusta D4 en `journal.md` → AC5
 
 ## Fase 2 — Refactor preparatorio (commit propio por R#) · check: `:shared:compileAndroidMain` y los tests de la fase
 - [ ] T4 Borrar `save*/update*/create*` de los cuatro VMs de lista, los dos casos de uso de `CompraViewModel` y `Tirada.descripcionCompleta`, tras confirmar que no tienen llamadores → R1

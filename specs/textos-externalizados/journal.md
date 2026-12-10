@@ -101,6 +101,24 @@ estado que previsualizar (deuda). Los `*Item` se ven dentro de las previews de l
 `StringResource` (D7 de PR-C). Este plan no cambia `onSaved` ni toca `FeedbackUiState` (Q2). Su deuda «`FormUiState`
 lleva texto literal» queda resuelta aquí; absorber `FeedbackUiState` se decide cuando exista su código.
 
+### 2026-12-10 — implement T1: inventario tras el rebase sobre la rama final de PR-C (#91)
+
+Reescaneado con la heurística de `UiLiteralsTest` (script local, mismo criterio). El inventario de arriba sigue valiendo;
+solo cambian números de línea (`MunicionFAB.kt:47-50`, `AccountSettingsScreen.kt:385-386`, `PRIVACY_POLICY_URL` en
+`:301`). Novedades:
+- PR-C (`ui/forms/feedback/`): `FeedbackUiState` ya lleva `StringResource` y no se toca (Q2). La heurística marca
+  `AppPlatform.displayName()` («Android», «iOS», marcas), `previewDevice` («Google Pixel 8», datos de preview declarados
+  antes de la primera `@Preview`) y dos mensajes de excepción de `FeedbackFormViewModel` (`:73`, `:91`, solo para
+  Crashlytics). Los cuatro llevan `// i18n-ignore` con motivo en T32; no hay texto visible nuevo que externalizar.
+- Faltaba en el inventario: `CompraFormViewModel.kt:170` «Compra original no encontrada», mensaje de una
+  `IllegalStateException` que hoy llega a la UI por `it.message`. Con T25 cae en `error_save`; el mensaje pasa a inglés
+  con `// i18n-ignore` (solo log).
+- Recursos tras PR-C: `values/` 397 claves (8 no traducibles), `values-en/` 389. Sin `plurals`.
+
+### 2026-12-10 — implement T2: base tras el rebase
+
+`:shared:testAndroidHostTest` (190 tests, 0 fallos) y `:shared:compileKotlinIosSimulatorArm64` en verde (desde caché).
+
 ## Hallazgos
 
 ### 2026-12-10 — los recordatorios de calendario dependen del idioma del dispositivo
@@ -123,6 +141,17 @@ Riesgo concreto: T30 lleva «Licencia Tipo N» a `license_type_fallback` en la U
 
 **Nota para converge.** El spec no tiene AC para «los recordatorios se siguen borrando»; T36 es una guardia de
 validación sin traza. Converge comprueba T36 leyendo el diff y, si el usuario lo pide, propone un AC por `change`.
+
+### 2026-12-10 — implement T3: plurales en CMP 1.12.2 (D4 confirmada)
+
+Leído en `components-resources-1.12.2-sources.jar` (`PluralStringResources.kt`, `StringResourcesUtils.kt`):
+- `@Composable pluralStringResource(resource: PluralStringResource, quantity: Int, vararg formatArgs: Any)` y
+  `suspend getPluralString(resource, quantity, vararg formatArgs)` (más variantes sin argumentos y con `environment`).
+- La cantidad solo elige la forma; el texto se rellena con `formatArgs` (`toString()` de cada uno) mediante
+  `%(\d+)\$[ds]`. Así que `%1$d` exige pasar la cantidad otra vez: `pluralStringResource(res, n, n)`. D4 se queda.
+- Si falta la categoría pedida cae a `OTHER` (`item.items[category] ?: item.items[OTHER]`): el `many` del español
+  (millones exactos) sale de `other`. Basta con `one` y `other` en cada plural.
+- Un `%` suelto no es un patrón (solo `%N$d`/`%N$s`), así que «85 %» puede ir tal cual en el recurso.
 
 ## Deuda de diseño
 
