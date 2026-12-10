@@ -57,4 +57,4 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 ## Fase 6 — Huecos de converge
 - [x] T39 `SyncOutboxEnqueuerTest` (`FakeSyncOperationDao`): el encolado de la resubida se salta un registro con alguna op creada desde `since` (en cualquier estado, UPSERT o DELETE) y lo encola si solo las hay anteriores → AC11
 - [x] T40 Primero en rojo `DeletedFlagNormalizerTest`: el normalizador toma `since` antes de su primera lectura y encola con el método de T39. Luego el código: un método nuevo en `OutboxUpserts` que comprueba y encola en una `@Transaction` de `SyncOperationDao` → AC11
-- [ ] T41 `RtdbBooleanSerializerTest`: una guía con `ajusteGastado`, `ajusteAnio` y `deleted = true` pasa por el `Json` del outbox, el `encode` de GitLive y `GuiaDto` + `TolerantParsers` sin perder campos → AC2, AC10
+- [x] T41 `RtdbBooleanSerializerTest`: una guía con `ajusteGastado`, `ajusteAnio` y `deleted = true` pasa por el `Json` del outbox, el `encode` de GitLive y `GuiaDto` + `TolerantParsers` sin perder campos → AC2, AC10

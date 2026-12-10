@@ -4,6 +4,8 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
 import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
+import al.ahgitdevelopment.municion.data.sync.dto.GuiaDto
+import dev.gitlive.firebase.internal.decode
 import dev.gitlive.firebase.internal.encode
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -91,6 +93,29 @@ class RtdbBooleanSerializerTest {
         assertEquals(Probe(flag = true, other = false), outboxJson.decodeFromString(Probe.serializer(), json))
     }
 
+    @Test
+    fun `deleted-booleano AC2 AC10 a deleted guia with its yearly adjustment survives the outbox, RTDB and the download`() {
+        val guias =
+            listOf(
+                SyncFixtures.guia(UUID_SYNC_ID, deleted = true).copy(ajusteGastado = 120, ajusteAnio = 2026),
+                // Saved by a client <= 4.1: no adjustment year.
+                SyncFixtures.guia(UUID_SYNC_ID, deleted = true).copy(ajusteGastado = 0, ajusteAnio = null),
+            )
+        for (guia in guias) {
+            val payload = outboxJson.encodeToString(Guia.serializer(), guia)
+            val drained = outboxJson.decodeFromString(Guia.serializer(), payload)
+            assertEquals(guia, drained, payload)
+
+            val written = gitLiveMap(Guia.serializer(), drained)
+            assertEquals(rtdbBoolean(true), written["deleted"])
+            assertEquals(guia.ajusteGastado, (written["ajusteGastado"] as Number).toInt())
+            assertEquals(guia.ajusteAnio, (written["ajusteAnio"] as Number?)?.toInt())
+
+            val downloaded = TolerantParsers.parseGuia(UUID_SYNC_ID, decode(GuiaDto.serializer(), written))
+            assertEquals(guia, downloaded)
+        }
+    }
+
     private fun <T> gitLiveMap(
         serializer: SerializationStrategy<T>,
         value: T,
@@ -125,6 +150,7 @@ class RtdbBooleanSerializerTest {
             }
 
         const val DELETED_PLACEHOLDER = "<deleted>"
+        const val UUID_SYNC_ID = "0d02e861-2e34-351b-b27f-311b6d60c54a"
 
         // Payloads exactly as 4.1.0 serialized them into sync_outbox.payload_json.
         const val LICENCIA_4_1_0 =
