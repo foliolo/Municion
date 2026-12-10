@@ -1,15 +1,15 @@
 # Tareas — Sugerencias desde la app y valorar la app
 
 - Spec: `specs/sugerencias-y-valoracion/spec.md` · Plan: `specs/sugerencias-y-valoracion/plan.md` · Log: `specs/sugerencias-y-valoracion/journal.md`
-- Estado: `aprobado` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador)
+- Estado: `en-curso` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador)
 
 Kotlin: tests en `commonTest`, código en `commonMain` salvo que se diga; rutas relativas a `al/ahgitdevelopment/municion/`.
 Tests con `sugerencias-y-valoracion AC#` en el nombre, también en vitest. Gradle con `./scripts/sdd/gradle-signal.sh`.
 Reglas solo en el emulador: `firebase emulators:exec --only database --project demo-municion`, nunca `municion-95caa`.
 
 ## Fase 1 — Preparación
-- [ ] T1 `functions/`: `package.json` (`engines.node` 24, versiones comprobadas en npm; `build`, `test` sin reglas, `test:rules`), lockfile, `tsconfig.json`, `.gitignore`, vitest (D11); `firebase.json` con `emulators.database`, conserva `database` y `storage`
-- [ ] T2 Sondeo en `androidHostTest`: un mapa con una cadena y `ServerValue.TIMESTAMP`, codificado como lo hace `updateChildren` de GitLive 2.4.0, da `{".sv":"timestamp"}`; resultado en el journal; si no, para y `change` → AC4
+- [x] T1 `functions/`: `package.json` (`engines.node` 24, versiones comprobadas en npm; `build`, `test` sin reglas, `test:rules`), lockfile, `tsconfig.json`, `.gitignore`, vitest (D11); `firebase.json` con `emulators.database`, conserva `database` y `storage`
+- [x] T2 Sondeo en `androidHostTest`: un mapa con una cadena y `ServerValue.TIMESTAMP`, codificado como lo hace `updateChildren` de GitLive 2.4.0, da `{".sv":"timestamp"}`; resultado en el journal; si no, para y `change` → AC4
 - [ ] T3 Strings en `composeResources/values/` (español) y `values-en/` (inglés): sección, filas, título, tipos, campo, contador `%1$d/%2$d`, casilla, errores, fallo de envío, gracias y `cd_*` (D14) → AC10
 
 ## Fase 2 — Refactor preparatorio (R1, R2; cada uno en su commit)

@@ -164,6 +164,17 @@ el motivo.>
 - No hay tag `v3.3.0`: la release 3.3.0 es el commit `fffab61` (inventario de T4).
 - `firebase-common-internal` ya está en `androidHostTest` (`shared/build.gradle.kts:145`): el sondeo T2 no añade dependencias.
 
+### 2026-12-10 — implement: Node 24 y sondeo de `ServerValue`
+
+- Node: `firebase-admin` 14 pide Node ≥22, `vitest` 5 ≥22.12 y `@firebase/rules-unit-testing` 6 ≥24.12, así que todo
+  `functions/` se instala y ejecuta con `nvm exec 24 …` (v24.12.0, ya instalada; el alias `default` sigue en 20).
+  Versiones de npm el 2026-12-10: firebase-admin 14.6.0, firebase-functions 7.4.0, nodemailer 10.6.6, typescript 7.0.2,
+  vitest 5.1.2, rules-unit-testing 6.0.0, firebase 13.5.0, @types/node 24.19.5, @types/nodemailer 8.0.2.
+- T2: `encodeAsObject(mapOf(…, "feedback/k1/createdAt" to ServerValue.TIMESTAMP)).android` da
+  `{".sv": "timestamp"}` en el host Android (`FeedbackEncodingTest`): `FirebaseMapSerializer` elige el serializador de
+  cada valor y `ServerValueSerializer` entrega el valor nativo. En iOS no hay sondeo posible (los tests de iOS no enlazan):
+  el mismo código común codifica con el serializador de la clase; queda en riesgo hasta el envío real.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `FormUiState` lleva texto literal
