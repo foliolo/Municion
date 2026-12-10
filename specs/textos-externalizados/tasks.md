@@ -21,8 +21,8 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T9 `commonMain/auth/AuthError.kt`; `reason` (`CANCELLED`, `NOT_CONFIGURED`, `UNAVAILABLE`) lo rellenan `AndroidSocialAuthProvider` e `IosSocialAuthProvider`; mensajes internos en inglés; T8 verde → R4
 
 ## Fase 3 — Tests (rojo)
-- [ ] T10 `androidHostTest/ui/i18n/StringsParityTest`: mismas claves traducibles y plurales en `values/` y `values-en/`, mismos `%n$`, `one` y `other` en cada plural; falla sin ficheros (verde hoy: vigila lo nuevo) → AC2, AC5
-- [ ] T11 `StringsParityTest`: las claves sin uso que D5 corrige tienen en `values/` el literal español de hoy (rojo) → AC4
+- [x] T10 `androidHostTest/ui/i18n/StringsParityTest`: mismas claves traducibles y plurales en `values/` y `values-en/`, mismos `%n$`, `one` y `other` en cada plural; falla sin ficheros (verde hoy: vigila lo nuevo) → AC2, AC5
+- [x] T11 `StringsParityTest`: las claves sin uso que D5 corrige tienen en `values/` el literal español de hoy (rojo) → AC4
 - [ ] T12 `androidHostTest/ui/i18n/UiLiteralsTest` con la heurística de `journal.md` y `// i18n-ignore: motivo`; falla con `fichero:línea` y si no encuentra ficheros (rojo) → AC1
 - [ ] T13 `commonTest/ui/forms/FormValidationTest`: campo vacío da su `UiText` en los cuatro formularios; compra sobre cupo, `error_exceeds_quota(cupo)`; contraseña corta, `error_password_min_length(6)` → R5, AC3
 - [ ] T14 `commonTest/ui/forms/SaveErrorMessageTest`: cupo da `error_insufficient_quota_detail(pedidas, disponible)`, guía `error_guide_not_found_detail`, el resto `error_save` → AC6, AC7
@@ -30,8 +30,8 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [ ] T16 `SyncActionTest`: `SyncState.Error` sin mensaje, mismas aserciones (rojo: no compila) → AC6
 
 ## Fase 4 — Implementación (verde, luego refactor)
-- [ ] T17 `values/strings.xml` y `values-en/strings.xml`: claves nuevas del inventario, valores corregidos (D5), `provider_google`/`provider_apple` no traducibles solo en `values/` (D6); T10–T11 verdes → AC2, AC4
-- [ ] T18 Los 8 plurales del plan en los dos ficheros, con la forma que confirme T3 → AC5
+- [x] T17 `values/strings.xml` y `values-en/strings.xml`: claves nuevas del inventario, valores corregidos (D5), `provider_google`/`provider_apple` no traducibles solo en `values/` (D6); T10–T11 verdes → AC2, AC4
+- [x] T18 Los 8 plurales del plan en los dos ficheros, con la forma que confirme T3 → AC5
 - [ ] T19 `commonMain/ui/UiText.kt`: recurso y argumentos, con `@Composable resolve()` y `suspend load()` → AC3
 - [ ] T20 `validated()` en cada `*FormState` y `credentialsError()` para login y migración; errores de campo a `UiText?`; T13 verde; commit propio → R5, AC3
 - [ ] T21 `EntityUiState.Success/Error` a `UiText`; `delete*` de los VMs de lista emite `*_deleted` o `error_delete`; los cuatro `*Screen` llaman a `load()` dentro del efecto del snackbar → AC3, AC6
