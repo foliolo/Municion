@@ -24,7 +24,7 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T11 `ui/components/ListPhaseTest`: vacía sincronizando → `LOADING`; vacía sin sincronizar → `EMPTY`; con datos sincronizando → `CONTENT`; los `AC11` actuales intactos → AC6, AC7, AC11, AC12
 - [x] T12 `ui/viewmodel/ShowAdsTest` (nuevo, `runTest`, `backgroundScope`, Turbine): caché `true` da `false` primero sin avanzar el reloj; caché `false` da `true`; sigue los cambios → AC8, AC13
 - [x] T25 `ui/viewmodel/InitialSyncTest` (nuevo): `shouldInitSync` da `true` de `null`, `SIGNED_OUT` y `NEEDS_MIGRATION` a `SIGNED_IN`; `false` de `SIGNED_IN` a `SIGNED_IN` y hacia cualquier otra puerta → AC17, AC18, AC19
-- [ ] T26 `androidHostTest`, `ui/navigation/ScreenRoutesTest` (nuevo, D11): cada `Route::class.sealedSubclasses` está en `screenRoutes`; nace verde: quita una entrada, comprueba el rojo y restáurala; si sale `KotlinReflectionNotSupportedError`, `kotlin-reflect` (`version.ref = "kotlin"`) solo en `androidHostTest` y nota en el journal; el KDoc de `screenRoutes` cita el test → R1, AC15
+- [x] T26 `androidHostTest`, `ui/navigation/ScreenRoutesTest` (nuevo, D11): cada `Route::class.sealedSubclasses` está en `screenRoutes`; nace verde: quita una entrada, comprueba el rojo y restáurala; si sale `KotlinReflectionNotSupportedError`, `kotlin-reflect` (`version.ref = "kotlin"`) solo en `androidHostTest` y nota en el journal; el KDoc de `screenRoutes` cita el test → R1, AC15
 
 ## Fase 4 — Implementación (verde: `:shared:testAndroidHostTest` y `:shared:compileAndroidMain` tras cada tarea)
 - [x] T13 `ui/main/ScreenChrome.kt`: `SyncAction` y `syncActionFor` (D1); T8 verde → AC1, AC2, AC3

@@ -69,7 +69,7 @@ data class TiradaForm(
 
 /**
  * Every screen of the app. A new [Route] must be added here, or the app will not recognise it and
- * will show it without bars or buttons.
+ * will show it without bars or buttons; `ScreenRoutesTest` (androidHostTest) fails if one is missing.
  */
 val screenRoutes: List<RouteClass> =
     listOf(

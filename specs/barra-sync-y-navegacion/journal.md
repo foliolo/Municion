@@ -143,6 +143,17 @@ sin stubs, y `hasRoute` acepta la `KClass` proyectada `out` (tipo capturado) en 
 - Previews de D8 con datos de ejemplo literales («Error de red», «No hay licencias registradas»), como las previas.
 - `:shared:compileKotlinIosSimulatorArm64` verde al final (UP-TO-DATE frente a las fuentes finales).
 
+### 2026-12-10 — implement del change: #84 y guardia de `screenRoutes`
+
+- #84 (T25, T27, T28): rojo con un stub que copiaba la regla de hoy (`current == SIGNED_IN`): fallaba solo AC17
+  (`SIGNED_IN` → `SIGNED_IN`). `initSync` pasa a `private`: su único llamador era `MainScreen`, ahora vía
+  `onSessionGate`. `lastGate` empieza en `null` con cada instancia del ViewModel, así que un proceso nuevo sincroniza.
+- D11 (T26): `Route::class.sealedSubclasses` funciona en `androidHostTest` sin tocar el build: `kotlin-reflect` ya
+  está en ese classpath de test por transitividad. No se identificó qué dependencia lo trae: buscar en la caché de
+  Gradle no lo aclaró, y el task `dependencies` no está en los Guardarraíles. Si un día falta, el test fallará con
+  `KotlinReflectionNotSupportedError` y se añade como dice D11. Comprobado que muerde: sin `TiradaForm` en
+  `screenRoutes` falla con `expected:<[]> but was:<[TiradaForm]>`; restaurado.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `MainViewModel` sin costura de test
