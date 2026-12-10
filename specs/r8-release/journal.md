@@ -142,6 +142,36 @@ AC3 → AC4, AC5, AC6 y AC7 (guard); AC4 → AC8; AC5 → AC9.
 <Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
 el motivo. Entradas con `### AAAA-MM-DD — título`.>
 
+### 2026-12-10 — implement: línea base del APK (T3, AC9)
+
+- Commit base `a05b683` (sin R8; solo cambia `.gitignore`), `:androidApp:assembleRelease` firmado, versionCode 48.
+- `androidApp-release.apk`: **33 108 285 bytes (33,11 MB; 31,57 MiB)**, 665 entradas.
+- 6 `classes*.dex`: 81 208 964 bytes sin comprimir, 25 133 325 comprimidos dentro del APK.
+- `res/` + `resources.arsc`: 448 entradas, 1 818 935 bytes sin comprimir (1 703 250 comprimidos).
+- `lib/` (nativas, sin comprimir): 5 005 136 bytes; `assets/` (Compose resources): 31 ficheros, 1 225 110 bytes.
+- Copia en `tmp/r8-baseline/androidApp-release.apk` (no versionada) para comparar.
+
+### 2026-12-10 — implement: la tarea del analizador no existe sin minify (T2)
+
+- Con `isMinifyEnabled = false`, `./gradlew :androidApp:tasks --all` no lista ninguna tarea de R8 ni
+  `analyzeReleaseR8Config` (solo `injectCrashlyticsMappingFileId*` y `analyze*Dependencies`). Se vuelve a
+  mirar tras activar minify (T8).
+
+### 2026-12-10 — implement: guard `scripts/r8-guard.sh` (T4-T7, AC7)
+
+- Fixtures y runner en `tmp/r8-guard/` (no versionados, D7): `intact.txt` (11 rutas y 2 workers con su
+  nombre, más ruido: `$$serializer`, `$Companion`, `LoginKt`, líneas de miembro), `route-renamed.txt`
+  (`Compras -> o3.a`), `worker-missing.txt` (sin `TombstoneCleanupWorker`) y un mapping inexistente.
+- `tmp/r8-guard/run-tests.sh` comprueba además que el fallo lo da el guard (no un 127 por script ausente)
+  y nombra la clase culpable; que corre desde `/` y desde `androidApp/fastlane/` con ruta relativa; y, con
+  una copia del script en un árbol falso, que falla si no lee ninguna ruta o ningún worker.
+- Rojo: 8/8 en fallo con rc=127 (el script no existía). Verde: 8/8 tras crearlo.
+- Diseño: rutas = clases de primer nivel de `NavRoutes.kt` cuyo supertipo cita `Route` (en la línea de la
+  declaración o en la `) : Route` que cierra el constructor); workers = `class *Worker` de primer nivel en
+  `shared/src/androidMain`. Una línea de clase del mapping es `original -> ofuscado:`; ausente = quitada o
+  fusionada por R8. Exit 0 / 1 (renombrada o ausente) / 2 (sin mapping o nada que comprobar).
+  Compatible con el bash 3.2 de macOS (probado con `/bin/bash`).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta

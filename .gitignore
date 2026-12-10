@@ -774,3 +774,6 @@ debug-users-migration-TEMP.md
 # Room schemas are versioned (migration tests read them). `*.LOCAL.*` above matches `data.local` on
 # case-insensitive filesystems (macOS) and would hide them.
 !shared/schemas/**
+
+# Local scratch output (R8 analyzer venv/reports, guard fixtures) — never commit
+/tmp/
