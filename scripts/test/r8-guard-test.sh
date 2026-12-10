@@ -58,6 +58,8 @@ G="$FAKE/scripts/r8-guard.sh"
 check "intact mapping passes" ok "" "$FAKE" "$G" "$MAPPINGS/intact.txt"
 check "renamed route fails" fail "route al.ahgitdevelopment.municion.ui.navigation.ItemForm" "$FAKE" "$G" \
   "$MAPPINGS/route-renamed.txt"
+check "renamed one-line annotated route fails" fail "route al.ahgitdevelopment.municion.ui.navigation.Profile" \
+  "$FAKE" "$G" "$MAPPINGS/annotated-route-renamed.txt"
 check "missing worker fails" fail "worker al.ahgitdevelopment.municion.data.sync.PurgeWorker" "$FAKE" "$G" \
   "$MAPPINGS/worker-missing.txt"
 check "missing mapping fails" fail "$MAPPINGS/absent.txt" "$FAKE" "$G" "$MAPPINGS/absent.txt"

@@ -21,3 +21,4 @@ al.ahgitdevelopment.municion.ui.navigation.ItemForm -> al.ahgitdevelopment.munic
 al.ahgitdevelopment.municion.ui.navigation.ItemForm$$serializer -> o3.f:
 al.ahgitdevelopment.municion.ui.navigation.ItemForm$Companion -> al.ahgitdevelopment.municion.ui.navigation.ItemForm$Companion:
 al.ahgitdevelopment.municion.ui.navigation.NavRoutesKt -> o3.g:
+al.ahgitdevelopment.municion.ui.navigation.Profile -> al.ahgitdevelopment.municion.ui.navigation.Profile:

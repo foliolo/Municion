@@ -22,4 +22,7 @@ data class ChromeSpec(
     val title: String,
 )
 
+// A route declared on one line with its annotation.
+@Serializable data object Profile : Route
+
 val screenRoutes: List<RouteClass> = listOf(Home::class, ItemForm::class)

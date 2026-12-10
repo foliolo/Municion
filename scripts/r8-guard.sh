@@ -26,10 +26,11 @@ fail_setup() {
 [ -f "$ROUTES_FILE" ] || fail_setup "no routes file at $ROUTES_FILE"
 
 # Top-level classes whose supertype list names Route, either on the declaration line
-# (`data object Login : Route`) or on the line closing the primary constructor (`) : Route`).
+# (`data object Login : Route`, annotations in front allowed) or on the line closing the primary
+# constructor (`) : Route`).
 routes="$(awk '
   /^package / { pkg = $2 }
-  /^([a-z]+ )*(object|class) [A-Za-z0-9_]+/ {
+  /^(@[A-Za-z0-9_.]+(\([^)]*\))? +)*([a-z]+ )*(object|class) [A-Za-z0-9_]+/ {
     match($0, /(object|class) [A-Za-z0-9_]+/)
     cur = substr($0, RSTART, RLENGTH)
     sub(/^(object|class) /, "", cur)
