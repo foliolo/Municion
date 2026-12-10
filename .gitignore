@@ -775,5 +775,5 @@ debug-users-migration-TEMP.md
 # case-insensitive filesystems (macOS) and would hide them.
 !shared/schemas/**
 
-# Local scratch output (R8 analyzer venv/reports, guard fixtures) — never commit
+# Local scratch output (R8 analyzer venv/reports, per-run build copies) — never commit
 /tmp/
