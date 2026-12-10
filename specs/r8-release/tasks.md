@@ -40,9 +40,9 @@ salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
 
 ## Fase 5 — Fastlane
 
-- [ ] T21 `Fastfile`: `RELEASE_MAPPING` desde `ROOT_DIR`; `build_signed_apk` lo borra antes del build y llama al guard tras el APK → AC7
-- [ ] T22 `Fastfile`: `mapping: RELEASE_MAPPING` en `upload_apk_draft`, que sirve a las dos lanes (D3) → AC2
-- [ ] T23 `ruby -c androidApp/fastlane/Fastfile` en verde; guard verde lanzado desde `androidApp/fastlane/`; sin ejecutar lanes → AC2, AC7
+- [x] T21 `Fastfile`: `RELEASE_MAPPING` desde `ROOT_DIR`; `build_signed_apk` lo borra antes del build y llama al guard tras el APK → AC7
+- [x] T22 `Fastfile`: `mapping: RELEASE_MAPPING` en `upload_apk_draft`, que sirve a las dos lanes (D3) → AC2
+- [x] T23 `ruby -c androidApp/fastlane/Fastfile` en verde; guard verde lanzado desde `androidApp/fastlane/`; sin ejecutar lanes → AC2, AC7
 
 ## Fase 6 — Validación
 

@@ -270,6 +270,17 @@ el motivo. Entradas con `### AAAA-MM-DD — título`.>
 de librerías y de AGP (recaptcha, Compose, `@Keep`, `Parcelable`, kotlinx-serialization). Fuera de alcance
 (spec): reducir las reglas que traen las librerías.
 
+### 2026-12-10 — implement: Fastfile (T21-T23, AC2, AC7)
+
+- `RELEASE_MAPPING` y `R8_GUARD` desde `ROOT_DIR`, como `RELEASE_APK`. `build_signed_apk` borra APK y mapping
+  previos (`FileUtils.rm_f([RELEASE_APK, RELEASE_MAPPING])`), y tras comprobar el APK llama a
+  `sh(R8_GUARD, RELEASE_MAPPING)`: un exit ≠ 0 levanta error en fastlane y la lane para antes de
+  `upload_apk_draft`, también en el ensayo de `release_from_tag`.
+- `upload_apk_draft` pasa `mapping: RELEASE_MAPPING` (fastlane 2.242.0, `supply/options.rb`: opción
+  `mapping`, comprueba que el fichero existe; sirve a las dos lanes).
+- `ruby -c` en verde; `bundle exec fastlane lanes` (sin `CI`) lista `release_from_tag` e `internal`; guard en
+  verde lanzado desde `androidApp/fastlane/` con la ruta que calcula el Fastfile. Ninguna lane ejecutada.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta
