@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.data.local.room.entities
 
 import al.ahgitdevelopment.municion.util.formatPriceEuro
+import al.ahgitdevelopment.municion.util.newestFirst
 import al.ahgitdevelopment.municion.util.nowMillis
 import al.ahgitdevelopment.municion.util.parseDdMmYyyy
 import androidx.room.ColumnInfo
@@ -98,3 +99,6 @@ data class Compra(
             )
     }
 }
+
+/** Purchases from the most recent date to the oldest; see `CompraOrderTest`. */
+fun List<Compra>.newestFirst(): List<Compra> = newestFirst(Compra::fechaDate, Compra::id)

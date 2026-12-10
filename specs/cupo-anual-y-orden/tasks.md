@@ -30,8 +30,8 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T17 `data/sync/TolerantParsersTest`: lee `ajusteGastado` (negativo a 0) y `ajusteAnio`; un DTO sin ellos da `ajusteAnio` nulo → AC3, AC4
 - [x] T18 `data/sync/GuiaDtoCompatTest`: `decode` de GitLive con copia del `GuiaDto` de 4.1.0 y claves nuevas conserva `gastado`; verde ya, fija D11; si falta `decode`, `firebase-common-internal` solo en `androidHostTest` → AC9
 - [x] T19 `data/local/room/MunicionMigrationTest`: v33 con guías y compras migra a 34; filas y `gastado` intactos, `ajuste_gastado` 0, `ajuste_anio` NULL → AC4
-- [ ] T20 `data/local/room/entities/CompraOrderTest`: fecha desc, empate `id` desc, fecha inválida al final → AC10, AC12, AC13
-- [ ] T21 `data/local/room/entities/LicenciaOrderTest`: caducidad asc, `NO_EXPIRY_DATE` detrás, inválida al final, empate `id` asc → AC11, AC12, AC13
+- [x] T20 `data/local/room/entities/CompraOrderTest`: fecha desc, empate `id` desc, fecha inválida al final → AC10, AC12, AC13
+- [x] T21 `data/local/room/entities/LicenciaOrderTest`: caducidad asc, `NO_EXPIRY_DATE` detrás, inválida al final, empate `id` asc → AC11, AC12, AC13
 
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T22 `data/local/room/entities/Guia.kt`: `ajusteGastado` (`ajuste_gastado`, `defaultValue = "0"`) y `ajusteAnio` (`ajuste_anio`); KDoc de `gastado` como espejo → AC4, AC5
@@ -46,8 +46,8 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T31 `GuiaFormViewModel.save` no guarda con `gastadoError` y `onGastado` lo limpia; `GuiaFormScreen.kt` lo muestra bajo «Munición gastada» → AC7
 - [x] T32 `data/sync/dto/FirebaseDtos.kt` (`GuiaDto`) y `TolerantParsers.parseGuia` con los campos nuevos; T17 verde → AC3, AC4
 - [x] T33 `database.rules.json`: validadores de `ajusteGastado` y `ajusteAnio` (D13); el despliegue queda fuera de esta lista → AC3
-- [ ] T34 `List<Compra>.newestFirst()` en `Compra.kt` y `List<Licencia>.soonestExpiryFirst()` en `Licencia.kt` sobre R1; T20–T21 verdes → AC10, AC11, AC12, AC13
-- [ ] T35 `CompraRepository.compras` y `LicenciaRepository.licencias` los aplican con `map`, como `TiradaRepository` → AC10, AC11
+- [x] T34 `List<Compra>.newestFirst()` en `Compra.kt` y `List<Licencia>.soonestExpiryFirst()` en `Licencia.kt` sobre R1; T20–T21 verdes → AC10, AC11, AC12, AC13
+- [x] T35 `CompraRepository.compras` y `LicenciaRepository.licencias` los aplican con `map`, como `TiradaRepository` → AC10, AC11
 
 ## Fase 5 — Validación
 - [ ] T36 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde

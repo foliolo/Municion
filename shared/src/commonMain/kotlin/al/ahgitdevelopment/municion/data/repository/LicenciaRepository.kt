@@ -3,6 +3,7 @@ package al.ahgitdevelopment.municion.data.repository
 import al.ahgitdevelopment.municion.data.local.room.dao.LicenciaDao
 import al.ahgitdevelopment.municion.data.local.room.dao.SyncOperationDao
 import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
+import al.ahgitdevelopment.municion.data.local.room.entities.soonestExpiryFirst
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
@@ -13,6 +14,7 @@ import al.ahgitdevelopment.municion.domain.usecase.SyncResultWithErrors
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.util.nowMillis
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * Write path: Room insert → outbox enqueue → request drain. The outbox is the only writer
@@ -27,7 +29,7 @@ class LicenciaRepository(
     private val crashReporter: CrashReporter,
     private val syncScheduler: SyncScheduler,
 ) {
-    val licencias: Flow<List<Licencia>> = licenciaDao.getAllLicenciasFlow()
+    val licencias: Flow<List<Licencia>> = licenciaDao.getAllLicenciasFlow().map { it.soonestExpiryFirst() }
     val needsAttentionCount: Flow<Int> = licenciaDao.countNeedsAttentionFlow()
 
     suspend fun getLicenciaById(id: Int): Licencia? = licenciaDao.getLicenciaById(id)
