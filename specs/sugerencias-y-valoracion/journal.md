@@ -175,6 +175,22 @@ el motivo.>
   cada valor y `ServerValueSerializer` entrega el valor nativo. En iOS no hay sondeo posible (los tests de iOS no enlazan):
   el mismo código común codifica con el serializador de la clase; queda en riesgo hasta el envío real.
 
+### 2026-12-10 — T4: inventario de escrituras a RTDB en 1.x–3.x (para en gate de `change`)
+
+`git grep` de `setValue|updateChildren|removeValue|runTransaction` y de rutas `.child("…")` en `fffab61` (3.3.0,
+2026-05-13), `v3.2.3`, `v3.2.1`, `v3.1.0-old`, `v2.0.0/2.0.1/2.0.4-old` y `1.1.0`:
+
+- `db/…`: todas las versiones (colecciones enteras con `setValue` en ≤3.2.1, por entidad en 3.3) y
+  `db/_meta/format_version` (3.2.3 y 3.3.0, `FirebaseFormatMigrator`). R1 las conserva.
+- **Fuera de `db/` en 3.x**: `users/{uid}/settings/ads_removed = true` en 3.2.1, 3.2.3 y 3.3.0
+  (`BillingRepository.savePurchaseToRoom`, tras comprar «quitar anuncios»; `syncAdsStatus` lo lee al sincronizar).
+  Escritura sin esperar resultado: si la regla la rechaza solo se registra en el log y la compra sigue en Room y en Play;
+  se pierde el reflejo entre dispositivos 3.x. 4.x no lo lee (RevenueCat).
+- Fuera de `db/` en 2.x (≤ 2024-02) y 1.1.0 (2017): campos de perfil directamente bajo `users/{uid}` y
+  `settings/ads` (1.1.0). Detalle y valoración en el chat con el propietario, no aquí.
+- Con R1 tal cual, todas las anteriores fuera de `db/` pasarían a rechazarse. Según T4 y el riesgo del plan, se para en
+  un gate de `change` antes de T5/T6; las reglas no se han tocado.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `FormUiState` lleva texto literal
