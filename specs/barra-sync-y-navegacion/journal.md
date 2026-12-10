@@ -202,6 +202,74 @@ Cambio de alcance. Gate preaprobado por el plan del sprint del owner (transmitid
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10 — converge: convergido, sin tareas nuevas
+
+Diff revisado: `git diff origin/fix/60-63-cupo-anual-y-orden...HEAD` (14 commits, 25 ficheros). Rutas relativas a
+`shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`. Todos los AC tienen al menos un test que los cita.
+
+Criterios contra el código y los tests:
+- AC1, AC3: `ui/main/ScreenChrome.kt:67` (`syncActionFor`), pintado en `ui/components/MunicionTopBar.kt:98`; sin el
+  `else -> Unit`. AC2: el botón llama a `syncFromFirebase` (`MunicionTopBar.kt:105`), que no mira el estado previo
+  (`ui/viewmodel/MainViewModel.kt:52-53`). Tests: `SyncActionTest` (3).
+- AC4, AC5, AC10: `ui/main/StartDestination.kt:12` (`signedInRoot`, también rama `SIGNED_IN` de `startDestinationFor`)
+  y `:42-47` (`tabNavOptions`); usado en `ui/main/MainScreen.kt:158`; sale `findStartDestination`. Tests:
+  `StartDestinationTest` (3 nuevos; los 9 previos intactos). Las pestañas solo se pulsan en listas, donde Licencias es
+  siempre la base (arranque con sesión, `rootNavigationFor` con `popUpTo(0)` tras login o migración): `popUpTo` nunca
+  falla por no encontrar la raíz.
+- AC6, AC7, AC11, AC12: `ui/components/ListPhase.kt:24` y `:41`; `isSyncing` de `MainScreen.kt:201` →
+  `ui/navigation/MunicionNavHost.kt:52-61` → `XContent` → `XListContent` (sin valor por defecto). AC11, el aviso:
+  `MainScreen.kt:116`. Tests: `ListPhaseTest` (3 nuevos; los 3 `AC11` previos intactos).
+- AC8, AC13: `ui/viewmodel/MainViewModel.kt:100-103` (`showAdsOf`, `Eagerly`, inicial `!hasRemovedAds.value`) y `:31`;
+  la caché siembra el flujo en el constructor de `purchases/RevenueCatRemoveAdsManager.kt:34`, el único binding
+  (`di/Modules.kt:88`). Tests: `ShowAdsTest` (3).
+- AC9, AC14, AC15, AC16 (R1): `ui/navigation/NavRoutes.kt:17` (`RouteClass`), `:74` (`screenRoutes`, 11 clases);
+  `ui/main/ScreenChrome.kt:29-33,40,49`; `MainScreen.kt:68`; `MunicionTopBar.kt:70-72,149,159`;
+  `ui/components/MunicionFAB.kt:42-49`; `ui/components/MunicionBottomBar.kt:91`. Grep en `ui/`: ni `qualifiedName`, ni
+  `routeName`, ni `destination.route`, ni `contains("…Form")`, ni `findStartDestination`. Tests: `ScreenChromeTest`
+  (10: 5 `AC10` adaptados, el de D7 y 4 nuevos) y `ScreenRoutesTest` (androidHostTest).
+- AC17, AC18, AC19 (#84): `MainViewModel.kt:36-43` (`lastGate`, `onSessionGate`), `:110-113` (`shouldInitSync`);
+  `MainScreen.kt:89`. Tests: `InitialSyncTest` (4).
+
+Checks (`gradle-signal.sh`): `:shared:ktlintCheck` ✅ · `:shared:testAndroidHostTest` ✅ (XML: 39 tests en las 7
+suites tocadas, 0 fallos, incluido `ScreenRoutesTest`) · `:shared:compileAndroidMain` ✅ ·
+`:shared:compileKotlinIosSimulatorArm64` ✅ · `:androidApp:assembleDebug` ✅ · `spec-lint` ✅ (0 avisos).
+
+Revisión de diseño:
+- Pantalla por tipo: `hasRoute(KClass)` es, fuera de Android, `route.serializer().generateHashCode() == id`
+  (navigation-common 2.10.0, `NavDestination.nonAndroid.kt:255`): la misma búsqueda de serializador por `KClass` que
+  ya hace `navigate(objeto)` en iOS. Primer fotograma: sin entrada, `startDestination::class` (`ScreenChrome.kt:40`).
+- D7: el test sustituido protegía que el texto de reserva fuera el que luego daba el NavController, para que el primer
+  fotograma y el segundo tuvieran el mismo marco. Con tipos, esa igualdad queda garantizada por construcción
+  (`startDestination::class` frente a la clase que casa `hasRoute`); el nuevo `AC10` y `AC16` cubren la reserva, y
+  `ScreenRoutesTest` que toda ruta esté en `screenRoutes`. Se conserva la intención.
+- D2, sin recrear el grafo: `NavHost` memoriza el grafo con `remember(route, startDestination, builder)` (navigation-compose
+  2.10.0-rc01, `NavHost.kt:444`). El builder captura `navController`, `snackbarHostState`, `onRegisterSaveCallback`,
+  `onFormSaved` e `isSyncing`; `innerPadding` va fuera, en el `modifier`. La lambda de `MainScreen.kt:201` solo captura
+  el delegado `State` de `collectAsStateWithLifecycle`, que se reutiliza entre recomposiciones, y strong skipping
+  (por defecto en Kotlin 2.5.0, sin desactivar en los `build.gradle.kts`) la memoriza: misma instancia, mismo builder.
+  La lectura `isSyncing()` ocurre en el ámbito de cada destino de lista.
+- #84: la puerta sale de `AuthViewModel._authState` (`MutableStateFlow` en un ViewModel de la actividad): tras recrearla,
+  `MainScreen` ve `SIGNED_IN` desde el primer fotograma, sin pasar por `UNKNOWN` (`App.kt` no compone `MainScreen` en
+  `UNKNOWN`), así que `shouldInitSync(SIGNED_IN, SIGNED_IN)` es `false`. Mismo usuario tras cerrar sesión:
+  `SIGNED_IN → SIGNED_OUT` relanza el efecto y deja `lastGate = SIGNED_OUT`; el login siguiente sincroniza.
+- Guardia D11: ninguna dependencia de ejecución cacheada de `:shared` declara `kotlin-reflect` en su `.module` o su
+  `.pom` (solo plugins de Gradle, lint y `test-parameter-injector`); el origen sigue sin identificar. Si desaparece, el
+  test falla con `KotlinReflectionNotSupportedError`, no pasa en falso.
+- Strings: ninguna en `composeResources`; literales nuevos solo en previews; «Añadir …» del FAB intactos (#64).
+  Sin `runBlocking`, `GlobalScope`, `shortcut:` ni tests borrados salvo el de D7.
+
+Hallazgos sin tarea (no son huecos de este alcance):
+- Estaría bien declarar `kotlin-reflect` (`version.ref = "kotlin"`) en `androidHostTest`, para no depender de un
+  transitivo desconocido.
+- Preexistente desde arranque-sin-sesion, no empeora: al recrear la actividad (girar, cambiar el tema) en un formulario o
+  en ajustes, `currentBackStackEntryAsState()` vale `null` en el primer fotograma y la reserva es `startDestination`. Ese
+  fotograma pintaría el marco de lista y el siguiente el del formulario. Sin comprobar en dispositivo; arreglo posible
+  (`change` o issue): reservar la última pantalla con `rememberSaveable` antes que `startDestination`.
+- `PreviewListPhaseContentEmptySyncing` (D8) dibuja un lienzo vacío (`LOADING` es un `Spacer`); la regla ya la cubre
+  `ListPhaseTest`.
+
+No comprobado (sin aprobación de dispositivo): los de Excepciones y AC17 en Android (girar o cambiar el tema con sesión).
+
 ## Excepciones
 
 ### 2026-12-10 — Checks de dispositivo no aprobados
