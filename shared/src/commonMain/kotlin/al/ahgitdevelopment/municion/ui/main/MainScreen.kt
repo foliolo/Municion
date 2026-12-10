@@ -38,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -157,13 +156,7 @@ fun MainScreen(
                 ) {
                     MunicionBottomBar(
                         currentScreen = screen,
-                        onTabClick = { tab ->
-                            navController.navigate(tab) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onTabClick = { tab -> navController.navigate(tab, tabNavOptions()) },
                     )
                 }
             }
