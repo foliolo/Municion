@@ -156,6 +156,14 @@ permisos bajo `users/$uid`; retención (Q3); pasos manuales; primer backend de s
 <Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
 el motivo.>
 
+### 2026-12-10 — tasks
+
+- La rama está rebasada sobre la final de PR-B (`fix/ui-sync-y-navegacion`): `androidHostTest/.../ScreenRoutesTest`
+  ya existe y falla si `FeedbackForm` no entra en `screenRoutes` (T23). Supera lo que dice el descubrimiento (l. 33-34).
+- `ScreenChromeTest` fija `everyScreen.size == 11` en su propia lista: AC1 va en un test nuevo (T15), sin tocar ese.
+- No hay tag `v3.3.0`: la release 3.3.0 es el commit `fffab61` (inventario de T4).
+- `firebase-common-internal` ya está en `androidHostTest` (`shared/build.gradle.kts:145`): el sondeo T2 no añade dependencias.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `FormUiState` lleva texto literal
