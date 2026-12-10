@@ -117,6 +117,8 @@ kotlin {
 
             // Firebase (multiplatform via GitLive) — Munición uses Realtime Database
             implementation(libs.firebase.gitlive.common)
+            // Internal GitLive API for RtdbBooleanSerializer (see libs.versions.toml)
+            implementation(libs.firebase.gitlive.common.internal)
             implementation(libs.firebase.gitlive.auth)
             implementation(libs.firebase.gitlive.database)
             implementation(libs.firebase.gitlive.storage)
@@ -134,6 +136,7 @@ kotlin {
             implementation(libs.koin.test)
             implementation(libs.turbine)
             implementation(libs.mokkery.runtime)
+            implementation(libs.multiplatform.settings.test)
         }
 
         getByName("androidHostTest").dependencies {

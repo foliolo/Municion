@@ -142,6 +142,19 @@ el motivo.>
 - Escritura directa tras la descarga, sin outbox: rompe «el outbox es el único que escribe en RTDB».
 - `_meta/format_version`: ver D4.
 
+### 2026-12-10 — implement: medición base (T1)
+
+- `:shared:testAndroidHostTest` en verde antes de tocar código: 98 tests, 0 fallos (13 suites).
+
+### 2026-12-10 — implement: A2, lectura de `deleted` en Android 3.x (T2)
+
+- No existe el tag `v3.3.0`; la release 3.3.0 es el commit `fffab61` («v3.3.0 (#54)»). Leído con `git show`.
+- `app/.../data/sync/TolerantParsers.kt:111-118` (3.3.0): `deleted = safeBoolean(map["deleted"])` con
+  `is Boolean -> value; is Number -> value.toInt() != 0; is String -> "true" (sin mayúsculas) o "1"; else -> false`.
+- Resultado: **A2 refutado**. Android 3.3.0 lee `1` como borrado y `0` como activo, igual que 4.x. Los registros
+  incompletos que se quedan con 0/1 (D6) los lee bien también 3.3.0.
+- `v3.2.3` no tiene campo `deleted` en remoto (sin tombstones): ni true/false ni 0/1 le afectan de forma distinta.
+
 ## Deuda de diseño
 
 ### <YYYY-MM-DD> — <título corto>

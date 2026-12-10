@@ -151,6 +151,7 @@ androidx-sqlite-bundled-jvm = { module = "androidx.sqlite:sqlite-bundled-jvm", v
 # Settings (KMP)
 multiplatform-settings-noArg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatformSettings" }
 multiplatform-settings-coroutines = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatformSettings" }
+multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatformSettings" }
 
 # Coil 3 (multiplatform)
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
@@ -167,7 +168,9 @@ firebase-gitlive-database = { module = "dev.gitlive:firebase-database", version.
 firebase-gitlive-storage = { module = "dev.gitlive:firebase-storage", version.ref = "firebase-gitlive" }
 firebase-gitlive-analytics = { module = "dev.gitlive:firebase-analytics", version.ref = "firebase-gitlive" }
 firebase-gitlive-crashlytics = { module = "dev.gitlive:firebase-crashlytics", version.ref = "firebase-gitlive" }
-# Test only: GitLive's public decode(), to check what older clients read back from RTDB.
+# INTERNAL API of GitLive (already on the runtime classpath): declared only to compile against
+# SpecialValueSerializer, encode and decode (RtdbBooleanSerializer and its tests). It may change in any
+# GitLive release: re-run the sync serializer tests when bumping firebase-gitlive.
 firebase-gitlive-common-internal = { module = "dev.gitlive:firebase-common-internal", version.ref = "firebase-gitlive" }
 
 # Native Firebase Android (App Check provider factories + FCM — GitLive doesn't expose these)

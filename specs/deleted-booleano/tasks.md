@@ -1,17 +1,17 @@
 # Tareas — iOS guarda deleted como booleano
 
 - Spec: `specs/deleted-booleano/spec.md` · Plan: `specs/deleted-booleano/plan.md` · Log: `specs/deleted-booleano/journal.md`
-- Estado: `aprobado`
+- Estado: `en-curso`
 
 Tests primero, en `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/`; checks con `./scripts/sdd/gradle-signal.sh`.
 Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no aprobado, «No comprobado» en el PR.
 
 ## Fase 1 — Preparación
-- [ ] T1 `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
-- [ ] T2 A2: localizar la lectura de `deleted` de 3.x con `git grep -n deleted v3.3.0` y leerla con `git show v3.3.0:RUTA`, solo lectura; resultado en `journal.md`
-- [ ] T3 D3: `firebase-gitlive-common-internal` en `libs.versions.toml` (versión `firebase-gitlive`, comentario de API interna) y en commonMain de `shared/build.gradle.kts`
-- [ ] T4 D8: `multiplatform-settings-test` (versión `multiplatformSettings`) en `libs.versions.toml` y en commonTest de `shared/build.gradle.kts`
-- [ ] T5 Tras T3–T4: `:shared:compileAndroidMain` y `:shared:compileKotlinIosSimulatorArm64` en verde
+- [x] T1 `:shared:testAndroidHostTest` en verde antes de tocar código; anotarlo en `journal.md`
+- [x] T2 A2: localizar la lectura de `deleted` de 3.x con `git grep -n deleted v3.3.0` y leerla con `git show v3.3.0:RUTA`, solo lectura; resultado en `journal.md`
+- [x] T3 D3: `firebase-gitlive-common-internal` en `libs.versions.toml` (versión `firebase-gitlive`, comentario de API interna) y en commonMain de `shared/build.gradle.kts`
+- [x] T4 D8: `multiplatform-settings-test` (versión `multiplatformSettings`) en `libs.versions.toml` y en commonTest de `shared/build.gradle.kts`
+- [x] T5 Tras T3–T4: `:shared:compileAndroidMain` y `:shared:compileKotlinIosSimulatorArm64` en verde
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
 - [ ] T6 `data/sync/SyncOutboxEnqueuerTest` de caracterización con un `SyncOperationDao` falso: cada tipo encola UPSERT con su `entityType`, `syncId` y `"deleted":true`; sin `userId` no encola → R1, AC10
