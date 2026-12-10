@@ -8,8 +8,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "vitest run --config vitest.config.ts",
-    "test:rules": "vitest run --config vitest.rules.config.ts"
+    "test": "vitest run --config vitest.config.mts",
+    "test:rules": "vitest run --config vitest.rules.config.mts"
   },
   "dependencies": {
     "firebase-admin": "^14.6.0",
