@@ -129,6 +129,20 @@ temporal en `commonTest`. Verdes `:shared:compileAndroidMain`, `:shared:compileK
 sin stubs, y `hasRoute` acepta la `KClass` proyectada `out` (tipo capturado) en Android e iOS. No hace falta
 `NavOptions.Builder().setPopUpTo(…)` ni `change`. Ficheros borrados.
 
+### 2026-12-10 — implement: orden, rojos y detalles
+
+- Orden: R1 (T2–T7) en su propio commit; después cada arreglo es un grupo test → rojo → código → verde → commit
+  (#62: T8, T13–T14 · #67: T9–T10, T15–T16 · #68: T11, T17–T18 · #69: T12, T19), en vez de toda la fase 3 seguida.
+- Rojos por la razón correcta, no por compilación: `syncActionFor` empezó como `TODO()`; `tabNavOptions()` como
+  `navOptions {}`; `listPhaseOf` con `isSyncing` ignorado; `showAdsOf` con la siembra de hoy (`Lazily`, `true`), que
+  reproduce #69. Los tests de «sin cambios» (AC5 sin `inclusive`, AC7, AC12, AC13) ya pasaban con el stub: son guardas.
+- `chromeFor`: un destino que no casa con ninguna de `screenRoutes` es `null` → sin marco. Antes, un texto de ruta
+  desconocido caía en el `else` (barra superior). No es observable: las 11 rutas están en la lista.
+- `MunicionNavHost`: el KDoc decía que formularios y ajustes eran provisionales («phases 6 / 8»); obsoleto, se
+  sustituye por la razón de `isSyncing: () -> Boolean`. `MunicionFAB`: el comentario del guardar ya no habla del texto.
+- Previews de D8 con datos de ejemplo literales («Error de red», «No hay licencias registradas»), como las previas.
+- `:shared:compileKotlinIosSimulatorArm64` verde al final (UP-TO-DATE frente a las fuentes finales).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `MainViewModel` sin costura de test

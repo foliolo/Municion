@@ -1,7 +1,7 @@
 # Tareas — Barra de sincronización y navegación por rutas tipadas
 
 - Spec: `specs/barra-sync-y-navegacion/spec.md` · Plan: `specs/barra-sync-y-navegacion/plan.md` · Log: `specs/barra-sync-y-navegacion/journal.md`
-- Estado: `en-curso` (gate de tasks preaprobado por el owner el 2026-12-10; aprobación transmitida por el orquestador)
+- Estado: `implementado` (gate de tasks preaprobado por el owner el 2026-12-10; aprobación transmitida por el orquestador)
 
 Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevelopment/municion/`. Tests nuevos con
 `barra-sync-y-navegacion AC#` en el nombre (D7). Gradle siempre con `./scripts/sdd/gradle-signal.sh`.
@@ -34,11 +34,11 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T19 `ui/viewmodel/MainViewModel.kt`: `showAdsOf` (D5) y `showAds = showAdsOf(removeAdsManager.hasRemovedAds, viewModelScope)`; KDoc sin «phase 7»; T12 verde → AC8, AC13
 
 ## Fase 5 — Validación
-- [ ] T20 `@Preview` de D8 en `MunicionTheme`, al final de su fichero: `MunicionTopBar` (lista tras un error, formulario), `MunicionFAB` (añadir), `ListPhaseContent` (vacía sincronizando)
-- [ ] T21 Sin strings nuevas (D9): `composeResources/values/` y `values-en/` sin cambios; literales del FAB y del snackbar intactos (#64)
-- [ ] T22 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
-- [ ] T23 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
-- [ ] T24 `./scripts/sdd/spec-lint.sh barra-sync-y-navegacion` sin errores ni avisos
+- [x] T20 `@Preview` de D8 en `MunicionTheme`, al final de su fichero: `MunicionTopBar` (lista tras un error, formulario), `MunicionFAB` (añadir), `ListPhaseContent` (vacía sincronizando)
+- [x] T21 Sin strings nuevas (D9): `composeResources/values/` y `values-en/` sin cambios; literales del FAB y del snackbar intactos (#64)
+- [x] T22 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
+- [x] T23 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
+- [x] T24 `./scripts/sdd/spec-lint.sh barra-sync-y-navegacion` sin errores ni avisos
 
 No comprobado, sin aprobación de dispositivo (no son tareas): Android, login y pestañas con «atrás» (AC4, AC5, AC10) ·
 iOS, títulos y FAB (AC15) · arranque con la compra en caché (AC8). Detalle en Excepciones del journal.

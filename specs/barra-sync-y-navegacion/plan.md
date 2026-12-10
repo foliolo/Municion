@@ -1,7 +1,7 @@
 # Plan — Barra de sincronización y navegación por rutas tipadas
 
 - Spec: `specs/barra-sync-y-navegacion/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: Cada fallo se arregla con una regla pura junto a `chromeFor`, probada en `commonTest`: `syncActionFor` (#62),
 `tabNavOptions` hacia la raíz de la sesión (#67), `listPhaseOf` con sincronización (#68), `showAdsOf` sembrado de la
