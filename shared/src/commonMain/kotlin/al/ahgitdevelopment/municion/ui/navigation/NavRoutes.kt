@@ -67,6 +67,10 @@ data class TiradaForm(
     val tiradaId: Int? = null,
 ) : Route
 
+/** Sends a suggestion, a bug report or a comment from Settings. */
+@Serializable
+data object FeedbackForm : Route
+
 /**
  * Every screen of the app. A new [Route] must be added here, or the app will not recognise it and
  * will show it without bars or buttons; `ScreenRoutesTest` (androidHostTest) fails if one is missing.

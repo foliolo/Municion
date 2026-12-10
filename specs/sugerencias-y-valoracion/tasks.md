@@ -20,13 +20,13 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T8 Fuera `Platform.kt` y sus dos actuals (sin llamadores: sin test de caracterización); verdes `:shared:compileAndroidMain` y `:shared:compileKotlinIosSimulatorArm64`; commit `refactor(platform)` → R2
 
 ## Fase 3 — Tests (rojo)
-- [ ] T9 `domain/usecase/FeedbackTest`: `validateFeedback` sin tipo y con 9, 10, 2000 y 2001 caracteres tras recortar; `technicalInfoOf` da los cinco valores recortados a los límites de las reglas o `null` → AC2, AC3
-- [ ] T10 `data/repository/FeedbackUpdateTest`: claves `feedback/{key}/…` y `feedbackMeta/lastAt` relativas a `users/{uid}`; solo cadenas y el mismo centinela en `createdAt` y `lastAt`; sin técnicos, sin sus claves → AC3, AC4, AC8
-- [ ] T11 `fakes/FakeFeedbackRepository` (claves, llamadas, fallo programable) y `fakes/FakePlatformInfo` → AC4, AC5
-- [ ] T12 `ui/forms/feedback/FeedbackFormViewModelTest`: inválido no llama al repositorio y deja los errores; `state` enseña los cinco valores; casilla desmarcada envía sin técnicos → AC2, AC3
-- [ ] T13 `FeedbackFormViewModelTest`: éxito da `Sent`; fallo o sin usuario da `Error`, registrado en `FakeCrashReporter`; el reintento repite la clave; el doble toque envía una vez → AC4, AC5
-- [ ] T14 `ui/settings/StoreReviewTest`: URIs de D5 por plataforma; si la primera lanza `IllegalArgumentException`, se abre la segunda → AC9
-- [ ] T15 `ui/main/ScreenChromeTest`, test nuevo sin tocar los demás: `screenOf` reconoce `FeedbackForm` y `chromeFor` le da barra y guardar → AC1
+- [x] T9 `domain/usecase/FeedbackTest`: `validateFeedback` sin tipo y con 9, 10, 2000 y 2001 caracteres tras recortar; `technicalInfoOf` da los cinco valores recortados a los límites de las reglas o `null` → AC2, AC3
+- [x] T10 `data/repository/FeedbackUpdateTest`: claves `feedback/{key}/…` y `feedbackMeta/lastAt` relativas a `users/{uid}`; solo cadenas y el mismo centinela en `createdAt` y `lastAt`; sin técnicos, sin sus claves → AC3, AC4, AC8
+- [x] T11 `fakes/FakeFeedbackRepository` (claves, llamadas, fallo programable) y `fakes/FakePlatformInfo` → AC4, AC5
+- [x] T12 `ui/forms/feedback/FeedbackFormViewModelTest`: inválido no llama al repositorio y deja los errores; `state` enseña los cinco valores; casilla desmarcada envía sin técnicos → AC2, AC3
+- [x] T13 `FeedbackFormViewModelTest`: éxito da `Sent`; fallo o sin usuario da `Error`, registrado en `FakeCrashReporter`; el reintento repite la clave; el doble toque envía una vez → AC4, AC5
+- [x] T14 `ui/settings/StoreReviewTest`: URIs de D5 por plataforma; si la primera lanza `IllegalArgumentException`, se abre la segunda → AC9
+- [x] T15 `ui/main/ScreenChromeTest`, test nuevo sin tocar los demás: `screenOf` reconoce `FeedbackForm` y `chromeFor` le da barra y guardar → AC1
 - [ ] T16 `functions/test/feedbackMail.test.ts`: asunto con y sin técnicos; cuerpo de AC6 con fecha en Europe/Madrid; `replyTo`; anónimo sin `replyTo` y avisado; cabeceras sin saltos de línea → AC6, AC13
 - [ ] T17 `functions/test/handleFeedback.test.ts`, dependencias falsas: envía a admin@apptolast.com; el 10.º en 24 h envía y el 11.º no; un fallo de `send` llega a `logger.error` → AC6, AC7
 - [ ] T18 `database.rules.test.ts`: envío multiruta válido con `serverTimestamp()`, con y sin técnicos → AC3, AC4
