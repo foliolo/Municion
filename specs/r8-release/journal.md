@@ -309,6 +309,29 @@ de librerías y de AGP (recaptcha, Compose, `@Keep`, `Parcelable`, kotlinx-seria
 - En `tmp/` quedan solo las salidas por ejecución: venv y `keepradius/` del analizador, copias de APK y
   mapping, y los scripts de una vez `seeds-check.sh` y `keys-check.sh` (leen salidas reales de R8).
 
+### 2026-12-10 — implement: tareas de converge T30-T31 y hallazgos 2-3 (AC7)
+
+- T30: las fixtures se reparten en `scripts/test/r8-guard/fixtures/checkout/` (fuentes sintéticas con la
+  misma estructura que el repo: `NavRoutes.kt` con `Home`, `ItemForm`, `Profile` y una clase que no es ruta,
+  `ChromeSpec`; `Workers.kt` con `UploadWorker`, `internal PurgeWorker` y, sin pedir, `abstract BaseWorker`
+  y `WorkerScheduler`) y `fixtures/mappings/` (extractos sintéticos). Los casos de mapping copian el guard a
+  un checkout temporal hecho con esas fuentes. Caso nuevo: fuentes reales y mapping vacío → exit 1 nombrando
+  al menos una ruta y un worker (exit 2 sería no haber leído nada).
+  - Evidencia: en una copia con una ruta más en el `NavRoutes.kt` real (`Calendario`), el test anterior
+    (`HEAD` de entonces) da 3 fallos («intact», «another cwd», «relative mapping»); el nuevo, todo verde.
+- Hallazgo 2 (TDD): fixture `@Serializable data object Profile : Route` tras `ChromeSpec` y caso
+  `annotated-route-renamed.txt`. Rojo: 4 fallos; el guard no veía la declaración y atribuía su `: Route` a la
+  clase anterior (`ChromeSpec was renamed to o3.d`). Arreglo: la expresión de declaración admite
+  anotaciones delante (`^(@Nombre(args)? +)*`). Verde: 11/11. Con el `NavRoutes.kt` de #71 sigue leyendo 11
+  rutas; con el mapping real, OK.
+- T31: paso «Test the R8 guard» (`scripts/test/r8-guard-test.sh`) tras `ktlintCheck` en el job `ktlint` de
+  `.github/workflows/build.yml`; sin build ni secretos. YAML cargado con Ruby (`YAML.load_file`): el job
+  tiene los 5 pasos.
+- Hallazgo 3: el comentario de `/tmp/` en `.gitignore` dice ahora «per-run build copies».
+- Resultado final del test: 11/11 PASS con `/bin/bash` 3.2 y awk BWK de macOS; un guard que siempre pasa
+  (`R8_GUARD=/usr/bin/true`) lo pone en rojo. El runner de Ubuntu usa otro awk (mawk o gawk): el guard
+  solo usa awk POSIX (`match`, `sub`, `substr`, clases entre corchetes), pero no se ha ejecutado allí.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta

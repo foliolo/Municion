@@ -1,7 +1,7 @@
 # Tareas — R8 en la build de release de Android
 
 - Spec: `specs/r8-release/spec.md` · Plan: `specs/r8-release/plan.md` · Log: `specs/r8-release/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Ordenadas por dependencia. Builds de release aprobados; dispositivo no. Gradle con `./scripts/sdd/gradle-signal.sh`
 salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
