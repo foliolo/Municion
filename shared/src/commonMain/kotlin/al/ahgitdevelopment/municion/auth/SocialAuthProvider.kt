@@ -38,6 +38,14 @@ interface SocialAuthProvider {
     suspend fun reauthenticateWithGoogle(): Result<Unit>
 }
 
+/** A sign-in our own code could not run; [reason] is what the user is told, the message is only for logs. */
 class SocialAuthUnavailableException(
+    val reason: Reason,
     message: String,
-) : IllegalStateException(message)
+) : IllegalStateException(message) {
+    enum class Reason {
+        CANCELLED,
+        NOT_CONFIGURED,
+        UNAVAILABLE,
+    }
+}

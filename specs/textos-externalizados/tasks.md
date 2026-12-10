@@ -17,8 +17,8 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T5 `commonTest/ui/licencias/LicenciaStatusTest`: caducada, caduca en N días y activa, con los umbrales de hoy de `Licencia.estadoDescripcion` (rojo) → R3, AC5
 - [x] T6 Estado de licencia y puntuación de tirada salen de `Licencia.kt` y `Tirada.kt` a `ui/licencias/` y `ui/tiradas/`; T5 verde → R3
 - [x] T7 `InsufficientQuotaException(requested, available)` y `GuiaNotFoundException` en `domain/usecase/`, hijas de las de hoy; `CompraUseCasesTest` verde sin cambios → R3, AC7
-- [ ] T8 `commonTest/auth/AuthErrorTest`: mensajes de Firebase y `reason` → `AuthError` con las clasificaciones de hoy (D9) → recurso; lo desconocido → genérico (rojo) → R4, AC8
-- [ ] T9 `commonMain/auth/AuthError.kt`; `reason` (`CANCELLED`, `NOT_CONFIGURED`, `UNAVAILABLE`) lo rellenan `AndroidSocialAuthProvider` e `IosSocialAuthProvider`; mensajes internos en inglés; T8 verde → R4
+- [x] T8 `commonTest/auth/AuthErrorTest`: mensajes de Firebase y `reason` → `AuthError` con las clasificaciones de hoy (D9) → recurso; lo desconocido → genérico (rojo) → R4, AC8
+- [x] T9 `commonMain/auth/AuthError.kt`; `reason` (`CANCELLED`, `NOT_CONFIGURED`, `UNAVAILABLE`) lo rellenan `AndroidSocialAuthProvider` e `IosSocialAuthProvider`; mensajes internos en inglés; T8 verde → R4
 
 ## Fase 3 — Tests (rojo)
 - [ ] T10 `androidHostTest/ui/i18n/StringsParityTest`: mismas claves traducibles y plurales en `values/` y `values-en/`, mismos `%n$`, `one` y `other` en cada plural; falla sin ficheros (verde hoy: vigila lo nuevo) → AC2, AC5

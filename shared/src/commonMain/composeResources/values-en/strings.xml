@@ -473,4 +473,7 @@
     <string name="feedback_thanks">Thanks! We have received your message.</string>
     <string name="cd_feedback_counter">%1$d of %2$d characters</string>
     <string name="cd_send_feedback">Send message</string>
+    <string name="error_sign_in_cancelled">Sign-in cancelled</string>
+    <string name="error_provider_not_configured">This provider is not configured</string>
+    <string name="error_sign_in_unavailable">Could not open sign-in. Please try again.</string>
 </resources>

@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.ui.viewmodel
 
+import al.ahgitdevelopment.municion.auth.AuthError
 import al.ahgitdevelopment.municion.auth.FirebaseAuthRepository
 import al.ahgitdevelopment.municion.auth.SocialAuthProvider
 import al.ahgitdevelopment.municion.auth.SocialLoginAvailability
@@ -145,27 +146,17 @@ class LoginViewModel(
     }
 }
 
-/** Best-effort mapping of GitLive/Firebase auth error messages to Spanish UI text. */
-internal fun mapError(error: Throwable): String {
-    val msg = error.message.orEmpty()
-    return when {
-        msg.contains("no user record", true) || msg.contains("user-not-found", true) ->
-            "No existe una cuenta con este email"
-        msg.contains("password is invalid", true) ||
-            msg.contains("wrong-password", true) ||
-            msg.contains("credential is incorrect", true) ||
-            msg.contains("invalid-credential", true) ->
-            "Email o contraseña incorrectos"
-        msg.contains("weak", true) -> "La contraseña es demasiado débil"
-        msg.contains("already in use", true) || msg.contains("email-already", true) ->
-            "Ya existe una cuenta con este email"
-        msg.contains("network", true) -> "Error de conexión. Comprueba tu internet"
-        msg.contains("blocked", true) -> "Demasiados intentos. Inténtalo más tarde"
-        msg.contains("cancel", true) -> "Inicio de sesión cancelado"
-        msg.contains("no está configurado", true) || msg.contains("not configured", true) ->
-            "Este proveedor no está configurado"
-        msg.contains("No se pudo abrir", true) ->
-            msg
-        else -> "Error: ${msg.ifBlank { "desconocido" }}"
+/** Spanish UI text for an auth failure, classified by [AuthError]. */
+internal fun mapError(error: Throwable): String =
+    when (AuthError.of(error)) {
+        AuthError.NO_ACCOUNT -> "No existe una cuenta con este email"
+        AuthError.WRONG_CREDENTIALS -> "Email o contraseña incorrectos"
+        AuthError.WEAK_PASSWORD -> "La contraseña es demasiado débil"
+        AuthError.ACCOUNT_EXISTS -> "Ya existe una cuenta con este email"
+        AuthError.NETWORK -> "Error de conexión. Comprueba tu internet"
+        AuthError.TOO_MANY_ATTEMPTS -> "Demasiados intentos. Inténtalo más tarde"
+        AuthError.CANCELLED -> "Inicio de sesión cancelado"
+        AuthError.NOT_CONFIGURED -> "Este proveedor no está configurado"
+        AuthError.UNAVAILABLE -> "No se pudo abrir el inicio de sesión. Vuelve a intentarlo."
+        AuthError.UNKNOWN -> "Error: ${error.message.orEmpty().ifBlank { "desconocido" }}"
     }
-}

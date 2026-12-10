@@ -485,4 +485,7 @@
     <string name="feedback_thanks">¡Gracias! Hemos recibido tu mensaje.</string>
     <string name="cd_feedback_counter">%1$d de %2$d caracteres</string>
     <string name="cd_send_feedback">Enviar mensaje</string>
+    <string name="error_sign_in_cancelled">Inicio de sesión cancelado</string>
+    <string name="error_provider_not_configured">Este proveedor no está configurado</string>
+    <string name="error_sign_in_unavailable">No se pudo abrir el inicio de sesión. Vuelve a intentarlo.</string>
 </resources>
