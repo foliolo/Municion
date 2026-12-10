@@ -29,14 +29,14 @@ salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
 
 ## Fase 4 — Refactor R1 (preserva el comportamiento; commit propio)
 
-- [ ] T13 Caracterización: guard en verde con el mapping de T9; `mapping.txt` y `seeds.txt` copiados a `tmp/r8-antes/` → R1
-- [ ] T14 `seeds.txt` (o el mapping) de T9 conserva `Companion`/`INSTANCE` y `serializer()` de cada ruta → R1, AC4
-- [ ] T15 `shared/consumer-rules.pro` con la `-keepnames` de `Route` y su motivo; `consumerKeepRules` en `shared/build.gradle.kts` → R1
-- [ ] T16 `androidApp/proguard-rules.pro` según *Reglas* del plan; cada regla que queda dice por qué existe → R1, AC6
-- [ ] T17 `:androidApp:assembleRelease`; regla de `Route` en `configuration.txt`; guard verde; rutas y workers como en `tmp/r8-antes/` → R1, AC4, AC5
-- [ ] T18 Segundo informe sin «Quitar» ni «Acotar» sobre reglas propias; puntuaciones y tamaño final → AC6, AC9
-- [ ] T19 Claves de DTOs y entidades como literales en el dex (`unzip -p` + `strings`); `MunicionDatabase_Impl` sin renombrar → AC5
-- [ ] T20 Guard en rojo con una copia del mapping real con una ruta renombrada; en verde con el real → AC7
+- [x] T13 Caracterización: guard en verde con el mapping de T9; `mapping.txt` y `seeds.txt` copiados a `tmp/r8-antes/` → R1
+- [x] T14 `seeds.txt` (o el mapping) de T9 conserva `Companion`/`INSTANCE` y `serializer()` de cada ruta → R1, AC4
+- [x] T15 `shared/consumer-rules.pro` con la `-keepnames` de `Route` y su motivo; `consumerKeepRules` en `shared/build.gradle.kts` → R1
+- [x] T16 `androidApp/proguard-rules.pro` según *Reglas* del plan; cada regla que queda dice por qué existe → R1, AC6
+- [x] T17 `:androidApp:assembleRelease`; regla de `Route` en `configuration.txt`; guard verde; rutas y workers como en `tmp/r8-antes/` → R1, AC4, AC5
+- [x] T18 Segundo informe sin «Quitar» ni «Acotar» sobre reglas propias; puntuaciones y tamaño final → AC6, AC9
+- [x] T19 Claves de DTOs y entidades como literales en el dex (`unzip -p` + `strings`); `MunicionDatabase_Impl` sin renombrar → AC5
+- [x] T20 Guard en rojo con una copia del mapping real con una ruta renombrada; en verde con el real → AC7
 
 ## Fase 5 — Fastlane
 

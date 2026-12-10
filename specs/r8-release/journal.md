@@ -215,6 +215,61 @@ el motivo. Entradas con `### AAAA-MM-DD — título`.>
 `com.google.android.play.core.integrity.**` y `okhttp3.**` (recaptcha, 0,18 % y 0,14 %), `CREATOR` de
 `Parcelable` (AGP, 0,12 %; idéntica en `play-services-basement`).
 
+### 2026-12-10 — implement: R1, reglas junto al código que protegen (T13-T20, AC4-AC6, AC9)
+
+- Caracterización (T13-T14), con el mapping de T9 copiado en `tmp/r8-antes/`: guard en verde; `seeds.txt`
+  conserva `INSTANCE` + `serializer()` de los 7 `data object` y `Companion` + `Companion.serializer()` de las
+  4 `data class` (script `tmp/r8-guard/seeds-check.sh`); los constructores `(Context, WorkerParameters)` de
+  los dos workers están en `seeds.txt`.
+- Cambio: `shared/consumer-rules.pro` con `-keepnames class * implements …ui.navigation.Route`, publicado con
+  `optimization { consumerKeepRules.apply { publish = true; file("consumer-rules.pro") } }` (API de AGP 9.5.3
+  comprobada con `javap`: `KmpOptimization.getConsumerKeepRules()`, `ConsumerKeepRules.publish`,
+  `ConfigurableFiles.file`). `androidApp/proguard-rules.pro` queda en una regla:
+  `-keepattributes SourceFile,LineNumberTable`, con su motivo.
+- Build (3 min 42 s) en verde **sin ningún `-dontwarn`**: no hay `missing_rules.txt` aun sin
+  `-dontwarn com.google.android.gms.**`.
+- `configuration.txt` incluye la regla desde
+  `shared/build/intermediates/consumer_proguard_dir/androidMain/exportAndroidMainConsumerProguardFiles/lib0/proguard.txt`.
+- Después (T17): guard en verde; las 13 líneas de clase de rutas y workers del mapping son idénticas a las de
+  `tmp/r8-antes/`; `seeds-check` en verde; constructores de los workers en `seeds.txt`;
+  `MunicionDatabase_Impl -> MunicionDatabase_Impl` (lo conserva la regla de Room).
+- **APK final: 13 072 234 bytes (13,07 MB; 12,47 MiB)**: −60,5 % frente a la base (33 108 285) y −9,2 %
+  frente al intermedio (14 397 596). 2 dex: 11 876 468 bytes sin comprimir (5 886 181 comprimidos);
+  `res/` + `resources.arsc`: 41 entradas, 968 374 bytes; 254 entradas en total. Recursos en la tabla
+  (`aapt2 dump resources`): 1 680 → 391.
+- Recursos que el shrinker quitó y se revisaron: siguen `admob_app_id`, `xml/file_paths`, `google_app_id`,
+  `google_api_key`, `firebase_database_url`, `google_storage_bucket`, `gcm_defaultSenderId`, `project_id` y
+  `com.google.firebase.crashlytics.mapping_file_id`. Desaparecen `default_web_client_id` (el login con
+  Google usa `BuildConfig.GOOGLE_WEB_CLIENT_ID`) y `google_crash_reporting_api_key` (Firebase Crash
+  Reporting, retirado); ningún código del proyecto los lee y ya faltaban en el APK intermedio.
+- T19 (AC5): `tmp/r8-guard/keys-check.sh` saca los nombres serializados (el `@SerialName` si lo hay, si no
+  el de la propiedad) de `FirebaseDtos.kt` y de las entidades `@Serializable` (Licencia, Guia, Compra,
+  Tirada) y los busca como literales en los dex: **46/46** en la base, el intermedio y el final. Primer
+  intento fallido por dos motivos del script, no de la app: `strings` pega el byte de longitud ULEB128
+  (12 = `\f`) a cadenas de 12 caracteres, y `Tirada.localizacion` se serializa como `rango` (en la base
+  aparecía `localizacion` solo por el nombre del campo sin ofuscar).
+- T20 (AC7): con una copia del mapping real con `Settings -> o3.z`, guard rc=1 nombrando la ruta; con
+  `SyncOutboxWorker` quitado, rc=1 nombrando el worker; con el real, rc=0.
+
+### 2026-12-10 — implement: segundo informe del analizador (T18, AC6)
+
+**Puntuaciones**: optimización 52,61 % → **94,98 %** · ofuscación 52,74 % → **95,12 %** · reducción
+52,80 % → **95,13 %**.
+
+**Reglas propias**: solo `-keepnames class * implements al.ahgitdevelopment.municion.ui.navigation.Route`
+(consumer rule de `:shared`): 11 clases, 0 campos, 0 métodos; solo el nombre. Necesaria hasta #71 (ver
+*Deuda de diseño*). `-keepattributes SourceFile,LineNumberTable` no es una keep rule. Ninguna regla propia en
+`subsumed_rules` ni en `identical_rules`: sin acciones «Quitar» ni «Acotar» pendientes.
+
+**Reglas de librerías de más impacto** (no editables): `com.google.android.recaptcha.**` (recaptcha 18.6.1,
+1,83 %), campos de subclases de `…internal.ads.zzihc` (play-services-ads 25.5.0, 0,61 %), enums de
+`com.revenuecat.**` (purchases 11.5.0, 0,42 %), enums de AGP (0,29 %),
+`com.google.android.play.core.integrity.**` (recaptcha, 0,19 %), `…internal.measurement.zzadu`
+(play-services-measurement 23.2.0, 0,18 %), `…internal.consent_sdk.zzqm` (UMP 4.0.0, 0,16 %), `okhttp3.**` y
+`com.google.android.gms.tasks.**` (recaptcha, 0,15 % y 0,13 %). Subsumidas e idénticas: solo entre reglas
+de librerías y de AGP (recaptcha, Compose, `@Keep`, `Parcelable`, kotlinx-serialization). Fuera de alcance
+(spec): reducir las reglas que traen las librerías.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta
