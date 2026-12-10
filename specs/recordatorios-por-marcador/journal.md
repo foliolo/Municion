@@ -54,6 +54,21 @@ sobre `fix/70-avisos-calendario-android` (PR #80: fila `Reminders` + `HAS_ALARM`
 - Sin receta de kmp-recipes ni skill de android-skills para CalendarContract/EventKit; no cargadas (el agente no tiene
   herramienta de skills).
 
+### 2026-12-10 — tasks
+
+- Llamadores del port antes de cambiarlo: `deleteEvents` solo en `LicenseReminders`, `AndroidCalendarManager`,
+  `IosCalendarManager` y `FakeCalendarManager`; no hay más implementaciones de `CalendarManager`.
+  `getDescripcionCalendario` solo se llama desde `LicenseReminders`.
+- `LicenseRemindersTest` construye su instancia con `{ TITLES }` fijo: los tests `#89` con títulos que cambian entre
+  llamadas usan su propia instancia con una lambda mutable, sin tocar los 15 existentes.
+- R1: la selección de Android vive dentro de `deleteEvents`; su caracterización (T2) solo compila tras extraer
+  `reminderDeleteSelection` (T5). Fija solo la ventana del día, que el arreglo conserva, para no reescribirla después.
+- R1 deja `ReminderMatch` con la forma de hoy (día, título, notas); T19 la cambia a marcador + notas antiguas.
+- R2: `save()` no tiene test (ViewModel no instanciable en test, engram #605); `withSyncId` sí. AC1 para una licencia
+  recién creada depende de T8 sin test automático del cableado.
+- `IosCalendarManager` no tiene test ejecutable (`iosSimulatorArm64Test` no enlaza): solo compilación (T25) y T28.
+- `spec-lint.sh` no ejecutado en tasks (el agente no tiene shell); presupuesto y trazas contados a mano.
+
 ## Hallazgos
 
 ### 2026-12-10 — enfoques descartados en define
