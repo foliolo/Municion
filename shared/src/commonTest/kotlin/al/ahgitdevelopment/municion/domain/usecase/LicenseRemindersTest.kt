@@ -177,6 +177,65 @@ class LicenseRemindersTest {
     private val localisedReminders = LicenseReminders(calendar, crashReporter) { deviceTitles }
 
     @Test
+    fun `#89 AC5 the reminder notes show the licence and the app marker on a line of their own`() =
+        runTest {
+            // Golden test (D7): changing this format orphans every reminder already in a calendar.
+            reminders.schedule(licenciaS1)
+
+            assertEquals(listOf("Licencia D: D-1\n[tuarmeria:s-1]"), calendar.events.map { it.notes }.distinct())
+        }
+
+    @Test
+    fun `#89 AC1 editing a licence after a language change leaves only its new reminders`() =
+        runTest {
+            localisedReminders.schedule(licenciaS1)
+            deviceTitles = ENGLISH_TITLES
+
+            localisedReminders.schedule(renewedS1, previous = licenciaS1)
+
+            assertEquals(
+                listOf(
+                    ReminderEvent(LocalDateTime(2032, 6, 15, 9, 0), EXPIRES_TODAY, "Licencia D: D-1\n[tuarmeria:s-1]"),
+                    ReminderEvent(LocalDateTime(2032, 5, 16, 9, 0), EXPIRES_IN_A_MONTH, "Licencia D: D-1\n[tuarmeria:s-1]"),
+                ),
+                calendar.events,
+            )
+        }
+
+    @Test
+    fun `#89 AC1 deleting a licence after a language change removes its reminders`() =
+        runTest {
+            localisedReminders.schedule(licenciaS1)
+            deviceTitles = ENGLISH_TITLES
+
+            localisedReminders.cancel(licenciaS1)
+
+            assertTrue(calendar.events.isEmpty())
+        }
+
+    @Test
+    fun `#89 AC2 editing a licence removes the reminders an older version created in another language`() =
+        runTest {
+            calendar.events += legacyRemindersD
+            deviceTitles = ENGLISH_TITLES
+
+            localisedReminders.schedule(renewedS1, previous = licenciaS1)
+
+            assertEquals(listOf(2032), calendar.events.map { it.start.year }.distinct())
+        }
+
+    @Test
+    fun `#89 AC2 deleting a licence removes the reminders an older version created in another language`() =
+        runTest {
+            calendar.events += legacyRemindersD
+            deviceTitles = ENGLISH_TITLES
+
+            localisedReminders.cancel(licenciaS1)
+
+            assertTrue(calendar.events.isEmpty())
+        }
+
+    @Test
     fun `#89 AC3 without calendar access editing and deleting leave the calendar as it was`() =
         runTest {
             val existing = remindersS1 + legacyRemindersD

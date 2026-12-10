@@ -94,7 +94,11 @@ data class Licencia(
 
     fun estaActiva(): Boolean = !estaCaducada()
 
-    /** Description used for calendar expiration events. */
+    /**
+     * Notes of the licence's calendar expiry reminders. They are also how the reminders created before the
+     * marker (4.1.0) are found again, by exact match: never translate this text or change its format (#64
+     * must not use `license_type_fallback` here), or those reminders are orphaned in the calendar (#89).
+     */
     fun getDescripcionCalendario(): String = "${nombre ?: "Licencia Tipo $tipo"}: $numLicencia"
 
     companion object {

@@ -103,6 +103,23 @@ sobre `fix/70-avisos-calendario-android` (PR #80: fila `Reminders` + `HAS_ALARM`
 - `compileKotlinIosSimulatorArm64` sale UP-TO-DATE tras `ktlintFormat` aunque cambie commonMain: se repite con
   `--rerun` para ver la compilación de verdad.
 
+- T14–T16 (AC3, AC6, AC7) pasaron antes del arreglo y van en un commit `test(calendar)` propio, para que fijen el
+  comportamiento a través del cambio. AC6 usa como otra licencia `syncId = "s-10"`: el corchete de cierre del marcador
+  evita que `[tuarmeria:s-1]` sea subcadena de `[tuarmeria:s-10]`.
+- Rojo de T9–T13 y T17–T18: primero el cambio de forma de `ReminderMatch(day, marker, legacyNotes)` con
+  `matches = false` y la selección de Android sin título (stub). Rojo por aserción, no por compilación, en todos los
+  casos positivos; los negativos («otro marcador», «texto extra o `null`», «sin marcador, solo notas exactas» en
+  Android) pasaban con el stub. El stub rompía de paso los borrados de los tests existentes; no se commiteó.
+- AC1 y AC2 con borrado ya pasaban con el stub intermedio de `LicenseReminders` (notas exactas, marcador `null`):
+  quitar el título del borrado basta para el cambio de idioma en avisos sin marcador. AC1 al editar y AC5 necesitaron
+  el marcador en las notas.
+- `LicenseReminders`: `reminderDays` (par de fechas) alimenta crear (`remindersFor`) y borrar (`matchesFor`); borrar
+  ya no lee los títulos. `reminderMarker` es privado en el companion, con el formato congelado en su KDoc.
+- Android: `escapeLike` escapa primero `\` y luego `%` y `_`; la cláusula es `LIKE ? ESCAPE '\'`. Sin marcador, la
+  selección es solo `DESCRIPTION = ?`.
+- 119 tests en verde tras el arreglo (99 de base + 20 nuevos); los 15 de `LicenseRemindersTest` sin tocar (el fichero
+  solo tiene líneas añadidas frente a `0bdc094`).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — avisos con fechas que cambiaron fuera de este dispositivo

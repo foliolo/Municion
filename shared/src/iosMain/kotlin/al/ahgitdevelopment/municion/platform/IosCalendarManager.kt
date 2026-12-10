@@ -81,7 +81,7 @@ class IosCalendarManager : CalendarManager {
         store
             .eventsMatchingPredicate(predicate)
             .filterIsInstance<EKEvent>()
-            .filter { match.matches(it.title, it.notes) }
+            .filter { match.matches(it.notes) }
             .forEach { event ->
                 memScoped {
                     val error = alloc<ObjCObjectVar<NSError?>>()

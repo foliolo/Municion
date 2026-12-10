@@ -10,16 +10,17 @@ data class ReminderEvent(
     val notes: String,
 )
 
-/** Identifies the reminders to delete: events on [day] whose title and notes are exactly [title] and [notes]. */
+/**
+ * Identifies the reminders of one licence on [day]: events whose notes contain [marker] anywhere (a calendar service
+ * may add text around it) or are exactly [legacyNotes], those of reminders created before the marker existed. The
+ * title is never compared: it follows the device language. A null [marker] leaves only the [legacyNotes] rule.
+ */
 data class ReminderMatch(
     val day: LocalDate,
-    val title: String,
-    val notes: String,
+    val marker: String?,
+    val legacyNotes: String,
 ) {
-    fun matches(
-        title: String?,
-        notes: String?,
-    ): Boolean = title == this.title && notes == this.notes
+    fun matches(notes: String?): Boolean = notes != null && ((marker != null && marker in notes) || notes == legacyNotes)
 }
 
 /**
@@ -37,6 +38,6 @@ interface CalendarManager {
 
     suspend fun insertEvent(event: ReminderEvent)
 
-    /** Deletes every event that starts on [ReminderMatch.day] and that [match] identifies. */
+    /** Deletes every event that starts on [ReminderMatch.day] and whose notes [match] identifies ([ReminderMatch.matches]). */
     suspend fun deleteEvents(match: ReminderMatch)
 }

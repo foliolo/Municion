@@ -22,24 +22,24 @@ Tests con prefijo `#89 ACn` o `#89 Rn`; los 15 tests actuales de `LicenseReminde
 
 ## Fase 3 — Tests (rojo, salvo los marcados «verde hoy»)
 
-- [ ] T9 `commonTest/platform/ReminderMatchTest`: `#89 AC4` el marcador cuenta en cualquier posición; el de otra licencia, no → AC4
-- [ ] T10 `ReminderMatchTest`: `#89 AC4` las notas antiguas exactas cuentan; con texto extra o `null`, no; sin marcador, solo ellas → AC4
-- [ ] T11 `LicenseRemindersTest`: `#89 AC5` notas = descripción + `\n[tuarmeria:s-1]`; es el test dorado de D7 → AC5
-- [ ] T12 `LicenseRemindersTest`: `#89 AC1` crear con títulos en español, editar y borrar en inglés; solo quedan los avisos nuevos → AC1
-- [ ] T13 `LicenseRemindersTest`: `#89 AC2` avisos sin marcador y con título en español se borran con títulos en inglés → AC2
+- [x] T9 `commonTest/platform/ReminderMatchTest`: `#89 AC4` el marcador cuenta en cualquier posición; el de otra licencia, no → AC4
+- [x] T10 `ReminderMatchTest`: `#89 AC4` las notas antiguas exactas cuentan; con texto extra o `null`, no; sin marcador, solo ellas → AC4
+- [x] T11 `LicenseRemindersTest`: `#89 AC5` notas = descripción + `\n[tuarmeria:s-1]`; es el test dorado de D7 → AC5
+- [x] T12 `LicenseRemindersTest`: `#89 AC1` crear con títulos en español, editar y borrar en inglés; solo quedan los avisos nuevos → AC1
+- [x] T13 `LicenseRemindersTest`: `#89 AC2` avisos sin marcador y con título en español se borran con títulos en inglés → AC2
 - [x] T14 `LicenseRemindersTest`: `#89 AC3` sin acceso, un calendario con avisos queda idéntico tras editar y borrar (verde hoy) → AC3
 - [x] T15 `LicenseRemindersTest`: `#89 AC6` un evento del usuario y los avisos de otra licencia, el mismo día, siguen (verde hoy) → AC6
 - [x] T16 `LicenseRemindersTest`: `#89 AC7` con `syncId`, dos avisos a las 9:00, días 0 y −30, títulos actuales (verde hoy) → AC7
-- [ ] T17 `CalendarReminderTest`: `#89 AC4` `reminderDeleteSelection` con marcador (LIKE o notas exactas) y sin él (solo notas exactas) → AC4
-- [ ] T18 `CalendarReminderTest`: `#89 AC4` el argumento de LIKE escapa `%`, `_` y `\` con `\` (D5) → AC4
+- [x] T17 `CalendarReminderTest`: `#89 AC4` `reminderDeleteSelection` con marcador (LIKE o notas exactas) y sin él (solo notas exactas) → AC4
+- [x] T18 `CalendarReminderTest`: `#89 AC4` el argumento de LIKE escapa `%`, `_` y `\` con `\` (D5) → AC4
 
 ## Fase 4 — Implementación (verde, luego refactor)
 
-- [ ] T19 `ReminderMatch(day, marker, legacyNotes)` con `matches(notes)` y KDoc en el port; el fake lo usa; T9–T10 verdes → AC4
-- [ ] T20 `LicenseReminders`: `reminderMarker`, notas con marcador, borrado sin títulos, fechas en una función privada; T11–T16 verdes → AC1, AC2, AC5, AC7
-- [ ] T21 `AndroidCalendarManager`: selección del plan en `reminderDeleteSelection`, KDoc de la clase sin «título»; T17–T18 verdes → AC1, AC2, AC4
-- [ ] T22 `IosCalendarManager.deleteEvents`: mismo predicado del día y `match.matches(it.notes)` → AC1, AC2, AC4
-- [ ] T23 KDoc de `Licencia.getDescripcionCalendario`: clave de los avisos antiguos, no se traduce (aviso para #64) → AC2
+- [x] T19 `ReminderMatch(day, marker, legacyNotes)` con `matches(notes)` y KDoc en el port; el fake lo usa; T9–T10 verdes → AC4
+- [x] T20 `LicenseReminders`: `reminderMarker`, notas con marcador, borrado sin títulos, fechas en una función privada; T11–T16 verdes → AC1, AC2, AC5, AC7
+- [x] T21 `AndroidCalendarManager`: selección del plan en `reminderDeleteSelection`, KDoc de la clase sin «título»; T17–T18 verdes → AC1, AC2, AC4
+- [x] T22 `IosCalendarManager.deleteEvents`: mismo predicado del día y `match.matches(it.notes)` → AC1, AC2, AC4
+- [x] T23 KDoc de `Licencia.getDescripcionCalendario`: clave de los avisos antiguos, no se traduce (aviso para #64) → AC2
 
 ## Fase 5 — Validación
 

@@ -19,9 +19,9 @@ import kotlin.time.ExperimentalTime
 
 /**
  * Android [CalendarManager] backed by [CalendarContract]: inserts one-hour events in the primary
- * calendar, each with an alert at its start (like the iOS EKAlarm), and deletes them by matching
- * title and description within the event's day, using only WRITE_CALENDAR (a selection delete;
- * querying would need READ_CALENDAR). The provider drops an event's reminders with the event.
+ * calendar, each with an alert at its start (like the iOS EKAlarm), and deletes the events of a
+ * [ReminderMatch] within its day, using only WRITE_CALENDAR (a selection delete; querying would need
+ * READ_CALENDAR). The provider drops an event's reminders with the event.
  */
 class AndroidCalendarManager(
     private val context: Context,
@@ -86,20 +86,34 @@ internal data class ReminderDeleteSelection(
     val args: List<String>,
 )
 
-/** The events that start on the day of [match] in [zone] (00:00 to 23:59:59) and that [match] identifies. */
+/**
+ * The events that start on the day of [match] in [zone] (00:00 to 23:59:59) and that [match] identifies:
+ * the SQL form of [ReminderMatch.matches]. SQLite's LIKE ignores ASCII case, which only widens the match to
+ * the same licence's marker.
+ */
 internal fun reminderDeleteSelection(
     match: ReminderMatch,
     zone: TimeZone,
 ): ReminderDeleteSelection {
     val start = match.day.atTime(LocalTime(0, 0)).toEpochMillis(zone)
     val end = match.day.atTime(LocalTime(23, 59, 59)).toEpochMillis(zone)
-    return ReminderDeleteSelection(
-        selection =
-            "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ? AND " +
-                "${CalendarContract.Events.TITLE} = ? AND ${CalendarContract.Events.DESCRIPTION} = ?",
-        args = listOf(start.toString(), end.toString(), match.title, match.notes),
-    )
+    val window = "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ?"
+    val description = CalendarContract.Events.DESCRIPTION
+    return if (match.marker == null) {
+        ReminderDeleteSelection(
+            selection = "$window AND $description = ?",
+            args = listOf(start.toString(), end.toString(), match.legacyNotes),
+        )
+    } else {
+        ReminderDeleteSelection(
+            selection = "$window AND ($description LIKE ? ESCAPE '\\' OR $description = ?)",
+            args = listOf(start.toString(), end.toString(), "%${match.marker.escapeLike()}%", match.legacyNotes),
+        )
+    }
 }
+
+/** Makes LIKE's wildcards (`%`, `_`) and the escape character (a backslash) literal under `ESCAPE '\'`. */
+private fun String.escapeLike(): String = replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 @OptIn(ExperimentalTime::class)
 private fun LocalDateTime.toEpochMillis(zone: TimeZone): Long = toInstant(zone).toEpochMilliseconds()

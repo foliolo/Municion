@@ -27,6 +27,6 @@ class FakeCalendarManager(
 
     override suspend fun deleteEvents(match: ReminderMatch) {
         failure?.let { throw it }
-        events.removeAll { it.start.date == match.day && match.matches(it.title, it.notes) }
+        events.removeAll { it.start.date == match.day && match.matches(it.notes) }
     }
 }
