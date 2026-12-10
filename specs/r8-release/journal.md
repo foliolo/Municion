@@ -294,6 +294,21 @@ de librerías y de AGP (recaptcha, Compose, `@Keep`, `Parcelable`, kotlinx-seria
 - T28 pendiente para el PR: la regresión en dispositivo (AC8) y la subida real del mapping a Play (AC2)
   quedan como No comprobado (ver *Excepciones*).
 
+### 2026-12-10 — implement: test del guard versionado (AC7)
+
+- Las fixtures pasan de `tmp/r8-guard/` (ignorado) a `scripts/test/r8-guard/fixtures/`: `intact.txt`,
+  `route-renamed.txt` y `worker-missing.txt`, extractos sintéticos de 30-31 líneas con el formato de R8 (nunca
+  un `mapping.txt` real). El runner pasa a `scripts/test/r8-guard-test.sh`: resuelve rutas desde su
+  directorio, crea el árbol falso con `mktemp -d` y sale ≠0 si algún caso no se comporta como espera.
+- Casos: la intacta pasa; ruta renombrada, worker ausente, mapping inexistente, ninguna ruta leída y ningún
+  worker leído fallan nombrando la causa; pasa lanzado desde `/` y desde `androidApp/fastlane/` con ruta
+  relativa. `R8_GUARD` permite cambiar el guard bajo prueba.
+- Resultado: 8/8 PASS con `/bin/bash` 3.2, desde la raíz y desde `/tmp`. Mutaciones: con un guard que siempre
+  pasa (`R8_GUARD=/usr/bin/true`) fallan 5 casos y el test sale con 1; con uno que siempre falla, 8; con el
+  guard ausente, 8. El rojo original (8/8 con exit 127, script inexistente) está en la entrada de T4-T7.
+- En `tmp/` quedan solo las salidas por ejecución: venv y `keepradius/` del analizador, copias de APK y
+  mapping, y los scripts de una vez `seeds-check.sh` y `keys-check.sh` (leen salidas reales de R8).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta
@@ -332,6 +347,13 @@ de librerías y de AGP (recaptcha, Compose, `@Keep`, `Parcelable`, kotlinx-seria
 - plan.md: opción C y *Riesgos* citan #71; el comentario de la consumer rule ya no cita `ScreenChrome.kt:20`,
   que #71 cambia.
 - Spec y criterios sin cambios. Aprobación previa del owner para define y tasks (2026-12-10).
+
+### 2026-12-10 — implement: el test del guard se versiona (no material)
+
+- Petición del coordinador antes de converge: con las fixtures en `tmp/` (ignorado) el test del guard no
+  quedaba en el repositorio ni se podía repetir. T4 y T5 apuntan ahora a `scripts/test/`; plan.md, *Áreas
+  afectadas* y la línea de AC7 de *Estrategia de test*, lo nombran. D7 sigue igual: `tmp/` es para la salida
+  del analizador y los artefactos por ejecución. Spec y criterios sin cambios.
 
 ## Hallazgos de converge
 

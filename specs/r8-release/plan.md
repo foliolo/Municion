@@ -98,7 +98,7 @@ APK medido antes y después.
 
 - `androidApp/build.gradle.kts` (release), `androidApp/proguard-rules.pro`, `androidApp/fastlane/Fastfile`.
 - `shared/build.gradle.kts` (bloque `optimization` del target android) y `shared/consumer-rules.pro` (nuevo).
-- `scripts/r8-guard.sh` (nuevo), `.gitignore`, ADR con `scripts/sdd/new-adr.sh` (numerar tras rebasar).
+- `scripts/r8-guard.sh` y `scripts/test/r8-guard-test.sh` (nuevos), `.gitignore`, ADR con `new-adr.sh` (numerar tras rebasar).
 - Source sets, expect/actual, capas, DI, navegación, UI e i18n: sin cambios.
 - Targets: Android release y debug; iOS solo recompila (cambia `shared/build.gradle.kts`).
 
@@ -113,7 +113,8 @@ APK medido antes y después.
 - AC5: guard en verde (workers); los nombres de campo de DTOs y entidades salen como literales en el dex
   (`unzip -p` del APK + `strings`): el JSON de RTDB y de la cola no cambia.
 - AC6: segundo informe sin acciones «Quitar» ni «Acotar» sobre reglas propias; puntuaciones en `journal.md`.
-- AC7: guard en rojo con copia alterada del mapping, en verde con el real; llamado antes de cada subida.
+- AC7: `scripts/test/r8-guard-test.sh` (fixtures sintéticas versionadas); guard en rojo con copia alterada del
+  mapping real (en `tmp/`), en verde con el real; llamado antes de cada subida.
 - AC8: dispositivo no aprobado este sprint (No comprobado); checklist abajo, copiada al PR.
 - AC9: tamaños de los pasos 1, 3 y 4 en `journal.md` y en el PR.
 - Checks rápidos: `:androidApp:assembleDebug`, `:shared:testAndroidHostTest`, `:shared:compileKotlinIosSimulatorArm64`, `:shared:ktlintCheck`.

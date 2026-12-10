@@ -14,8 +14,8 @@ salvo T2 y T11, que leen la salida. Medidas e informes van a `journal.md`.
 
 ## Fase 2 — Tests (rojo): guard
 
-- [x] T4 Fixtures en `tmp/r8-guard/`: 11 rutas y 2 workers intactos, una ruta renombrada, un worker ausente → AC7
-- [x] T5 `scripts/r8-guard.sh` con cada fixture y sin mapping espera 0, ≠0, ≠0, ≠0; rojo porque no existe → AC7
+- [x] T4 Fixtures sintéticas en `scripts/test/r8-guard/fixtures/`: 11 rutas y 2 workers intactos, una ruta renombrada, un worker ausente → AC7
+- [x] T5 `scripts/test/r8-guard-test.sh`: 0 con la intacta; ≠0 con cada fallo, sin mapping y sin rutas o workers; rojo sin guard → AC7
 
 ## Fase 3 — Implementación (verde)
 

@@ -9,6 +9,7 @@
 #
 # Exit codes: 0 all names kept, 1 a class was renamed or is missing, 2 nothing to check.
 # Sources are resolved from this script's directory, so it runs from any cwd (fastlane included).
+# Tests: scripts/test/r8-guard-test.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

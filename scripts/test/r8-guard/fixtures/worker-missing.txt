@@ -1,0 +1,30 @@
+# compiler: R8
+# compiler_version: 9.5.0
+# min_api: 26
+# pg_map_id: 0000000
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+al.ahgitdevelopment.municion.data.sync.SyncOutboxWorker -> al.ahgitdevelopment.municion.data.sync.SyncOutboxWorker:
+# {"id":"sourceFile","fileName":"SyncOutboxWorker.kt"}
+    al.ahgitdevelopment.municion.data.sync.SyncOutboxDrainer drainer -> a
+    1:1:void <init>(android.content.Context,androidx.work.WorkerParameters):27:27 -> <init>
+al.ahgitdevelopment.municion.data.sync.SyncOutboxWorker$Companion -> o3.b:
+# {"id":"sourceFile","fileName":"TombstoneCleanupWorker.kt"}
+al.ahgitdevelopment.municion.ui.navigation.CompraForm -> al.ahgitdevelopment.municion.ui.navigation.CompraForm:
+    java.lang.Integer compraId -> a
+al.ahgitdevelopment.municion.ui.navigation.CompraForm$$serializer -> o3.c:
+al.ahgitdevelopment.municion.ui.navigation.CompraForm$Companion -> al.ahgitdevelopment.municion.ui.navigation.CompraForm$Companion:
+al.ahgitdevelopment.municion.ui.navigation.Compras -> al.ahgitdevelopment.municion.ui.navigation.Compras:
+    al.ahgitdevelopment.municion.ui.navigation.Compras INSTANCE -> INSTANCE
+al.ahgitdevelopment.municion.ui.navigation.GuiaForm -> al.ahgitdevelopment.municion.ui.navigation.GuiaForm:
+al.ahgitdevelopment.municion.ui.navigation.Guias -> al.ahgitdevelopment.municion.ui.navigation.Guias:
+al.ahgitdevelopment.municion.ui.navigation.LicenciaForm -> al.ahgitdevelopment.municion.ui.navigation.LicenciaForm:
+al.ahgitdevelopment.municion.ui.navigation.Licencias -> al.ahgitdevelopment.municion.ui.navigation.Licencias:
+al.ahgitdevelopment.municion.ui.navigation.Login -> al.ahgitdevelopment.municion.ui.navigation.Login:
+al.ahgitdevelopment.municion.ui.navigation.LoginKt -> o3.d:
+al.ahgitdevelopment.municion.ui.navigation.Migration -> al.ahgitdevelopment.municion.ui.navigation.Migration:
+al.ahgitdevelopment.municion.ui.navigation.MunicionNavHostKt -> o3.e:
+    1:5:void MunicionNavHost(androidx.navigation.NavHostController):40:44 -> a
+al.ahgitdevelopment.municion.ui.navigation.Settings -> al.ahgitdevelopment.municion.ui.navigation.Settings:
+al.ahgitdevelopment.municion.ui.navigation.TiradaForm -> al.ahgitdevelopment.municion.ui.navigation.TiradaForm:
+al.ahgitdevelopment.municion.ui.navigation.Tiradas -> al.ahgitdevelopment.municion.ui.navigation.Tiradas:
