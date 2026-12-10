@@ -211,6 +211,20 @@ negativo); que `save()` no escriba con ese error y que `onGastado` lo limpie que
 test propio. El error se muestra como `supportingText` del campo «Munición gastada»; no se extrae composable, así
 que no hay `@Preview` nueva (T38).
 
+### 2026-12-10 — implement: orden de escrituras y tests finos pedidos por el owner
+
+- `UpdateCompraUseCase` y `DeleteCompraUseCase` ajustaban la guía ANTES de escribir la compra; ahora, como
+  `CreateCompraUseCase`, escriben primero la compra y después `refreshGastado` (D6). Si la escritura de la guía
+  falla, la compra ya está guardada o borrada y el caso de uso devuelve el fallo (igual que hacía `Create`); el
+  efectivo sigue bien porque se deriva, solo queda viejo el espejo.
+- La comprobación de cupo exige `diff > 0`: una compra que no toma cupo de este año (campo de tiro, otro año) no se
+  rechaza aunque la guía esté por encima de su cupo (`disponible()` negativo). Antes, en tienda→tienda con `diff` 0
+  tampoco se rechazaba; se mantiene.
+- Tests finos con el `AC#` de este spec: AC17 en `util/DateOrderTest` (tiradas, sin tocar `TiradaOrderTest`) y AC16 en
+  `CompraUseCasesTest` (compra de tienda de otro año cuya guía no está: se borra con el aviso).
+- `:shared:compileKotlinIosSimulatorArm64` compila (el klib es posterior a la última edición); un fallo de
+  compilación incremental de Kotlin (`DirtyData.dirtyLookupSymbols`) desapareció al repetir.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — aviso `DeletedWithoutQuota` con el gastado derivado

@@ -1,7 +1,7 @@
 # Plan — Cupo anual por año natural y orden por fecha
 
 - Spec: `specs/cupo-anual-y-orden/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: El gastado deja de ser un contador: se deriva de las compras del periodo más un ajuste por año, con funciones
 puras en `AnnualQuota`; la columna `gastado` queda como espejo para clientes ≤ 4.1. Room 33→34 añade dos columnas. Las

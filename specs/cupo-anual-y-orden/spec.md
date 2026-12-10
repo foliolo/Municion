@@ -1,7 +1,7 @@
 # Spec — Cupo anual por año natural y orden por fecha
 
 - Slug: `cupo-anual-y-orden`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: #60, #63
 - Tipo: bug
 - Plataformas: Android · iOS

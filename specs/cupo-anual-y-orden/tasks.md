@@ -1,7 +1,7 @@
 # Tareas — Cupo anual por año natural y orden por fecha
 
 - Spec: `specs/cupo-anual-y-orden/spec.md` · Plan: `specs/cupo-anual-y-orden/plan.md` · Log: `specs/cupo-anual-y-orden/journal.md`
-- Estado: `en-curso` (gates de define y tasks preaprobados por el owner el 2026-12-10)
+- Estado: `implementado` (gates de define y tasks preaprobados por el owner el 2026-12-10)
 
 Tests primero, con `cupo-anual-y-orden AC#` en el nombre, en `commonTest` salvo T18–T19 (`androidHostTest`). Gradle
 siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelopment/municion/` en `shared/src/`.
@@ -50,10 +50,10 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T35 `CompraRepository.compras` y `LicenciaRepository.licencias` los aplican con `map`, como `TiradaRepository` → AC10, AC11
 
 ## Fase 5 — Validación
-- [ ] T36 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
-- [ ] T37 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
-- [ ] T38 Strings nuevas en `values/` y `values-en/`; `@Preview` solo si se extrae un composable sin estado de `GuiaFormScreen`
-- [ ] T39 El diff no añade código de solo-QA ni ramas por entorno (App Store 5.6): `today` entra por parámetro
-- [ ] T40 ADR con `./scripts/sdd/new-adr.sh`: gastado derivado de las compras del periodo más un ajuste por año; `gastado` como espejo (D2–D6)
+- [x] T36 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
+- [x] T37 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
+- [x] T38 Strings nuevas en `values/` y `values-en/`; `@Preview` solo si se extrae un composable sin estado de `GuiaFormScreen`
+- [x] T39 El diff no añade código de solo-QA ni ramas por entorno (App Store 5.6): `today` entra por parámetro
+- [x] T40 ADR con `./scripts/sdd/new-adr.sh`: gastado derivado de las compras del periodo más un ajuste por año; `gastado` como espejo (D2–D6)
 
 No comprobado, sin aprobación (no son tareas): actualizar desde 4.1.0 con datos reales y comparar el gastado de cada guía · desplegar las reglas de T33.
