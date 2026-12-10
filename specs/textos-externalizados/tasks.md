@@ -36,7 +36,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T20 `validated()` en cada `*FormState` y `credentialsError()` para login y migración; errores de campo a `UiText?`; T13 verde; commit propio → R5, AC3
 - [x] T21 `EntityUiState.Success/Error` a `UiText`; `delete*` de los VMs de lista emite `*_deleted` o `error_delete`; los cuatro `*Screen` llaman a `load()` dentro del efecto del snackbar → AC3, AC6
 - [x] T22 `CompraViewModel`: el aviso de borrado viaja en `uiState`; fuera `deleteNotice`, `consumeDeleteNotice` y su efecto en `ComprasScreen`; T15 verde; commit propio → R2, AC9
-- [ ] T23 `DataQualityBanner(count, message: PluralStringResource)`, un plural por entidad en lugar de `entityLabel` y su `"${entityLabel}s"` → AC5, AC1
+- [x] T23 `DataQualityBanner(count, message: PluralStringResource)`, un plural por entidad en lugar de `entityLabel` y su `"${entityLabel}s"` → AC5, AC1
 - [ ] T24 `SyncState.Error` como `data object`; `MainScreen`: `sync_error`, `sync_items_to_review` y los dos avisos de crear primero; T16 verde → AC6, AC5, AC1
 - [ ] T25 `FormUiState.Saved/Error` a `UiText`; `saveErrorMessage(throwable)` en `ui/forms/`; `CompraFormViewModel.save` sin `getString`; `onSaved(String)` intacto; T14 verde → AC3, AC6, AC7
 - [ ] T26 Cuatro VMs de formulario: `Saved` con `*_saved` o `*_updated`, imagen `error_image_upload`, validación `error_check_fields` → AC3, AC6

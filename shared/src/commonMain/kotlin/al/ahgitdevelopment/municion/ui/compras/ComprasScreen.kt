@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.ads.NativeAdManager
 import al.ahgitdevelopment.municion.ads.itemsWithNativeAds
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.data_quality_compras
 import al.ahgitdevelopment.municion.resources.dialog_delete_purchase_message
 import al.ahgitdevelopment.municion.resources.dialog_delete_purchase_title
 import al.ahgitdevelopment.municion.resources.empty_no_purchases
@@ -110,7 +111,7 @@ fun ComprasListContent(
         ) {
             if (needsAttentionCount > 0) {
                 item(key = "data_quality_banner") {
-                    DataQualityBanner(count = needsAttentionCount, entityLabel = "compra")
+                    DataQualityBanner(count = needsAttentionCount, message = Res.plurals.data_quality_compras)
                 }
             }
             itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { compra ->

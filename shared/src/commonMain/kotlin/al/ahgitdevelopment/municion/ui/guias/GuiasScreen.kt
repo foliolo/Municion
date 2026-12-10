@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.ads.NativeAdManager
 import al.ahgitdevelopment.municion.ads.itemsWithNativeAds
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.data_quality_guias
 import al.ahgitdevelopment.municion.resources.dialog_delete_guide_message
 import al.ahgitdevelopment.municion.resources.dialog_delete_guide_title
 import al.ahgitdevelopment.municion.resources.empty_no_guides
@@ -110,7 +111,7 @@ fun GuiasListContent(
         ) {
             if (needsAttentionCount > 0) {
                 item(key = "data_quality_banner") {
-                    DataQualityBanner(count = needsAttentionCount, entityLabel = "guía")
+                    DataQualityBanner(count = needsAttentionCount, message = Res.plurals.data_quality_guias)
                 }
             }
             itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { guia ->

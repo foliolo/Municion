@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.ads.NativeAdManager
 import al.ahgitdevelopment.municion.ads.itemsWithNativeAds
 import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.data_quality_licencias
 import al.ahgitdevelopment.municion.resources.dialog_delete_license_message
 import al.ahgitdevelopment.municion.resources.dialog_delete_license_title
 import al.ahgitdevelopment.municion.resources.empty_no_licenses
@@ -109,7 +110,7 @@ fun LicenciasListContent(
         ) {
             if (needsAttentionCount > 0) {
                 item(key = "data_quality_banner") {
-                    DataQualityBanner(count = needsAttentionCount, entityLabel = "licencia")
+                    DataQualityBanner(count = needsAttentionCount, message = Res.plurals.data_quality_licencias)
                 }
             }
             itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { licencia ->
