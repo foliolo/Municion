@@ -1,7 +1,7 @@
 # Tareas — Orden de tiradas, guardado de formularios y margen del FAB
 
 - Spec: `specs/tiradas-orden-y-formularios/spec.md` · Plan: `specs/tiradas-orden-y-formularios/plan.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 - [x] T1 `TiradaOrderTest` en rojo → AC1, AC2, AC3
 - [x] T2 `newestFirst()` y `TiradaRepository.tiradas` ordenado → verde → AC1, AC2, AC3

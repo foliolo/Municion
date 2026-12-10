@@ -1,7 +1,7 @@
 # Plan — Orden de tiradas, guardado de formularios y margen del FAB
 
 - Spec: `specs/tiradas-orden-y-formularios/spec.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 Resumen: orden por fecha real en el repositorio con una función pura testeable; el formulario avisa a
 `MainScreen`, que navega y muestra el snackbar en su propio scope; un margen inferior común para el FAB.

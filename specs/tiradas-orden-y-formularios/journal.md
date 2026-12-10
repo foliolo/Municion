@@ -40,11 +40,56 @@ qué esperó, y el disparador para revisarlo.>
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10
+
+Primer converge de este spec (issue #65). Revisado sobre `develop` = 4.1.0 (`42076b0`) leyendo el código
+actual; el cambio es `cc372de`, ya publicado.
+
+- Checks: los mismos que en `arranque-sin-sesion` ese día, todos en verde (98 tests y 0 fallos, iOS sin avisos
+  nuevos). Este spec aporta `TiradaOrderTest` 4/4.
+- Trazabilidad por criterio:
+  - AC1 → `newestFirst` (`Tirada.kt:119-124`) aplicado en `TiradaRepository.kt:27`, la única fuente de
+    `TiradaViewModel.tiradas` (`TiradaOrderTest` AC1 ×2).
+  - AC2 → `compareByDescending(nullsFirst())`, que deja al final las tiradas sin fecha (AC2). AC3 →
+    `thenByDescending { it.id }` (AC3).
+  - AC4 → `onSaved` en los cuatro formularios (`TiradaFormScreen.kt:51-55` y sus equivalentes), cableado en
+    `MunicionNavHost.kt:68-96`. `MainScreen.kt:206-210` hace `popBackStack()` y muestra el snackbar en su
+    `rememberCoroutineScope`, que sobrevive al formulario. Sin test de host (es composición): revisado en el
+    código, falta el dispositivo.
+  - AC5 → la rama `FormUiState.Error` de cada formulario sigue mostrando el snackbar sin navegar
+    (`TiradaFormScreen.kt:56-59`).
+  - AC6 → `FabClearance` = 88 dp (`MunicionFAB.kt:23`) va en el `contentPadding` de las cuatro listas y en el
+    `padding` de los cuatro formularios:
+    - Listas: `TiradasScreen.kt:100`, `LicenciasScreen.kt:100`, `GuiasScreen.kt:101` y `ComprasScreen.kt:110`.
+    - Formularios: `TiradaFormScreen.kt:72`, `LicenciaFormScreen.kt:96`, `GuiaFormScreen.kt:77` y
+      `CompraFormScreen.kt:82`.
+    - Sin test de host: falta el dispositivo.
+- Diseño:
+  - Los formularios ya no reciben `NavHostController`.
+  - Sin `shortcut:`, `runBlocking`/`GlobalScope`, colores fijos ni tests borrados o debilitados.
+  - Sin strings nuevas: los mensajes de guardado ya existían.
+- Observaciones, no bloqueantes (no se añaden tareas):
+  - `TiradaDao.kt:16` conserva `ORDER BY fecha DESC`. Ya no decide nada (el orden lo pone `newestFirst`) y hace
+    pensar que sí. Arreglo: quitarlo al resolver #63.
+  - Las cuatro `*ListContent` que recibieron `FabClearance` no tienen `@Preview` (igual que en
+    `arranque-sin-sesion`).
+- Deuda ya registrada como issue: #63 (orden de compras y licencias, la «Deuda vista» de este journal) y #64 (los
+  textos de los formularios están escritos en el código, p. ej. `TiradaFormScreen.kt:78`).
+- No comprobado: AC1–AC6 en teléfono y tableta, Android e iOS. Necesita dispositivo, sin aprobación en este
+  converge. Los pasos están en `specs/verificacion-4.1.0.md`.
+- Veredicto: convergido. `spec.md`, `plan.md` y `tasks.md` pasan a `implementado`.
+
 ## Excepciones
 
 <Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del
 repositorio que bloquean un check van aquí, para no confundirlos con deuda de esta feature. También los
 checks de dispositivo que el usuario no aprobó, con el comando exacto.>
+
+### 2026-12-10 — prueba en dispositivo sin hacer
+
+La estrategia de test deja AC4–AC6 a una prueba visual del propietario en teléfono y tableta, que no tiene comando.
+El converge del 2026-12-10 no tenía aprobación para usar dispositivos. Se desbloquea con la verificación del
+propietario siguiendo `specs/verificacion-4.1.0.md`.
 
 ## Gate — 2026-12-08
 

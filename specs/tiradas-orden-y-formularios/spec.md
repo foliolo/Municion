@@ -1,7 +1,7 @@
 # Spec — Orden de tiradas, guardado de formularios y margen del FAB
 
 - Slug: `tiradas-orden-y-formularios`
-- Estado: `en-curso`
+- Estado: `implementado`
 - Ticket: `n/a`
 - Plataformas: Android · iOS
 
