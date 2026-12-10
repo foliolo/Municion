@@ -1,7 +1,7 @@
 # Tareas — Sugerencias desde la app y valorar la app
 
 - Spec: `specs/sugerencias-y-valoracion/spec.md` · Plan: `specs/sugerencias-y-valoracion/plan.md` · Log: `specs/sugerencias-y-valoracion/journal.md`
-- Estado: `implementado` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador)
+- Estado: `en-curso` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador; converge añadió T39–T40)
 
 Kotlin: tests en `commonTest`, código en `commonMain` salvo que se diga; rutas relativas a `al/ahgitdevelopment/municion/`.
 Tests con `sugerencias-y-valoracion AC#` en el nombre, también en vitest. Gradle con `./scripts/sdd/gradle-signal.sh`.
@@ -55,5 +55,6 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T37 Mismas claves en `values/` y `values-en/`; `@Preview` en `MunicionTheme` para cada composable sin estado nuevo
 - [x] T38 `./scripts/sdd/spec-lint.sh sugerencias-y-valoracion` sin errores ni avisos
 
-No comprobado (pasos del propietario, no son tareas): desplegar reglas y función · secretos en Secret Manager · relay de
-correo de Apple · etiquetas de privacidad de las tiendas · envío real en Android e iOS con correo recibido (AC6, AC9) · lector de pantalla.
+## Fase 6 — Huecos de converge (2026-12-10; «No comprobado» pasa al journal)
+- [ ] T39 Primero `FeedbackFormViewModelTest`: si el envío falla pero `feedback/{key}` ya está en el servidor (`FakeFeedbackRepository`), termina en `Sent`; luego `FeedbackRepository.isStored(uid, key)` (lectura única con tiempo límite) y su uso tras un fallo en `FeedbackFormViewModel` → AC5
+- [ ] T40 `functions/.gitignore` ignora `.secret.local`; el test de rutas 1.x/2.x de `database.rules.test.ts` usa rutas genéricas (`profile`, `settings/ads`) en vez de los nombres de campo antiguos; reglas en verde → AC6, AC12

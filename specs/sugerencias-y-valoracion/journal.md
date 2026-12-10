@@ -263,6 +263,89 @@ objeto.
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10 — converge: dos huecos, T39–T40
+
+Diff revisado: `git diff fix/ui-sync-y-navegacion...HEAD` (27 commits, 56 ficheros). Rutas Kotlin relativas a
+`shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`. Todos los AC tienen al menos un test que los cita, salvo
+AC10 y AC11, que se verifican leyendo, y la parte real de AC6 y AC9 (despliegue y dispositivo).
+
+Criterios contra el código y los tests:
+- AC1: sección en `ui/settings/AccountSettingsScreen.kt:264-277`, entre Privacidad (`:248`) y Cuenta (`:279`);
+  acciones en `:193-194`. Ruta: `ui/navigation/NavRoutes.kt:72,91`, `formScreens` en `ui/main/ScreenChrome.kt`,
+  `getFormTitle` en `ui/components/MunicionTopBar.kt`, `ui/navigation/MunicionNavHost.kt:104`. Tests: `ScreenChromeTest`
+  (AC1) y `ScreenRoutesTest`.
+- AC2: `domain/usecase/Feedback.kt:56-70` (recorta; 10–2000); contador y errores traducidos en
+  `ui/forms/feedback/FeedbackFormContent.kt:110-176`. Tests: `FeedbackTest` (5) y `FeedbackFormViewModelTest` (2).
+- AC3: `Feedback.kt:73-90`, `ui/forms/feedback/FeedbackFormViewModel.kt:81`; la casilla enseña los cinco valores
+  (`FeedbackFormContent.kt:179-211`) y `data/repository/RtdbFeedbackRepository.kt:54-60` solo los escribe con ella.
+  Tests: `FeedbackTest`, `FeedbackUpdateTest`, `FeedbackFormViewModelTest` y reglas con y sin técnicos.
+- AC4: `RtdbFeedbackRepository.kt:28,43-64` (una `updateChildren`, el mismo centinela en `createdAt` y `lastAt`);
+  `ui/forms/feedback/FeedbackFormScreen.kt:42` → `ui/main/MainScreen.kt:196-199` (vuelve y muestra las gracias). Tests:
+  `FeedbackUpdateTest`, `FeedbackEncodingTest` (androidHostTest), `FeedbackFormViewModelTest` y reglas «sending feedback».
+- AC5: `FeedbackFormViewModel.kt:64-101` (doble toque, clave del primer intento en `:76`, fallo → `Error`); el texto
+  vive en `TextFieldState` (`FeedbackFormScreen.kt:26`) y el error solo abre un snackbar (`:43-46`). Tests:
+  `FeedbackFormViewModelTest` (6). Hueco 1 → T39.
+- AC6, AC13: `functions/src/feedbackMail.ts:38-72`, `functions/src/handleFeedback.ts:36-55` y `functions/src/index.ts:21-50`
+  (`onValueCreated` en `us-central1`, secretos por `defineSecret`, `retry: false`, `Reply-To` del Admin SDK de Auth; sin
+  correo, sin `Reply-To` y avisado en el cuerpo). Tests: `feedbackMail.test.ts` (9) y `handleFeedback.test.ts` (6).
+  «En menos de un minuto» y el correo real: no comprobados (sin desplegar).
+- AC7: `database.rules.json:67-95`; tope en `handleFeedback.ts:39-43` (`count > 10` con el mensaje nuevo incluido: el
+  10.º envía, el 11.º no). Tests: 31 de reglas (30 de «rejected feedback» y el del minuto) y los de `handleFeedback`.
+- AC8: todo bajo `users/{uid}` (`FeedbackUpdateTest` AC8). Borrar la cuenta solo borra el usuario de Auth
+  (`auth/FirebaseAuthRepository.kt:86-89`, `domain/usecase/DeleteAccountUseCase.kt:14-20`); la extensión
+  `delete-user-data` (Admin SDK, no pasa por las reglas) borra `users/{UID}`. Ningún cliente borra `users/{uid}`, así
+  que R1 no rompe el borrado. La configuración de la extensión no está en el repo: no se ha releído (comprobada el
+  2026-12-09).
+- AC9: `ui/settings/StoreReview.kt:13-38`, `AccountSettingsScreen.kt:194`, `AccountSettingsViewModel` con
+  `PlatformInfo`. Tests: `StoreReviewTest` (5).
+- AC10: las claves nuevas están en `values/` (español) y `values-en/` (inglés); `cd_send_feedback` en el FAB
+  (`ui/components/MunicionFAB.kt:54-55`), `cd_feedback_counter`, casilla `toggleable` con rol; previews vacío, con
+  errores y enviando (`FeedbackFormContent.kt:240-294`) y la sección en las dos previews de Ajustes.
+- AC11: `docs/privacy_policy.md` es/en: §2 h), §3 (Cloud Functions y Google Workspace como encargados) y §5 (en la
+  cuenta mientras exista; el correo, 24 meses como máximo). Etiquetas de las tiendas: paso 8 de
+  `internal-docs/firebase_rules_deploy.md`, para el cuerpo del PR.
+- AC12, R1: `database.rules.json:13-14` (`.write` en `db`) y `:60-65` (`settings/ads_removed`); el `.read` de
+  `users/$uid` sigue igual (`:11`). Escrituras de 4.x: solo `data/sync/MunicionRtdbDatasource.kt:31-60`
+  (`users/$uid/db/…`) y la del formulario. Nuevo `git grep` en `v3.2.1`, `v3.2.3` y `fffab61`: `db/…`,
+  `db/_meta/format_version` y `settings/ads_removed`, como el inventario de T4. Tests: 20 de regresión y de R1.
+- R2: `platform/PlatformInfo.kt`; `AndroidPlatformInfo` (`PackageInfoCompat.getLongVersionCode`, `PackageInfoFlags`
+  desde API 33) e `IosPlatformInfo` (`NSBundle`, `UIDevice`, `uname`), cada uno en su `platformModule`; `Platform.kt` y
+  sus actuals, fuera.
+
+Checks: `gradle-signal.sh :shared:ktlintCheck :shared:testAndroidHostTest :shared:compileAndroidMain
+:androidApp:assembleDebug` ✅ (188 tests, 0 fallos; `FeedbackTest` 10, `FeedbackUpdateTest` 6,
+`FeedbackFormViewModelTest` 11, `StoreReviewTest` 5, `ScreenChromeTest` 11, `ScreenRoutesTest` 1,
+`FeedbackEncodingTest` 1) · `:shared:compileKotlinIosSimulatorArm64 --rerun` ✅ (6 avisos anteriores, ninguno en
+ficheros nuevos) · `functions` con `nvm exec 24`: `npm ci` (0 vulnerabilidades), `npm test` (15) y `npm run build` ✅ ·
+reglas en el emulador con `--project demo-municion` ✅ (54) · `spec-lint` ✅.
+
+Revisión de diseño: sin `runBlocking`/`GlobalScope`, sin colores ni tipografía fijos, sin `shortcut:` ni código
+generado tocado; ningún test borrado ni debilitado (`ScreenChromeTest` solo gana uno). Sin secretos en el repo; la
+función solo registra uid, id, recuento y error, nunca el texto ni el correo del usuario. `MunicionFAB` distingue
+`FeedbackForm` para el icono de enviar: un sitio más de la deuda «una ruta de formulario nueva toca cuatro sitios».
+
+Hallazgos (numeración del informe):
+1. T39 (AC5). Si un envío «falla» pero el SDK lo entrega después (vuelve la red, o la reconexión tarda más de los ~2 s
+   de GitLive), cada reintento con la misma clave choca con «solo crear» y el formulario repite «No se pudo enviar…
+   Comprueba la conexión» sin salida, aunque el mensaje y el correo ya llegaron. Arreglo: tras un fallo, comprobar si
+   `feedback/{key}` existe y terminar en `Sent`.
+2. T40 (repositorio público). `functions/.gitignore` no ignora `.secret.local`, donde el emulador de Functions lee los
+   secretos (la contraseña de aplicación). Y el test de rutas 1.x/2.x de `database.rules.test.ts` usa nombres de campo
+   antiguos que conviene no destacar; mejor rutas genéricas (detalle en el chat con el propietario).
+3. Estaría bien: `functions/src/index.ts:40` cuenta sin `endAt(createdAt)`; un disparador retrasado contaría mensajes
+   posteriores al suyo.
+4. Estaría bien: `feedback_send_error` solo habla de la conexión; un segundo mensaje antes de un minuto lo rechaza el
+   servidor y el texto despista.
+5. Estaría bien: `FeedbackFormContent.kt:122-125` pone en el grupo el mismo «Tipo de mensaje» que el título visible;
+   probable doble lectura con el lector de pantalla (sin comprobar).
+
+Movido desde `tasks.md`, porque es narrativa y no tareas: «No comprobado (pasos del propietario, no son tareas):
+desplegar reglas y función · secretos en Secret Manager · relay de correo de Apple · etiquetas de privacidad de las
+tiendas · envío real en Android e iOS con correo recibido (AC6, AC9) · lector de pantalla.» A eso se suma la
+codificación de `ServerValue.TIMESTAMP` en iOS, que solo prueba un envío real.
+
+Estado: `tasks.md` pasa a `en-curso` hasta cerrar T39–T40; spec y plan siguen en `implementado`.
+
 ## Excepciones
 
 ### 2026-12-10 — define
