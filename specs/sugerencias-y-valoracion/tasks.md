@@ -49,7 +49,7 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T33 `internal-docs/firebase_rules_deploy.md` con el orden de D12; pasos del propietario y etiquetas de App Store y Play listos para el PR → AC11
 
 ## Fase 5 — Validación
-- [ ] T34 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
+- [x] T34 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
 - [ ] T35 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
 - [ ] T36 `cd functions && npm ci && npm run lint --if-present && npm test`, `npm run build` y las reglas (`… "npm --prefix functions run test:rules"`) en verde
 - [ ] T37 Mismas claves en `values/` y `values-en/`; `@Preview` en `MunicionTheme` para cada composable sin estado nuevo

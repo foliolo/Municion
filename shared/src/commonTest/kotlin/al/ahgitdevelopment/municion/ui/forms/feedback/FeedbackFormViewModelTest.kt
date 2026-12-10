@@ -91,7 +91,9 @@ class FeedbackFormViewModelTest {
 
             assertEquals(
                 TechnicalInfo(AppPlatform.ANDROID, "4.2.0", "48", "15", "Google Pixel 8"),
-                repository.sent.single().feedback.technical,
+                repository.sent
+                    .single()
+                    .feedback.technical,
             )
         }
 
@@ -105,7 +107,11 @@ class FeedbackFormViewModelTest {
             vm.send(validMessage)
             advanceUntilIdle()
 
-            assertNull(repository.sent.single().feedback.technical)
+            assertNull(
+                repository.sent
+                    .single()
+                    .feedback.technical,
+            )
         }
 
     @Test
