@@ -1,0 +1,135 @@
+# Journal — Workflows de publicación con ensayo
+
+Log de solo-añadir de esta feature. Nada aquí es normativo: lo son el spec, el plan y las tareas. Aquí
+vive todo lo que si no los inflaría, para que sigan siendo baratos de releer. Los agentes lo leen por
+secciones, nunca entero.
+
+Añade las entradas al final de su sección. Nunca reescribas ni borres una anterior: táchala si resultó
+ser incorrecta y di por qué.
+
+## Descubrimiento
+
+### 2026-12-10 — define (worktree `feature/66-workflows-publicacion`)
+
+Ficheros y estado de partida:
+
+- `.github/workflows/deploy-android.yml` (63 líneas) y `deploy-ios.yml` (58): disparo `push: tags: ["v*"]` y
+  `workflow_dispatch` con un único input `tag` (obligatorio). Checkout con `ref: inputs.tag || ref_name`.
+- `androidApp/fastlane/Fastfile`: `release_from_tag` (10–39) e `internal` (43–71) duplican cálculo de versionCode,
+  `gradle assembleRelease` y `upload_to_play_store` (borrador, APK, `skip_upload_aab`).
+- `iosApp/fastlane/Fastfile`: `build` (137), `beta` (168), `release_from_tag` (254) repiten `match` + `build_app`.
+  `beta` y `release_from_tag` usan `increment_build_number`/`increment_version_number` (mutan el pbxproj).
+- `androidApp/build.gradle.kts:55-83`: la firma release solo se aplica si `keystore.properties` apunta a un fichero
+  existente; si no, `assembleRelease` termina en verde con un APK sin firmar.
+- `iosApp/Configuration/Config.xcconfig:15-16`: `CURRENT_PROJECT_VERSION=4`, `MARKETING_VERSION=4.1.0`.
+  `project.pbxproj:399,438` repite `CURRENT_PROJECT_VERSION = 4` a nivel de target (pisa el xcconfig).
+  `MARKETING_VERSION` solo vive en el xcconfig; `GENERATE_INFOPLIST_FILE = YES` e `iosApp/Info.plist` no
+  define `CFBundleShortVersionString`. El xcconfig se referencia con `baseConfigurationReferenceAnchor` /
+  `baseConfigurationReferenceRelativePath` (formato de carpetas sincronizadas), no con `baseConfigurationReference`.
+- `Gemfile` solo `gem "fastlane"`; `Gemfile.lock`: fastlane 2.237.0, PLATFORMS `arm64-darwin-25` y `ruby`, Bundler 2.7.2.
+- `build.yml` compila el framework iOS de simulador; el `xcodebuild` de la app está comentado: el archivo de la
+  app nunca se ha construido en CI.
+- Secretos: `FASTLANE_ITC_TEAM_ID` se referencia en `deploy-ios.yml:55` y no existe; el Appfile iOS (21) lo ignora
+  si está vacío. `REVENUECAT_PLAY_SDK_KEY_TEST` y `GOOGLE_WEB_CLIENT_ID` no hacen falta en el despliegue que no los
+  pasa (el primero solo se usa si el APK es depurable; el segundo solo en Android).
+
+Defectos encontrados en los flujos y lanes (motivo de que nunca se fiara de ellos):
+
+1. Checkout del tag en el dispatch: obliga a que el tag exista y ejecuta el Fastfile del tag (sin `dry_run`).
+2. Sin modo ensayo: el tag y el dispatch suben siempre.
+3. `rescue → 1` en el versionCode (Android 15-19, 47-51): una cuenta de servicio rota da versionCode 1 y el
+   fallo llega tarde, en la subida; un ensayo sin subida pasaría en verde.
+4. Firma Android opcional y silenciosa (ver arriba): el lane solo fallaría en la subida por fichero no encontrado.
+5. Versión iOS: `increment_version_number` con `MARKETING_VERSION` solo en el xcconfig y referencia con el formato
+   nuevo puede no aplicarse; el IPA saldría con 4.1.0 sea cual sea el tag. No verificado; D5 lo evita.
+6. Tag: Android no valida el formato; iOS acepta `-rc1`, que App Store rechaza en `CFBundleShortVersionString`.
+7. fastlane 2.237.0 no trae fastlane#30196: el falso error de altool tumba `beta` y `release_from_tag`.
+8. Secretos interpolados con `${{ }}` dentro de `run:` (`echo '…JSON…'` entre comillas simples): frágil e
+   inseguro como patrón; mejor `env:` + `printf`.
+9. `FASTLANE_ITC_TEAM_ID` inexistente (inocuo hoy, confuso).
+10. `Gemfile.lock` sin `x86_64-linux`: el runner de Ubuntu depende del fallback `ruby` y compila extensiones nativas.
+11. Sin `permissions:` en los flujos: el `GITHUB_TOKEN` hereda el permiso por defecto del repositorio.
+
+Conocimiento reutilizable: engram #5 (recetas `ci-cd-github-actions` y `fastlane-release`), engram #51 (match y
+`.p8`). Sin observaciones previas en engram sobre el error de altool; la nota de memoria del proyecto sobre el
+«falso error de altool en `fastlane beta`» coincide con el ticket.
+
+## Hallazgos
+
+### 2026-12-10 — falso error de altool: arreglado aguas arriba en fastlane 2.240.0
+
+- `FastlaneCore::AltoolTransporterExecutor` marca error cualquier línea que case con
+  `/(?:\*\*\*\s*)?ERROR:\s+(.+)/i`. En 2.237.0 no hay nada que lo deshaga.
+- Commit 7372178 (fastlane#30196, 2026-09-13) añade
+  `@errors.clear if @all_lines.any? { |line| line.include?("UPLOAD SUCCEEDED with no errors") }`.
+  Publicado en 2.240.0 (2026-09-14). Última versión a 2026-12-10: 2.242.0 (2026-11-16).
+- Issue fastlane#30586 (cerrado 2026-11-12) es exactamente este caso: `ERROR: [ContentDelivery.Uploader.…] Failed to
+  create URL for 'CDUploaderStateInfoResumeFilePath'… The file doesn't exist.` seguido de «UPLOAD SUCCEEDED with
+  no errors», con Xcode 27.2. Su autor lo comprobó con un stub: 2.236.1 devuelve fallo; 2.241.2, éxito. La línea
+  ERROR sigue siendo un bug de Apple.
+- 2.241.0 trae además #30345 (subir el binario que construyó gym, no el más reciente del directorio).
+- Fuentes: https://github.com/fastlane/fastlane/pull/30196 · https://github.com/fastlane/fastlane/issues/30586 ·
+  https://api.github.com/repos/fastlane/fastlane/releases
+
+### 2026-12-10 — `workflow_dispatch` y `--ref`
+
+- Docs de GitHub: «This event will only trigger a workflow run if the workflow file exists on the default branch.»
+  `develop` ya tiene los dos flujos con el input `tag`.
+- Manual de `gh workflow run`: `--ref` es «Branch or tag name which contains the version of the workflow file you'd
+  like to run». El run usa el fichero (y sus inputs) de esa ref; `GITHUB_REF` es la ref del dispatch.
+- Misma página de GitHub: «Once a workflow has run at least once, you can dispatch it against any branch or tag via
+  the GitHub API or GitHub CLI.» Los flujos de despliegue nunca han corrido: el dispatch contra la rama puede ser
+  rechazado. Plan B: merge y `--ref develop`.
+- No verificado: contra qué versión del fichero valida GitHub los inputs (`dry_run` inexistente en `develop`).
+
+### 2026-12-10 — alternativas descartadas
+
+- Consulta a App Store Connect tras un error de subida: la build no aparece en `builds` hasta que empieza el
+  procesado (minutos, habría que sondear) y no verifiqué si Spaceship expone `buildUploads`. El arreglo de
+  fastlane cubre la salida exacta del caso.
+- `validate_only` de supply en el ensayo Android: validaría versionCode y firma contra Play sin publicar, pero el
+  dueño fijó que el ensayo no llame a la subida.
+- `increment_version_number`: en master escribe `MARKETING_VERSION` en el pbxproj y en el xcconfig base, pero solo
+  si la clave ya existe; con el formato `baseConfigurationReferenceAnchor` no está claro que xcodeproj 1.28.1
+  encuentre el xcconfig. `xcargs` no depende de eso.
+
+## Deuda de diseño
+
+### 2026-12-10 — vista en define, fuera de este ticket
+
+- `CURRENT_PROJECT_VERSION` duplicado en `Config.xcconfig:15` y en el target del pbxproj (399, 438), que gana. Con
+  D5 ya no se escribe en ninguno; el `CLAUDE.md` dice que la versión vive en el xcconfig. Disparador: el próximo
+  cambio de versión local o una limpieza de configuración de Xcode.
+- El ensayo Android no comprueba que el APK esté firmado con la clave de Play (huella SHA-256), solo que esté
+  firmado. Disparador: una subida rechazada por clave, o adoptar Play App Signing (#73).
+- `validate_only` de supply daría un ensayo Android más fuerte (Play valida versionCode y firma sin publicar).
+  Disparador: que el dueño acepte que el ensayo toque una edición de Play sin confirmarla.
+- `build.yml` no archiva la app iOS (paso comentado): el primer `xcodebuild archive` en CI será el del ensayo.
+- La firma release opcional de `androidApp/build.gradle.kts` es la causa del APK sin firmar; el plan la ataja en el
+  lane (AC10). Hacer que Gradle falle sin `keystore.properties` en release cambiaría los builds locales sin clave.
+
+## Cambios tras la aprobación
+
+### <YYYY-MM-DD> — <qué cambió>
+
+<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+## Hallazgos de converge
+
+### <YYYY-MM-DD>
+
+<Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
+checks y qué huecos se añadieron a `tasks.md`.>
+
+## Excepciones
+
+### 2026-12-10 — AC2 no lo ejecuta el agente
+
+El ensayo en CI con secretos reales no está aprobado para el agente este sprint. Lo lanza el dueño con los pasos de
+la sección «Ensayo en CI (AC2)» de `plan.md`:
+
+    gh workflow run deploy-android.yml --ref feature/66-workflows-publicacion -f tag=v4.2.0 -f dry_run=true
+    gh workflow run deploy-ios.yml --ref feature/66-workflows-publicacion -f tag=v4.2.0 -f dry_run=true
+
+Si GitHub rechaza el dispatch en la rama: merge y repetir con `--ref develop`. Nunca `--ref develop` antes del merge.
+Tampoco se ejecutan builds de release locales ni subidas (checks caros de los Guardarraíles KMP).
