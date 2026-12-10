@@ -93,6 +93,19 @@ Conocimiento reutilizable: engram #5 (recetas `ci-cd-github-actions` y `fastlane
   si la clave ya existe; con el formato `baseConfigurationReferenceAnchor` no está claro que xcodeproj 1.28.1
   encuentre el xcconfig. `xcargs` no depende de eso.
 
+### 2026-12-10 — tasks: límites de los checks locales
+
+- `minitest` y `test-unit` no están en `Gemfile.lock`; son gemas empaquetadas, no por defecto, y `bundle exec`
+  no las carga. El test de AC3 usa una aserción simple y el código de salida (sin dependencias nuevas). Confirmar en
+  implement.
+- AC8 Android no se ejecuta en rojo: con el lane de hoy, `RELEASE_TAG=4.2` pasa, el `rescue` da 1 y llega a
+  `assembleRelease` (check caro). Solo se ejecuta tras validar el tag y quitar el `rescue`, que añade una segunda
+  barrera sin credenciales.
+- `release_from_tag` iOS llama a `setup_ci` en su primera línea. Si el entorno tiene `CI`, crea un llavero temporal
+  y lo pone por defecto en el Mac. Por eso el tag se valida antes y los checks locales corren sin `CI`.
+- La caracterización de R1/R2 es estática (`fastlane lanes` y parámetros de cada acción): ejecutar los lanes
+  implica builds de release o subidas.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — vista en define, fuera de este ticket
