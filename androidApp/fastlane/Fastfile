@@ -6,7 +6,10 @@ default_platform(:android)
 # uploaded as a DRAFT (manual publish in Play Console). Signing uses keystore.properties
 # (restored on CI from secrets).
 
-RELEASE_APK = "../androidApp/build/outputs/apk/release/androidApp-release.apk"
+ROOT_DIR = File.expand_path("../..", __dir__)
+# Without a signing config AGP still finishes assembleRelease, but writes
+# androidApp-release-unsigned.apk instead of this file.
+RELEASE_APK = File.join(ROOT_DIR, "androidApp/build/outputs/apk/release/androidApp-release.apk")
 
 # Extracts the version of a `vMAJOR.MINOR.PATCH` Git tag: "v1.2.3" → "1.2.3".
 # Same rule as iOS, so one tag releases both apps.
@@ -22,14 +25,14 @@ def dry_run?(options)
   options.fetch(:dry_run, ENV["RELEASE_DRY_RUN"]).to_s != "false"
 end
 
-# Next free versionCode on the Play Internal track.
+# Next free versionCode on the Play Internal track; an empty track gives 1 ([].max.to_i is 0).
+# No rescue: a broken Play credential must stop the release here, not fall back to 1.
 def next_version_code
   google_play_track_version_codes(track: "internal").max.to_i + 1
-rescue
-  1
 end
 
 def build_signed_apk(version_name:, version_code:)
+  FileUtils.rm_f(RELEASE_APK) # an APK left by an earlier build must not pass the check below
   gradle(
     task: ":androidApp:assembleRelease",
     project_dir: "..",
@@ -38,6 +41,7 @@ def build_signed_apk(version_name:, version_code:)
       "appVersionCode" => version_code,
     },
   )
+  UI.user_error!("No signed APK at #{RELEASE_APK}: check keystore.properties and the signing secrets") unless File.exist?(RELEASE_APK)
 end
 
 def upload_apk_draft
