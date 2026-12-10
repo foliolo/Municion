@@ -7,6 +7,9 @@ import al.ahgitdevelopment.municion.platform.AppPlatform
 import dev.gitlive.firebase.database.FirebaseDatabase
 import dev.gitlive.firebase.database.ServerValue
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Writes a message and the per-user throttle stamp in one `updateChildren` on `users/{uid}`, so the rules see both
@@ -33,7 +36,28 @@ class RtdbFeedbackRepository(
             // Without network GitLive gives up after ~2 s; the SDK keeps the write and may deliver it later.
             Result.failure(e)
         }
+
+    /**
+     * Read only while connected: offline, the local cache still holds the failed write itself and would read as stored.
+     * Any error or a slow answer counts as "not stored", so the form shows its error.
+     */
+    override suspend fun isStored(
+        uid: String,
+        key: String,
+    ): Boolean =
+        try {
+            withTimeoutOrNull(STORED_CHECK_TIMEOUT) {
+                database.reference(".info/connected").valueEvents.first().value<Boolean>() &&
+                    database.reference("users/$uid/feedback/$key").valueEvents.first().exists
+            } ?: false
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
 }
+
+private val STORED_CHECK_TIMEOUT = 5.seconds
 
 /**
  * Paths relative to `users/{uid}`. Values are strings (iOS turns booleans into 0/1) except [serverTime], which goes

@@ -56,5 +56,5 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T38 `./scripts/sdd/spec-lint.sh sugerencias-y-valoracion` sin errores ni avisos
 
 ## Fase 6 — Huecos de converge (2026-12-10; «No comprobado» pasa al journal)
-- [ ] T39 Primero `FeedbackFormViewModelTest`: si el envío falla pero `feedback/{key}` ya está en el servidor (`FakeFeedbackRepository`), termina en `Sent`; luego `FeedbackRepository.isStored(uid, key)` (lectura única con tiempo límite) y su uso tras un fallo en `FeedbackFormViewModel` → AC5
+- [x] T39 Primero `FeedbackFormViewModelTest`: si el envío falla pero `feedback/{key}` ya está en el servidor (`FakeFeedbackRepository`), termina en `Sent`; luego `FeedbackRepository.isStored(uid, key)` (lectura única con tiempo límite) y su uso tras un fallo en `FeedbackFormViewModel` → AC5
 - [ ] T40 `functions/.gitignore` ignora `.secret.local`; el test de rutas 1.x/2.x de `database.rules.test.ts` usa rutas genéricas (`profile`, `settings/ads`) en vez de los nombres de campo antiguos; reglas en verde → AC6, AC12

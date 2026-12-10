@@ -19,6 +19,9 @@ class FakeFeedbackRepository : FeedbackRepository {
     /** When set, [send] suspends until it completes: a send in flight. */
     var gate: CompletableDeferred<Unit>? = null
 
+    /** Keys the server already has, e.g. a failed write that the SDK delivered later. */
+    val stored = mutableSetOf<String>()
+
     override fun newKey(uid: String): String = "key-${keysIssued.size + 1}".also { keysIssued += it }
 
     override suspend fun send(
@@ -30,4 +33,9 @@ class FakeFeedbackRepository : FeedbackRepository {
         gate?.await()
         return result
     }
+
+    override suspend fun isStored(
+        uid: String,
+        key: String,
+    ): Boolean = key in stored
 }

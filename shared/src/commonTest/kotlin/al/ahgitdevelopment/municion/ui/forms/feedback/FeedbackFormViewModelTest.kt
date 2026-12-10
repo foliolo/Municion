@@ -182,6 +182,41 @@ class FeedbackFormViewModelTest {
         }
 
     @Test
+    fun `sugerencias-y-valoracion AC5 a send that failed but reached the server ends in Sent`() =
+        runTest(dispatcher) {
+            repository.result = Result.failure(IllegalStateException("not connected"))
+            repository.stored += "key-1"
+            val vm = viewModel()
+            vm.selectType(FeedbackType.SUGGESTION)
+
+            vm.send(validMessage)
+            advanceUntilIdle()
+
+            assertEquals(FeedbackUiState.Sent, vm.uiState.value)
+            assertTrue(crashReporter.recorded.isEmpty())
+        }
+
+    @Test
+    fun `sugerencias-y-valoracion AC5 a retry rejected because the first attempt arrived later ends in Sent, with one message`() =
+        runTest(dispatcher) {
+            repository.result = Result.failure(IllegalStateException("not connected"))
+            val vm = viewModel()
+            vm.selectType(FeedbackType.BUG)
+            vm.send(validMessage)
+            advanceUntilIdle()
+            vm.consumeError()
+
+            // The SDK delivered the first write after all; the retry hits the create-only rule.
+            repository.stored += "key-1"
+            repository.result = Result.failure(IllegalStateException("permission denied"))
+            vm.send(validMessage)
+            advanceUntilIdle()
+
+            assertEquals(FeedbackUiState.Sent, vm.uiState.value)
+            assertEquals(listOf("key-1"), repository.keysIssued)
+        }
+
+    @Test
     fun `sugerencias-y-valoracion AC5 a double tap sends once`() =
         runTest(dispatcher) {
             val gate = CompletableDeferred<Unit>()

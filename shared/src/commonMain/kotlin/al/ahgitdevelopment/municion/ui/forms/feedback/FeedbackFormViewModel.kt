@@ -33,7 +33,7 @@ data class FeedbackFormState(
  * Sends a suggestion, bug report or comment to the user's account; a Cloud Function mails it to the team.
  *
  * The key of the first attempt is kept for retries: if a failed write still reaches the server later, the retry hits
- * the create-only rule instead of storing the message twice (D9).
+ * the create-only rule instead of storing the message twice (D9), and finding that key on the server ends the send.
  */
 class FeedbackFormViewModel(
     private val repository: FeedbackRepository,
@@ -83,10 +83,13 @@ class FeedbackFormViewModel(
             )
         _uiState.value = FeedbackUiState.Sending
         viewModelScope.launch {
-            repository.send(uid, key, feedback).fold(
-                onSuccess = { _uiState.value = FeedbackUiState.Sent },
-                onFailure = ::fail,
-            )
+            val result = repository.send(uid, key, feedback)
+            when {
+                result.isSuccess -> _uiState.value = FeedbackUiState.Sent
+                // An earlier attempt reached the server after all: done, nothing to repeat.
+                repository.isStored(uid, key) -> _uiState.value = FeedbackUiState.Sent
+                else -> fail(result.exceptionOrNull() ?: IllegalStateException("Feedback send failed"))
+            }
         }
     }
 

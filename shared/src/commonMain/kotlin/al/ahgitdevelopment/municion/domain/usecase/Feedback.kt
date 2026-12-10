@@ -41,6 +41,15 @@ interface FeedbackRepository {
         key: String,
         feedback: Feedback,
     ): Result<Unit>
+
+    /**
+     * Whether the server already has the message under [key]. A send can fail on the client and still reach the
+     * server later, when the SDK delivers the queued write; then a retry is rejected as a duplicate.
+     */
+    suspend fun isStored(
+        uid: String,
+        key: String,
+    ): Boolean
 }
 
 enum class FeedbackMessageError { TOO_SHORT, TOO_LONG }
