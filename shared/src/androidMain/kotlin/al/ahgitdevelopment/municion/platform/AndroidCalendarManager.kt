@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.platform
 
 import android.Manifest
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -34,7 +35,7 @@ class AndroidCalendarManager(
 
     override suspend fun insertEvent(event: ReminderEvent) {
         withContext(Dispatchers.IO) {
-            val start = event.start.toEpochMillis()
+            val start = event.start.toEpochMillis(TimeZone.currentSystemDefault())
             val values =
                 ContentValues().apply {
                     put(CalendarContract.Events.DTSTART, start)
@@ -55,24 +56,15 @@ class AndroidCalendarManager(
         }
     }
 
-    override suspend fun deleteEvents(event: ReminderEvent) {
+    override suspend fun deleteEvents(match: ReminderMatch) {
         withContext(Dispatchers.IO) {
-            val day = event.start.date
-            val start = day.atTime(LocalTime(0, 0)).toEpochMillis()
-            val end = day.atTime(LocalTime(23, 59, 59)).toEpochMillis()
-            val selection =
-                "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ? AND " +
-                    "${CalendarContract.Events.TITLE} = ? AND ${CalendarContract.Events.DESCRIPTION} = ?"
-            val args = arrayOf(start.toString(), end.toString(), event.title, event.notes)
+            val delete = reminderDeleteSelection(match, TimeZone.currentSystemDefault())
             // One delete with a selection, never query + delete-by-id: the app only holds WRITE_CALENDAR
             // (what the permission card requests), and querying the provider needs READ_CALENDAR. The
             // query threw SecurityException, so editing a licence left the old events and created none.
-            context.contentResolver.delete(CalendarContract.Events.CONTENT_URI, selection, args)
+            context.contentResolver.delete(CalendarContract.Events.CONTENT_URI, delete.selection, delete.args.toTypedArray())
         }
     }
-
-    @OptIn(ExperimentalTime::class)
-    private fun LocalDateTime.toEpochMillis(): Long = toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
     private companion object {
         const val ONE_HOUR_MILLIS = 60L * 60L * 1000L
@@ -87,3 +79,27 @@ internal fun reminderColumns(eventId: Long): Map<String, Long> =
         CalendarContract.Reminders.MINUTES to 0L,
         CalendarContract.Reminders.METHOD to CalendarContract.Reminders.METHOD_ALERT.toLong(),
     )
+
+/** Selection and arguments of a provider delete, kept apart from the [ContentResolver] so they can be tested. */
+internal data class ReminderDeleteSelection(
+    val selection: String,
+    val args: List<String>,
+)
+
+/** The events that start on the day of [match] in [zone] (00:00 to 23:59:59) and that [match] identifies. */
+internal fun reminderDeleteSelection(
+    match: ReminderMatch,
+    zone: TimeZone,
+): ReminderDeleteSelection {
+    val start = match.day.atTime(LocalTime(0, 0)).toEpochMillis(zone)
+    val end = match.day.atTime(LocalTime(23, 59, 59)).toEpochMillis(zone)
+    return ReminderDeleteSelection(
+        selection =
+            "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ? AND " +
+                "${CalendarContract.Events.TITLE} = ? AND ${CalendarContract.Events.DESCRIPTION} = ?",
+        args = listOf(start.toString(), end.toString(), match.title, match.notes),
+    )
+}
+
+@OptIn(ExperimentalTime::class)
+private fun LocalDateTime.toEpochMillis(zone: TimeZone): Long = toInstant(zone).toEpochMilliseconds()

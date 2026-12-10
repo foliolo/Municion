@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.platform
 
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
 /** A one-hour reminder in the device calendar, starting at [start] in the device time zone. */
@@ -8,6 +9,18 @@ data class ReminderEvent(
     val title: String,
     val notes: String,
 )
+
+/** Identifies the reminders to delete: events on [day] whose title and notes are exactly [title] and [notes]. */
+data class ReminderMatch(
+    val day: LocalDate,
+    val title: String,
+    val notes: String,
+) {
+    fun matches(
+        title: String?,
+        notes: String?,
+    ): Boolean = title == this.title && notes == this.notes
+}
 
 /**
  * Thin port over the device calendar. The reminder rule (which events, when, with which text)
@@ -24,6 +37,6 @@ interface CalendarManager {
 
     suspend fun insertEvent(event: ReminderEvent)
 
-    /** Deletes every event on the day of [event] whose title and notes match it. */
-    suspend fun deleteEvents(event: ReminderEvent)
+    /** Deletes every event that starts on [ReminderMatch.day] and that [match] identifies. */
+    suspend fun deleteEvents(match: ReminderMatch)
 }

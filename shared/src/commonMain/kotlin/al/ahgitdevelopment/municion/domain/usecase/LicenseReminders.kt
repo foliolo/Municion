@@ -4,6 +4,7 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.platform.CalendarManager
 import al.ahgitdevelopment.municion.platform.ReminderEvent
+import al.ahgitdevelopment.municion.platform.ReminderMatch
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
@@ -48,7 +49,7 @@ class LicenseReminders(
         // already granted, so deleting a licence or turning it into type A never shows the dialog.
         val access = if (insert.isNotEmpty()) calendar.ensureAccess() else calendar.hasAccess()
         if (!access) return
-        delete.forEach { calendar.deleteEvents(it) }
+        delete.forEach { calendar.deleteEvents(ReminderMatch(it.start.date, it.title, it.notes)) }
         insert.forEach { calendar.insertEvent(it) }
     }
 

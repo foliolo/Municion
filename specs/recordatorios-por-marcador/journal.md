@@ -87,6 +87,16 @@ sobre `fix/70-avisos-calendario-android` (PR #80: fila `Reminders` + `HAS_ALARM`
   eventos, así que cualquier `WHERE` válido (incluido `LIKE … ESCAPE`) sirve. De memoria del código AOSP; no verificado
   en esta sesión ni en dispositivo.
 
+### 2026-12-10 — implement
+
+- T1 base: `:shared:testAndroidHostTest` en verde antes de tocar código, 99 tests y 0 fallos en 9 clases (incluidos
+  los 15 de `LicenseRemindersTest` y `#70 AC1` de `CalendarReminderTest`).
+- R1: `reminderDeleteSelection` devuelve `ReminderDeleteSelection(selection, args: List<String>)`, testable sin
+  `ContentResolver`; `AndroidCalendarManager` pasa `args.toTypedArray()`. La conversión a milisegundos queda en una
+  función privada de fichero con la zona como parámetro, y la usa también `insertEvent`.
+- R1: el test `#89 R1` crea el `ReminderMatch` con un helper (`matchOn(day)`): T19 cambia la forma del constructor y
+  solo se toca ese helper, no lo que el test afirma (la ventana del día).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — avisos con fechas que cambiaron fuera de este dispositivo

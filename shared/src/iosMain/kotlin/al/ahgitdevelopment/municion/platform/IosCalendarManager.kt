@@ -70,8 +70,8 @@ class IosCalendarManager : CalendarManager {
         }
     }
 
-    override suspend fun deleteEvents(event: ReminderEvent) {
-        val day = event.start.date
+    override suspend fun deleteEvents(match: ReminderMatch) {
+        val day = match.day
         val predicate =
             store.predicateForEventsWithStartDate(
                 NSDate.dateWithTimeIntervalSince1970(day.atTime(LocalTime(0, 0)).secondsSince1970()),
@@ -81,11 +81,11 @@ class IosCalendarManager : CalendarManager {
         store
             .eventsMatchingPredicate(predicate)
             .filterIsInstance<EKEvent>()
-            .filter { it.title == event.title && it.notes == event.notes }
-            .forEach { match ->
+            .filter { match.matches(it.title, it.notes) }
+            .forEach { event ->
                 memScoped {
                     val error = alloc<ObjCObjectVar<NSError?>>()
-                    store.removeEvent(match, EKSpan.EKSpanThisEvent, error.ptr)
+                    store.removeEvent(event, EKSpan.EKSpanThisEvent, error.ptr)
                 }
             }
     }
