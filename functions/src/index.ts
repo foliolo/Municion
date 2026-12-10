@@ -36,8 +36,10 @@ export const mailFeedback = onValueCreated(
     await handleFeedback(
       { uid, id, feedback: event.data.val() as FeedbackRecord },
       {
-        countSince: async (user, sinceMs) =>
-          (await getDatabase().ref(`users/${user}/feedback`).orderByChild("createdAt").startAt(sinceMs).get()).numChildren(),
+        countBetween: async (user, fromMs, toMs) =>
+          (
+            await getDatabase().ref(`users/${user}/feedback`).orderByChild("createdAt").startAt(fromMs).endAt(toMs).get()
+          ).numChildren(),
         userEmail: async (user) => (await getAuth().getUser(user)).email ?? null,
         send: async (mail) => {
           await transport.sendMail(mail);

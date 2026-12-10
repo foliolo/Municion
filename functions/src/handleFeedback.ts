@@ -14,8 +14,8 @@ export interface FeedbackLogger {
 
 /** What the handler needs from Firebase and SMTP, injected so it can be tested without them. */
 export interface FeedbackDeps {
-  /** Messages of the user whose `createdAt` is at or after `sinceMs`, the new one included. */
-  countSince(uid: string, sinceMs: number): Promise<number>;
+  /** Messages of the user with `createdAt` from `fromMs` to `toMs`, both included (the new one among them). */
+  countBetween(uid: string, fromMs: number, toMs: number): Promise<number>;
   userEmail(uid: string): Promise<string | null>;
   send(mail: FeedbackMail): Promise<void>;
   smtpUser: string;
@@ -36,7 +36,8 @@ export const DAY_MS = 86_400_000;
 export async function handleFeedback(event: FeedbackEvent, deps: FeedbackDeps): Promise<FeedbackOutcome> {
   const { uid, id, feedback } = event;
   try {
-    const count = await deps.countSince(uid, feedback.createdAt - DAY_MS);
+    // Up to this message's own time, so a trigger that runs late does not count later messages.
+    const count = await deps.countBetween(uid, feedback.createdAt - DAY_MS, feedback.createdAt);
     if (count > MAILS_PER_DAY) {
       deps.logger.warn("Feedback over the daily mail limit: stored without a mail", { uid, id, count });
       return "throttled";
