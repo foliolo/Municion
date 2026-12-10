@@ -145,6 +145,8 @@ kotlin {
             // assets, so the tests use the JVM natives and read the exported schemas themselves.
             implementation(libs.androidx.sqlite.bundled.jvm)
             // GitLive's RTDB decoder (GuiaDtoCompatTest) comes from commonMain's firebase-gitlive-common-internal.
+            // ScreenRoutesTest lists Route's sealed subclasses (needs full reflection on the JVM).
+            implementation(libs.kotlin.reflect)
         }
 
         androidMain.dependencies {
