@@ -48,9 +48,19 @@ data class Guia(
     /** Allowed annual ammunition quota. */
     @ColumnInfo(name = "cupo")
     val cupo: Int,
-    /** Ammunition already spent this year. */
+    /**
+     * Mirror of the spent ammunition of the current quota year, kept for clients ≤ 4.1 that read it as a
+     * counter. Not a source: the spent ammunition is derived (`AnnualQuota.resolve`), except for a guía
+     * saved by those clients ([ajusteAnio] null), whose value seeds its adjustment.
+     */
     @ColumnInfo(name = "gastado")
     val gastado: Int = 0,
+    /** Spent ammunition fixed by hand for [ajusteAnio], on top of that year's store purchases. */
+    @ColumnInfo(name = "ajuste_gastado", defaultValue = "0")
+    val ajusteGastado: Int = 0,
+    /** Quota year of [ajusteGastado]; null for a guía saved by a client ≤ 4.1. */
+    @ColumnInfo(name = "ajuste_anio")
+    val ajusteAnio: Int? = null,
     @ColumnInfo(name = "image_path")
     val imagePath: String? = null,
     @ColumnInfo(name = "foto_url")

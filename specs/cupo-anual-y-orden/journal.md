@@ -186,6 +186,14 @@ Android. El test de migración lee los esquemas exportados él mismo (`androidHo
 v33 desde `33.json` y compara columnas (`PRAGMA table_info`) e índices con el esquema de la versión destino, que es lo
 que valida Room al abrir. Test humo: v33 creada y comparada consigo misma, verde. `room-testing` no se añade.
 
+### 2026-12-10 — T23: los esquemas de Room no estaban versionados
+
+`.gitignore:81` (`*.LOCAL.*`, ficheros de mergetool) casa con `…data.local.room.MunicionDatabase` porque
+`core.ignorecase=true` en macOS: `shared/schemas/` nunca se commiteó desde la migración KMP (el `33.json` versionado
+era `app/schemas/…`, borrado en 4.1.0). El `33.json` local tiene el mismo `identityHash` que el de 3.3.0
+(`cb95313454b079f1ad67e7a26b7470fb`): es el esquema real. Se añade `!shared/schemas/**` al final de `.gitignore` y se
+commitean `33.json` (lo necesita el test de migración en CI) y `34.json`, ambos generados por KSP.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — aviso `DeletedWithoutQuota` con el gastado derivado

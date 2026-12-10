@@ -29,13 +29,13 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [ ] T16 `GuiaFormStateTest`: un gastado menor que `comprasGastado` da `gastadoError` con esa suma y bloquea el guardado (D7) → AC7
 - [ ] T17 `data/sync/TolerantParsersTest`: lee `ajusteGastado` (negativo a 0) y `ajusteAnio`; un DTO sin ellos da `ajusteAnio` nulo → AC3, AC4
 - [ ] T18 `data/sync/GuiaDtoCompatTest`: `decode` de GitLive con copia del `GuiaDto` de 4.1.0 y claves nuevas conserva `gastado`; verde ya, fija D11; si falta `decode`, `firebase-common-internal` solo en `androidHostTest` → AC9
-- [ ] T19 `data/local/room/MunicionMigrationTest`: v33 con guías y compras migra a 34; filas y `gastado` intactos, `ajuste_gastado` 0, `ajuste_anio` NULL → AC4
+- [x] T19 `data/local/room/MunicionMigrationTest`: v33 con guías y compras migra a 34; filas y `gastado` intactos, `ajuste_gastado` 0, `ajuste_anio` NULL → AC4
 - [ ] T20 `data/local/room/entities/CompraOrderTest`: fecha desc, empate `id` desc, fecha inválida al final → AC10, AC12, AC13
 - [ ] T21 `data/local/room/entities/LicenciaOrderTest`: caducidad asc, `NO_EXPIRY_DATE` detrás, inválida al final, empate `id` asc → AC11, AC12, AC13
 
 ## Fase 4 — Implementación (verde, luego refactor)
-- [ ] T22 `data/local/room/entities/Guia.kt`: `ajusteGastado` (`ajuste_gastado`, `defaultValue = "0"`) y `ajusteAnio` (`ajuste_anio`); KDoc de `gastado` como espejo → AC4, AC5
-- [ ] T23 `data/local/room/MunicionDatabase.kt`: versión 34, `internal MIGRATION_33_34` en `MUNICION_MIGRATIONS`; commitear el `34.json` de KSP; T19 verde → AC4
+- [x] T22 `data/local/room/entities/Guia.kt`: `ajusteGastado` (`ajuste_gastado`, `defaultValue = "0"`) y `ajusteAnio` (`ajuste_anio`); KDoc de `gastado` como espejo → AC4, AC5
+- [x] T23 `data/local/room/MunicionDatabase.kt`: versión 34, `internal MIGRATION_33_34` en `MUNICION_MIGRATIONS`; commitear el `34.json` de KSP; T19 verde → AC4
 - [ ] T24 `domain/usecase/AnnualQuota.kt` con las funciones del plan y `LEGACY_GASTADO_DATE`; T4–T9 verdes → AC1, AC2, AC3, AC4, AC5, AC8, AC9, AC15
 - [ ] T25 `GuiaRepository` recibe `CompraDao`; `guias` (con `combine`), `guiaBySyncId` y `getGuiaById` devuelven la guía resuelta con `today()` → AC1, AC2, AC3
 - [ ] T26 Puerto `GuiaQuota`: `refreshGastado(guia, userId)` sustituye a `adjustGastado`, más `currentPeriod()`; `GuiaRepository` escribe `refreshedRow` con `updatedAt` nuevo y lo encola → AC3, AC9
