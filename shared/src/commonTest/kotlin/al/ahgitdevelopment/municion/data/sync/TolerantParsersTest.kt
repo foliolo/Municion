@@ -68,4 +68,32 @@ class TolerantParsersTest {
         assertEquals("Sin marca", g.marca)
         assertEquals(1, g.cupo) // coerced to >= 1
     }
+
+    @Test
+    fun `cupo-anual-y-orden AC3 AC4 a guia keeps its adjustment, its year and its mirror`() {
+        val g = TolerantParsers.parseGuia("k", GuiaDto(syncId = validSyncId, gastado = 300, ajusteGastado = 120, ajusteAnio = 2026))
+
+        assertNotNull(g)
+        assertEquals(300, g.gastado)
+        assertEquals(120, g.ajusteGastado)
+        assertEquals(2026, g.ajusteAnio)
+    }
+
+    @Test
+    fun `cupo-anual-y-orden AC3 a negative adjustment is read as 0`() {
+        val g = TolerantParsers.parseGuia("k", GuiaDto(syncId = validSyncId, ajusteGastado = -5, ajusteAnio = 2026))
+
+        assertNotNull(g)
+        assertEquals(0, g.ajusteGastado)
+    }
+
+    @Test
+    fun `cupo-anual-y-orden AC4 a guia saved by version 4_1 or earlier has no adjustment year`() {
+        val g = TolerantParsers.parseGuia("k", GuiaDto(syncId = validSyncId, gastado = 600))
+
+        assertNotNull(g)
+        assertEquals(600, g.gastado)
+        assertEquals(0, g.ajusteGastado)
+        assertNull(g.ajusteAnio)
+    }
 }

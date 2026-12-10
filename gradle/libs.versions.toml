@@ -167,6 +167,8 @@ firebase-gitlive-database = { module = "dev.gitlive:firebase-database", version.
 firebase-gitlive-storage = { module = "dev.gitlive:firebase-storage", version.ref = "firebase-gitlive" }
 firebase-gitlive-analytics = { module = "dev.gitlive:firebase-analytics", version.ref = "firebase-gitlive" }
 firebase-gitlive-crashlytics = { module = "dev.gitlive:firebase-crashlytics", version.ref = "firebase-gitlive" }
+# Test only: GitLive's public decode(), to check what older clients read back from RTDB.
+firebase-gitlive-common-internal = { module = "dev.gitlive:firebase-common-internal", version.ref = "firebase-gitlive" }
 
 # Native Firebase Android (App Check provider factories + FCM — GitLive doesn't expose these)
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom-android" }

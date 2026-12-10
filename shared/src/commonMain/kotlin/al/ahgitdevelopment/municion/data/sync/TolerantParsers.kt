@@ -119,6 +119,8 @@ object TolerantParsers {
             numArma = numArma.ifBlank { "N/A" },
             cupo = (dto.cupo ?: 1).coerceAtLeast(1),
             gastado = (dto.gastado ?: 0).coerceAtLeast(0),
+            ajusteGastado = (dto.ajusteGastado ?: 0).coerceAtLeast(0),
+            ajusteAnio = dto.ajusteAnio,
             imagePath = dto.imagePath.nb(),
             fotoUrl = dto.fotoUrl.nb(),
             storagePath = dto.storagePath.nb(),

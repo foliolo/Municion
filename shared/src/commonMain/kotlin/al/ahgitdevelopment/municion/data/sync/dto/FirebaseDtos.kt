@@ -53,6 +53,9 @@ data class GuiaDto(
     val numArma: String? = null,
     val cupo: Int? = null,
     val gastado: Int? = null,
+    /** Absent in guías saved by clients ≤ 4.1 (see `Guia.ajusteAnio`). */
+    val ajusteGastado: Int? = null,
+    val ajusteAnio: Int? = null,
     val imagePath: String? = null,
     val fotoUrl: String? = null,
     val storagePath: String? = null,

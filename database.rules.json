@@ -32,7 +32,9 @@
               "updatedAt": { ".validate": "newData.isNumber() || newData.val() == null" },
               "deleted":   { ".validate": "newData.isBoolean() || newData.val() === 0 || newData.val() === 1 || newData.val() == null" },
               "cupo":      { ".validate": "newData.isNumber() && newData.val() > 0 || newData.val() == null" },
-              "gastado":   { ".validate": "newData.isNumber() && newData.val() >= 0 || newData.val() == null" }
+              "gastado":   { ".validate": "newData.isNumber() && newData.val() >= 0 || newData.val() == null" },
+              "ajusteGastado": { ".validate": "newData.isNumber() && newData.val() >= 0 || newData.val() == null" },
+              "ajusteAnio":    { ".validate": "newData.isNumber() || newData.val() == null" }
             }
           },
 
