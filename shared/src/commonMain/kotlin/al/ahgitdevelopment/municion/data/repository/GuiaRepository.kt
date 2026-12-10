@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.data.repository
 
+import al.ahgitdevelopment.municion.data.local.room.dao.CompraDao
 import al.ahgitdevelopment.municion.data.local.room.dao.GuiaDao
 import al.ahgitdevelopment.municion.data.local.room.dao.SyncOperationDao
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
@@ -8,27 +9,40 @@ import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
 import al.ahgitdevelopment.municion.data.sync.SyncScheduler
 import al.ahgitdevelopment.municion.data.sync.TolerantParsers
+import al.ahgitdevelopment.municion.domain.usecase.AnnualQuota
 import al.ahgitdevelopment.municion.domain.usecase.GuiaQuota
 import al.ahgitdevelopment.municion.domain.usecase.ParseError
 import al.ahgitdevelopment.municion.domain.usecase.SyncResultWithErrors
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.util.nowMillis
+import al.ahgitdevelopment.municion.util.today
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 class GuiaRepository(
     private val guiaDao: GuiaDao,
+    private val compraDao: CompraDao,
     private val outboxDao: SyncOperationDao,
     private val enqueuer: SyncOutboxEnqueuer,
     private val rtdb: MunicionRtdbDatasource,
     private val crashReporter: CrashReporter,
     private val syncScheduler: SyncScheduler,
 ) : GuiaQuota {
-    val guias: Flow<List<Guia>> = guiaDao.getAllGuiasFlow()
+    /**
+     * Live guías resolved for today ([AnnualQuota.resolveAll]): they change with the guías and with the
+     * purchases. Every read below resolves too, so the stored `gastado` mirror is never shown.
+     */
+    val guias: Flow<List<Guia>> =
+        combine(guiaDao.getAllGuiasFlow(), compraDao.getAllComprasFlow()) { guias, compras ->
+            AnnualQuota.resolveAll(guias, compras, today())
+        }
     val needsAttentionCount: Flow<Int> = guiaDao.countNeedsAttentionFlow()
 
-    suspend fun getGuiaById(id: Int): Guia? = guiaDao.getGuiaById(id)
+    suspend fun getGuiaById(id: Int): Guia? = guiaDao.getGuiaById(id)?.let { resolved(it) }
 
-    override suspend fun guiaBySyncId(syncId: String): Guia? = guiaDao.getGuiaBySyncId(syncId)
+    override suspend fun guiaBySyncId(syncId: String): Guia? = guiaDao.getGuiaBySyncId(syncId)?.let { resolved(it) }
+
+    private suspend fun resolved(guia: Guia): Guia = AnnualQuota.resolve(guia, compraDao.getAllCompras(), today())
 
     suspend fun saveGuia(
         guia: Guia,
@@ -81,15 +95,17 @@ class GuiaRepository(
             syncScheduler.requestImmediateDrain()
         }.onFailure { crashReporter.recordException(it) }
 
-    /** Adjusts the spent quota by [delta], never below zero, and re-enqueues the updated guía. */
-    override suspend fun adjustGastado(
-        guiaSyncId: String,
-        delta: Int,
+    override fun currentPeriod() = AnnualQuota.quotaPeriodOf(today())
+
+    /** Writes the refreshed row of [guia] ([AnnualQuota.refreshedRow]) and re-enqueues it; nothing when unchanged. */
+    override suspend fun refreshGastado(
+        guia: Guia,
         userId: String?,
     ): Result<Unit> =
         runCatching {
-            val guia = guiaDao.getGuiaBySyncId(guiaSyncId) ?: error("Guía no encontrada: $guiaSyncId")
-            val updated = guia.copy(gastado = (guia.gastado + delta).coerceAtLeast(0), updatedAt = nowMillis())
+            val stored = guiaDao.getGuiaBySyncId(guia.syncId) ?: error("Guía no encontrada: ${guia.syncId}")
+            val row = AnnualQuota.refreshedRow(stored, guia, compraDao.getAllCompras(), today()) ?: return@runCatching
+            val updated = row.copy(updatedAt = nowMillis())
             guiaDao.update(updated)
             enqueuer.enqueueUpsert(updated, userId)
             syncScheduler.requestImmediateDrain()

@@ -194,6 +194,15 @@ era `app/schemas/…`, borrado en 4.1.0). El `33.json` local tiene el mismo `ide
 (`cb95313454b079f1ad67e7a26b7470fb`): es el esquema real. Se añade `!shared/schemas/**` al final de `.gitignore` y se
 commitean `33.json` (lo necesita el test de migración en CI) y `34.json`, ambos generados por KSP.
 
+### 2026-12-10 — T25: `GuiaRepository` no se puede construir en un test
+
+Intentado con Mokkery (`mock<GuiaDao>`, `mock<CompraDao>`): el compilador rechaza `mock<MunicionRtdbDatasource>()`
+(`NO_CONSTRUCTOR_TO_STUB`: su `FirebaseDatabase` de GitLive no tiene constructor accesible), y el repositorio lo pide
+en el constructor. Un test propio de las lecturas resueltas necesitaría una costura para RTDB (interfaz o puerto de
+lectura), un cambio estructural fuera del plan. Queda cubierto por `AnnualQuotaTest` (`resolve`/`resolveAll`) y la
+compilación; las tres lecturas (`guias`, `getGuiaById`, `guiaBySyncId`) son una línea cada una sobre esas funciones.
+Propuesta para converge: un `R#` que extraiga la lectura remota a una interfaz si se quieren tests de repositorio.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — aviso `DeletedWithoutQuota` con el gastado derivado
