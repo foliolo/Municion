@@ -165,6 +165,14 @@ Para que la validación del esquema case, `ajuste_gastado` lleva `@ColumnInfo(de
   de guías, cientos de compras); sin índice nuevo.
 - Las licencias del selector del formulario de guía (`GuiaViewModel.licencias`) también cambian de orden (AC11).
 
+### 2026-12-10 — tasks: lectura de guía sin resolver fuera de R2
+
+`GuiaRepository.getGuiaByNumero` (35) y `GuiaDao.getGuiaByNumero` (36) no tienen llamadores y devuelven la fila sin
+resolver (contador viejo). R2 no los lista y T25 solo resuelve `guias`, `guiaBySyncId` y `getGuiaById`. No se añade
+tarea en silencio: propuesta, sumarlos a R2 (borrar) con un `change` no material. Además, T25 (lecturas resueltas con
+`today()` en el repositorio) no tiene test propio: el `GuiaRepository` necesita DAOs reales; lo cubren `AnnualQuotaTest`
+y la compilación.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — aviso `DeletedWithoutQuota` con el gastado derivado
