@@ -4,6 +4,7 @@ import al.ahgitdevelopment.municion.domain.usecase.Feedback
 import al.ahgitdevelopment.municion.domain.usecase.FeedbackRepository
 import al.ahgitdevelopment.municion.domain.usecase.FeedbackType
 import al.ahgitdevelopment.municion.platform.AppPlatform
+import dev.gitlive.firebase.database.DataSnapshot
 import dev.gitlive.firebase.database.FirebaseDatabase
 import dev.gitlive.firebase.database.ServerValue
 import kotlinx.coroutines.CancellationException
@@ -47,14 +48,15 @@ class RtdbFeedbackRepository(
     ): Boolean =
         try {
             withTimeoutOrNull(STORED_CHECK_TIMEOUT) {
-                database.reference(".info/connected").valueEvents.first().value<Boolean>() &&
-                    database.reference("users/$uid/feedback/$key").valueEvents.first().exists
+                snapshot(".info/connected").value<Boolean>() && snapshot("users/$uid/feedback/$key").exists
             } ?: false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             false
         }
+
+    private suspend fun snapshot(path: String): DataSnapshot = database.reference(path).valueEvents.first()
 }
 
 private val STORED_CHECK_TIMEOUT = 5.seconds
