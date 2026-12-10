@@ -1,7 +1,7 @@
 # Spec — Textos de la UI externalizados
 
 - Slug: `textos-externalizados`
-- Estado: `aprobado`
+- Estado: `implementado`
 - Ticket: #64
 - Plataformas: Android · iOS
 

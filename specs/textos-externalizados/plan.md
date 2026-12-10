@@ -1,7 +1,7 @@
 # Plan — Textos de la UI externalizados
 
 - Spec: `specs/textos-externalizados/spec.md`
-- Estado: `aprobado`
+- Estado: `implementado`
 
 Resumen: Un tipo `UiText` (recurso + argumentos) sustituye a `String` en los estados de UI; los literales pasan a
 `values/` (es) y `values-en/` (en), con plurales; dos pruebas de host vigilan AC1 y AC2. Antes, R1–R5 quitan código

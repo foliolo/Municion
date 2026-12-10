@@ -1,7 +1,7 @@
 # Tareas — Textos de la UI externalizados
 
 - Spec: `specs/textos-externalizados/spec.md` · Plan: `specs/textos-externalizados/plan.md` · Log: `specs/textos-externalizados/journal.md`
-- Estado: `en-curso`
+- Estado: `implementado` (gates de define y tasks preaprobados por el propietario el 2026-12-10; transmitido por el orquestador; T40 pendiente de dispositivo)
 
 Tests primero; su nombre cita el `AC#` o `R#`. Rutas = source set + paquete (`commonTest/ui/forms/` está en
 `shared/src/commonTest/kotlin/al/ahgitdevelopment/municion/ui/forms/`). Gradle con `./scripts/sdd/gradle-signal.sh`;
@@ -54,5 +54,5 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T36 Recordatorios sin regresión: `LicenseRemindersTest` verde sin editar; el diff no toca `Licencia.getDescripcionCalendario`, `reminderTitles` ni los `deleteEvents` (sin AC: nota para converge en `journal.md`)
 - [x] T37 Strings en `values/` (es) y `values-en/` (en), ninguna en `values-es/` (D1); `@Preview` de T33
 - [x] T38 ADR en `docs/decisions/`: los ViewModels exponen el texto como `UiText` y dos pruebas de host vigilan literales y paridad (D2, D7)
-- [ ] T39 `./scripts/sdd/spec-lint.sh textos-externalizados` sin errores
+- [x] T39 `./scripts/sdd/spec-lint.sh textos-externalizados` sin errores
 - [ ] T40 Android e iOS en inglés y en español, con TalkBack y VoiceOver (necesita aprobación)

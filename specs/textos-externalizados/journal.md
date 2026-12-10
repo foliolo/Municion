@@ -153,6 +153,31 @@ Leído en `components-resources-1.12.2-sources.jar` (`PluralStringResources.kt`,
   (millones exactos) sale de `other`. Basta con `one` y `other` en cada plural.
 - Un `%` suelto no es un patrón (solo `%N$d`/`%N$s`), así que «85 %» puede ir tal cual en el recurso.
 
+### 2026-12-10 — implement: desvíos del inventario y decisiones menores
+
+- **Claves reutilizadas en vez de nuevas (D5).** `migration_title` («Actualización Requerida») y `label_price_eur`
+  («Precio (EUR)») existían sin uso: se corrigen a «Protege tu cuenta» y «Precio (€)» en lugar de crear claves (el
+  inventario las daba como +). El error genérico del login reutiliza `error_unknown` («Error desconocido»), también sin
+  uso, en vez de una clave nueva. `StringsParityTest` fija los ocho valores corregidos (T11).
+- **R4, clasificación.** Se conserva la de `mapError` salvo dos casos que hoy caían en «Error: <texto interno>»:
+  «Apple solo está disponible en iOS» (Android, inalcanzable desde el login porque `isAppleAvailable = false`) pasa a
+  `NOT_CONFIGURED`; «No se pudo obtener una credencial válida de Google» pasa a ser una `IllegalStateException` y sale el
+  genérico. `AuthError.of` sigue reconociendo «not configured» en mensajes de terceros. `migrateFromLegacy` no reutiliza
+  `AuthError`: devuelve otro tipo (`MigrationResult`) y no es trivial; la deuda de abajo sigue abierta.
+- **Textos en español que cambian, todos por AC5–AC8.** Singulares: «1 licencia necesita revisión… Ábrela y
+  recréala…», «Caduca en 1 día», «1 ud.», «Sincronizado con 1 elemento por revisar». Errores técnicos sin texto interno:
+  «Error de sincronización», «Error al eliminar», «Error al guardar», «Error desconocido» (login). Cupo: «No puedes
+  comprar N unidades. Solo tienes M de cupo disponible.»; guía perdida: «Error: La guía seleccionada ya no existe.».
+- **`load()` antes de `resetUiState()`.** En los formularios el mensaje de `Saved` se resuelve antes de resetear: el
+  reseteo cambia la clave del `LaunchedEffect` y cancelaría la corrutina antes de llamar a `onSaved`.
+- **`UiLiteralsTest`.** Quita los `${…}` con llaves anidadas antes de buscar literales (así `"Error: ${m.ifBlank { "x" }}"`
+  no se parte) y tiene un test de la propia heurística. Al escribirlo marcó exactamente las cinco líneas de PR-C de T1,
+  más `PRIVACY_POLICY_URL` y la excepción interna de `CompraFormViewModel`: todas llevan `// i18n-ignore: motivo`.
+- **ktlint.** `ktlintFormat` y `ktlintCheck` en la misma invocación informan de violaciones ya corregidas; se ejecutan
+  por separado.
+- **T36.** `git diff 59385b9..HEAD` no menciona `getDescripcionCalendario`, `reminderTitles`, `deleteEvents` ni
+  `calendar_event_*`; `LicenseRemindersTest` sin cambios y en verde (15 casos).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — formularios y migración sin contenido sin estado
@@ -199,3 +224,13 @@ checks y qué huecos se añadieron a `tasks.md`.>
 <Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del
 repositorio que bloquean un check van aquí, para no confundirlos con deuda de esta feature. También los
 checks de dispositivo que el usuario no aprobó, con el comando exacto.>
+
+### 2026-12-10 — T40 sin ejecutar: dispositivo no aprobado
+
+Revisión en Android e iOS, en inglés y en español, con TalkBack y VoiceOver. Sin aprobación para esta ejecución.
+Comandos (con aprobación, cada uno con `SDD_DEVICE_APPROVED=1` delante):
+- Android: `./gradlew :androidApp:installDebug`, luego `adb shell cmd locale set-app-locales al.ahgitdevelopment.municion --locales en-US`
+  (y `es-ES`), recorrer listas, formularios, login y migración con TalkBack.
+- iOS: compilar e instalar desde Xcode en el simulador y lanzar con
+  `xcrun simctl launch booted al.ahgitdevelopment.municion -AppleLanguages "(en)"` (y `"(es)"`), con VoiceOver.
+Tampoco se han visto las `@Preview` nuevas renderizadas (no hay Android Studio en esta sesión); compilan.
