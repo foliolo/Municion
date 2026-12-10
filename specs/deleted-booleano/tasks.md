@@ -32,7 +32,7 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T19 `DeletedFlagNormalizerTest`: con `downloadSucceeded = false` no encola ni marca; si encolar lanza, no marca y la siguiente llamada reintenta → AC7
 - [x] T20 `DeletedFlagNormalizerTest`: con `enabled = false` no encola ni marca → AC9
 - [x] T21 `DeletedFlagNormalizerTest`: lo encolado es igual al registro local, `updatedAt` incluido → AC11
-- [ ] T22 `data/sync/DrainUntilIdleTest`: repite mientras `hasMore`; para con `failed > 0` y al llegar a `maxBatches` → AC8
+- [x] T22 `data/sync/DrainUntilIdleTest`: repite mientras `hasMore`; para con `failed > 0` y al llegar a `maxBatches` → AC8
 
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T23 `data/sync/RtdbBoolean.kt` (`expect fun rtdbBoolean`, `expect val platformWroteNumericDeleted`); `.android.kt` (`value`, `false`); `.ios.kt` (`NSNumber.numberWithBool`, `true`) → AC2, AC9
@@ -42,8 +42,8 @@ Cambia commonMain y hay `actual` nuevos: compilar iOS. AC2 en dispositivo: no ap
 - [x] T27 `data/sync/DeletedFlagNormalizer.kt`: `normalizeOnce(userId, downloadSucceeded)`; marca `deleted_bool_normalized_v1_{userId}` al final; T16–T21 verdes → AC4, AC5, AC6, AC7, AC9, AC11
 - [x] T28 `di/Modules.kt`: `singleOf(::RoomLocalSyncRecords) bind LocalSyncRecords::class` y `single { DeletedFlagNormalizer(get(), get(), get(), platformWroteNumericDeleted) }` → AC4, AC9
 - [x] T29 `SyncDataUseCase.syncFromFirebase`: tras las cuatro descargas, `normalizeOnce(userId, las cuatro isSuccess)` en `runCatching` antes de `requestImmediateDrain()`; fallo a `crashReporter`, relanza `CancellationException` → AC4, AC7
-- [ ] T30 `data/sync/DrainUntilIdle.kt`: `drainUntilIdle(maxBatches = 20, drainOnce)`; T22 verde → AC8
-- [ ] T31 `IosSyncScheduler.drainNow` (iosMain): `drainUntilIdle` bajo `Mutex.withLock`, un drenado a la vez; compila iOS → AC8
+- [x] T30 `data/sync/DrainUntilIdle.kt`: `drainUntilIdle(maxBatches = 20, drainOnce)`; T22 verde → AC8
+- [x] T31 `IosSyncScheduler.drainNow` (iosMain): `drainUntilIdle` bajo `Mutex.withLock`, un drenado a la vez; compila iOS → AC8
 
 ## Fase 5 — Validación
 - [ ] T32 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
