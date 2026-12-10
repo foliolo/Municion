@@ -164,6 +164,36 @@ Leídas de `kmp-recipes` 0.2.0 (`skills/build-release/`). Diferencias que el pla
 - Comprobado: `ruby -c` de los dos Fastfiles y `fastlane lanes` con la misma lista que T3. No se ejecuta ningún lane
   (todos compilan release o llaman a las tiendas).
 
+### 2026-12-10 — implement T7–T18: test de altool, fastlane 2.242.0 y lanes
+
+- T7, rojo: `bundle exec ruby iosApp/fastlane/test/altool_upload_result_test.rb` con 2.237.0 sale 1; falla el caso
+  AC3 (`execute` devuelve `false`), pasa el control (un rechazo real sigue siendo fallo). Sin minitest: `exit 0/1`.
+- Sorpresa: en la primera pasada con 2.242.0 falló el control. `FastlanePty` puede perder la salida de un comando que
+  termina al instante en macOS (fastlane#21792, citado en su propio código); sin líneas no hay errores y cuenta como
+  éxito. Eso también haría pasar el caso AC3 en vacío. El test ahora exige que fastlane lea todas las líneas (si no,
+  falla con «fastlane read N of M lines») y mantiene abierto el pty con `cat …; sleep 0.5`. Endurecido, no debilitado:
+  rojo de nuevo con 2.237.0 (3 de 3, vía `BUNDLE_GEMFILE` con el lock anterior en `/tmp`) y verde con 2.242.0 (6 de 6).
+- T9: `bundle update fastlane --conservative` → 2.242.0. Arrastra lo que pide su gemspec: faraday 1.10.6 → 2.16.0
+  (fuera `faraday_middleware` y los adaptadores 1.x), rubyzip 2.4.1 → 3.7.1, security 0.1.5 → 0.4.0,
+  terminal-table 3 → 4, y gemas nuevas `irb`, `rdoc`, `rbs`, `prism`, `erb`, `cgi`, `net-http`. `prism` trae
+  variantes nativas `arm64-darwin` y `x86_64-linux-gnu`. `bundle lock --add-platform x86_64-linux` añadido.
+- T10: con el lock anterior (2.237.0), `fastlane lanes` en `iosApp/` sale 1 en «Verifying fastlane version».
+- T8 → T11: `RELEASE_TAG=v4.2.0-rc1 APP_STORE_CONNECT_API_KEY_ID= … ios release_from_tag` fallaba por la clave
+  tras `setup_ci` (sin `CI`: «Not running on CI, skipping»; el llavero por defecto sigue siendo `login`). Ahora falla
+  por el tag y no llega a `setup_ci`.
+- T14, AC9 sin red: `RELEASE_TAG=v4.2.0 SUPPLY_JSON_KEY=<fichero que no es JSON> JAVA_HOME=/nonexistent … android
+  release_from_tag` sale 1 en `google_play_track_version_codes` («Invalid default value for json_key»); con el
+  `rescue` de antes habría seguido a `assembleRelease` con versionCode 1. `JAVA_HOME` roto era la red de seguridad
+  para que un fallo del lane no lanzara una compilación release.
+- T15: `RELEASE_APK` absoluto desde `__dir__` y borrado antes de compilar, para que un APK firmado de una compilación
+  anterior no tape uno sin firmar.
+- T16–T17: `Info.plist` no define `CFBundleVersion` ni `CFBundleShortVersionString` (`GENERATE_INFOPLIST_FILE`): los
+  dos salen de los build settings, así que `xcargs` llega. `get_ipa_info_plist_value` probado con un IPA de juguete
+  (`Payload/iosApp.app/Info.plist`): devuelve `4.2.0` y `50` como cadenas; el lane compara con `to_s`.
+- T18: `internal` y `beta` no miran `dry_run` y siguen subiendo. Cambios respecto a T3: sin `rescue`, APK
+  comprobado, versión por `xcargs` y verificada. `beta` ya no deja `project.pbxproj` modificado (antes
+  `increment_build_number` lo reescribía en cada subida local).
+
 ## Deuda de diseño
 
 ### 2026-12-10 — vista en define, fuera de este ticket
