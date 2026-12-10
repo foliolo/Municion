@@ -15,7 +15,7 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 ## Fase 2 — Refactor preparatorio (R1, R2; cada uno en su commit)
 - [x] T4 Inventario de solo lectura con `git grep` de las escrituras a RTDB en `fffab61` (3.3.0, sin tag `v3.3.0`) y tags 3.x anteriores; resultado en el journal; `settings/ads_removed` (3.x) recibe su `.write`; 1.x/2.x fuera de `db/` no (change 2026-12-10) → R1
 - [x] T5 `functions/test/rules/database.rules.test.ts` (lee `../database.rules.json`), verde con las reglas de hoy: propias en `db/{licencias,guias,compras,tiradas}/{k}`, `db/_meta/format_version` y `settings/ads_removed` booleano sí; ajenas no; leer lo ajeno no; `cupo` 0 no → AC12, R1
-- [ ] T6 `database.rules.json`: el `.write` de `users/$uid` baja a `db` con las validaciones intactas; T5 verde; tests nuevos: escritura propia fuera de `db` y rutas 1.x/2.x rechazadas; commit `refactor(rules)` → R1, AC12
+- [x] T6 `database.rules.json`: el `.write` de `users/$uid` baja a `db` con las validaciones intactas; T5 verde; tests nuevos: escritura propia fuera de `db` y rutas 1.x/2.x rechazadas; commit `refactor(rules)` → R1, AC12
 - [ ] T7 `platform/PlatformInfo.kt` (`PlatformInfo`, `DeviceInfo`, `AppPlatform`); `AndroidPlatformInfo(context)` en `androidMain` e `IosPlatformInfo` (`NSBundle`, `UIDevice`, `uname`, D6) en `iosMain`, cada uno en su `platformModule` → R2, AC3
 - [ ] T8 Fuera `Platform.kt` y sus dos actuals (sin llamadores: sin test de caracterización); verdes `:shared:compileAndroidMain` y `:shared:compileKotlinIosSimulatorArm64`; commit `refactor(platform)` → R2
 

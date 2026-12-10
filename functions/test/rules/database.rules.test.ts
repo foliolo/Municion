@@ -102,3 +102,25 @@ describe("sync under users/{uid}/db (regression for R1)", () => {
     await assertFails(anonymous.ref(userPath("db/licencias/k1")).set(syncRecord("k1")));
   });
 });
+
+describe("writes outside users/{uid}/db (R1)", () => {
+  it("sugerencias-y-valoracion AC12 the owner cannot write an unknown path outside db", async () => {
+    await assertFails(ownerDb().ref(userPath("notes")).set("hola"));
+    await assertFails(ownerDb().ref(`users/${OWNER}`).set({ db: {} }));
+  });
+
+  it("sugerencias-y-valoracion AC12 the owner cannot delete the whole user node", async () => {
+    await assertFails(ownerDb().ref(`users/${OWNER}`).remove());
+  });
+
+  it.each(["email", "pass", "settings/ads"])(
+    "sugerencias-y-valoracion AC12 the 1.x/2.x path %s is no longer accepted",
+    async (legacyPath) => {
+      await assertFails(ownerDb().ref(userPath(legacyPath)).set("legacy"));
+    },
+  );
+
+  it("sugerencias-y-valoracion AC12 the 3.x ads_removed flag must be a boolean", async () => {
+    await assertFails(ownerDb().ref(userPath("settings/ads_removed")).set("yes"));
+  });
+});

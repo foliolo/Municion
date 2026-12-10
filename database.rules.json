@@ -9,9 +9,10 @@
     "users": {
       "$uid": {
         ".read":  "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
 
         "db": {
+          ".write": "auth != null && auth.uid === $uid",
+
           "_meta": {
             "format_version": {
               ".validate": "newData.isNumber() && (data.exists() ? newData.val() >= data.val() : true)"
@@ -53,6 +54,13 @@
               "updatedAt": { ".validate": "newData.isNumber() || newData.val() == null" },
               "deleted":   { ".validate": "newData.isBoolean() || newData.val() === 0 || newData.val() === 1 || newData.val() == null" }
             }
+          }
+        },
+
+        "settings": {
+          "ads_removed": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
           }
         }
       }
