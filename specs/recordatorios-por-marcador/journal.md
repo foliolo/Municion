@@ -149,6 +149,54 @@ otro dispositivo, o el día que los avisos se sincronicen entre dispositivos.
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10
+
+Revisado sobre `4f65745`, con el diff `origin/fix/70-avisos-calendario-android...HEAD`. La base (PR #80) no se trata
+como alcance de este spec. Veredicto: convergido; no se añaden tareas.
+
+- Checks, con `gradle-signal.sh`, todos en verde:
+  - `:shared:ktlintCheck` y `:shared:compileAndroidMain`.
+  - `:shared:testAndroidHostTest --rerun`: 119 tests y 0 fallos. Este spec aporta 20: `ReminderMatchTest` 5,
+    `LicenseRemindersTest` 8 (los 15 previos siguen sin tocar), `CalendarReminderTest` 4 y `LicenciaFormStateTest` 3.
+  - `:shared:compileKotlinIosSimulatorArm64 --rerun`: compila. Hay 6 avisos previos, ninguno en ficheros de este diff.
+  - `:androidApp:assembleDebug`.
+  - `./scripts/sdd/spec-lint.sh recordatorios-por-marcador`: ok, sin avisos.
+- Trazabilidad (rutas bajo `shared/src/<source set>/kotlin/al/ahgitdevelopment/municion/`):
+  - AC1: `LicenseReminders.kt:63` (notas con marcador) y `:71` (borrado por marcador con las fechas de `previous` o de
+    la licencia borrada). Para una licencia recién creada, R2 lo cubre. Tests: `#89 AC1` (2).
+  - AC2: `matchesFor` pasa `legacyNotes = getDescripcionCalendario()` y no mira el título. Tests: `#89 AC2` (2).
+  - AC3: `LicenseReminders.kt:54`, sin cambios. Test: `#89 AC3`.
+  - AC4: `CalendarManager.kt:23`, `AndroidCalendarManager.kt:94-116` e `IosCalendarManager.kt:84`. Tests:
+    `ReminderMatchTest` (5) y `CalendarReminderTest` (3).
+  - AC5 y D7: `LicenseReminders.kt:102`. El test dorado `#89 AC5` fija `Licencia D: D-1\n[tuarmeria:s-1]`.
+  - AC6: test `#89 AC6`. Cubre el evento del usuario, las notas con texto extra y el prefijo `s-1` frente a `s-10`.
+  - AC7: `remindersFor` y `reminderDays` (`LicenseReminders.kt:78`). Test: `#89 AC7`.
+  - R1: el port borra por `ReminderMatch`, y el fake (`FakeCalendarManager.kt`) e iOS usan `matches`. Android lo
+    traduce en `reminderDeleteSelection`. R2: `LicenciaFormState.withSyncId`, más `LicenciaFormViewModel.kt:125`.
+- Selección de Android:
+  - El literal Kotlin `'\\'` da exactamente una barra en SQL (`ESCAPE '\'`). `escapeLike` escapa primero `\` y luego
+    `%` y `_`.
+  - Verificado con el `sqlite3` 3.54 del host (no es un dispositivo), con la misma selección y los mismos argumentos
+    sobre una tabla temporal. Encuentra el marcador en cualquier posición y las notas antiguas exactas. Deja fuera el
+    `s-10` de otra licencia, las notas antiguas con texto extra, el evento fuera de la ventana y las notas `NULL`.
+  - También encuentra `[TUARMERIA:S-1]`: `LIKE` no distingue mayúsculas ASCII. Está documentado, y los `syncId` son
+    hexadecimal en minúsculas (`SyncIdGenerator`), así que solo amplía a la misma licencia. El patrón escapado solo
+    encuentra el literal `[t%a_b\c]`.
+  - No hay consulta previa: solo `contentResolver.delete` (`AndroidCalendarManager.kt:65`), con `WRITE_CALENDAR`.
+    Contra el proveedor real sigue sin probar (T28).
+- R2 en `save()`: `withSyncId` (`:125`) va antes de `uploadPendingImage` (`:127`) y de `toLicencia` (`:128`). La foto
+  usa `_state.value.syncId` (`:164`), el repositorio lo conserva (`LicenciaRepository.kt:50`, `:68`) y los avisos
+  reciben esa misma `licencia` (`:141`). Al editar, `fromLicencia` conserva el `syncId` y `withSyncId` no lo cambia
+  (`LicenciaFormStateTest`). El orden dentro del ViewModel no tiene test (engram #605); se comprobó leyendo el código.
+  Si falla la subida y se reintenta, se reutiliza el mismo id.
+- #64: el aviso está en el KDoc de `Licencia.kt:101-105`. La rama `feature/64-textos-externalizados` (hoy solo tiene
+  documentos) vigila `getDescripcionCalendario` con su T36. Su `journal.md` aún dice que `deleteEvents` compara el
+  título, algo que deja de ser cierto con este cambio. Su converge debe comprobar T36 contra `ReminderMatch`.
+- Diseño: sin `shortcut:` ni `runBlocking`/`GlobalScope`. No hay tests debilitados: las únicas líneas de test
+  borradas son el contrato del fake, que se sustituye por `ReminderMatch`. R1 y R2 están hechos. No hay UI, strings
+  ni previews que añadir.
+- Sin ejecutar: T28 (dispositivo), por falta de aprobación. Sigue en `## Excepciones`.
+
 ## Excepciones
 
 ### 2026-12-10 — define
