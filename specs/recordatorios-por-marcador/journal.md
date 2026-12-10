@@ -1,0 +1,104 @@
+# Journal — Recordatorios identificados por un marcador estable
+
+Log de solo-añadir de esta feature. Nada aquí es normativo: lo son el spec, el plan y las tareas. Aquí
+vive todo lo que si no los inflaría, para que sigan siendo baratos de releer. Los agentes lo leen por
+secciones, nunca entero.
+
+Añade las entradas al final de su sección. Nunca reescribas ni borres una anterior: táchala si resultó
+ser incorrecta y di por qué.
+
+## Descubrimiento
+
+### 2026-12-10 — define
+
+Raíz: `shared/src/commonMain/kotlin/al/ahgitdevelopment/municion/`. Rama `fix/89-recordatorios-por-marcador`, apilada
+sobre `fix/70-avisos-calendario-android` (PR #80: fila `Reminders` + `HAS_ALARM` al insertar en Android).
+
+**Camino de los datos**
+
+- Alta y edición: `ui/forms/licencia/LicenciaFormViewModel.save()` (l. 95-151) → `LicenciaRepository.saveLicencia` o
+  `updateLicencia` → si va bien, `licenseReminders.schedule(licencia, previous = original)` y `original = licencia`.
+  `original` se carga en `initialize` desde Room (con `syncId`).
+- `LicenciaFormState.toLicencia()` (l. 42-60): `nombre = null` siempre, así que las notas de los avisos creados desde el
+  formulario son «Licencia Tipo N: NUM». `syncId` sale del estado.
+- `syncId` de una licencia nueva: en blanco en el estado salvo que haya foto (`uploadPendingImage`, l. 161-162, lo
+  genera y lo guarda en el estado). `LicenciaRepository.saveLicencia` (l. 43-59) lo genera con `ifBlank`, pero
+  devuelve `rowId` y el VM lo descarta (`.map { }`): los avisos de una licencia nueva no conocen su `syncId`. → R2.
+- Tras `FormUiState.Saved`, `LicenciaFormScreen` (l. 72-76) vuelve a la lista: no hay segundo guardado en la misma
+  sesión del formulario, así que fijar el `syncId` antes no cambia nada más.
+- Borrado: `ui/viewmodel/LicenciaViewModel.deleteLicencia` (l. 45-50) → `licenseReminders.cancel(licencia)` con la
+  licencia de la lista (de Room, con `syncId`). `sync_id` tiene índice único en `licencias`.
+- `domain/usecase/LicenseReminders.kt`: `remindersFor` arma dos `ReminderEvent` (09:00, día de caducidad y −30) con
+  `titles()` y `getDescripcionCalendario()`; `update` pide acceso solo si hay que insertar, borra y luego inserta;
+  `bestEffort` captura y registra en Crashlytics.
+- Títulos: `di/Modules.kt` l. 110-117 (`reminderTitles` con `getString`). `values/`: «Tu licencia caduca hoy», «Tu
+  licencia caduca dentro de un mes»; `values-en/`: «Your license expires today», «… in one month».
+- `Licencia.getDescripcionCalendario()` (l. 102): `"${nombre ?: "Licencia Tipo $tipo"}: $numLicencia"`, sin traducir.
+
+**Adaptadores**
+
+- Android `platform/AndroidCalendarManager.kt` l. 58-72: un `delete` con `DTSTART` en el día + `TITLE = ?` +
+  `DESCRIPTION = ?`. El comentario y engram #585 explican por qué no hay consulta (solo `WRITE_CALENDAR`).
+  `insertEvent` (l. 35-56) inserta en el calendario 1 y añade la fila de `Reminders` (#70, `reminderColumns`).
+- iOS `platform/IosCalendarManager.kt` l. 73-91: `predicateForEventsWithStartDate` del día, `eventsMatchingPredicate`,
+  filtro por `title` y `notes` (las `notes` de `EKEvent` son anulables), `removeEvent` sin mirar el error.
+- `commonTest/fakes/FakeCalendarManager.kt`: copia la regla (día, título, notas). Tercera copia de la regla.
+- Tests: `LicenseRemindersTest` (15 tests, ACs de `appstore-resubmission`; licencias con `syncId` en blanco).
+  `androidHostTest/platform/CalendarReminderTest.kt` prueba `reminderColumns`; las constantes de `CalendarContract` se
+  pueden usar en host test.
+
+**Reutilizable / consultado**
+
+- engram (municion y transversal): #585 (borrado por selección con `WRITE_CALENDAR`), #605 (repositorios no
+  instanciables en test). El resto son logs de build (#572-#577, #589).
+- Sin receta de kmp-recipes ni skill de android-skills para CalendarContract/EventKit; no cargadas (el agente no tiene
+  herramienta de skills).
+
+## Hallazgos
+
+### 2026-12-10 — enfoques descartados en define
+
+- `Events.CUSTOM_APP_URI`/`CUSTOM_APP_PACKAGE` (Android) como marcador oculto: escribible con `WRITE_CALENDAR`, pero
+  Google Calendar muestra un enlace para abrir la app con esa URI, que la app no maneja; e iOS no tiene equivalente
+  oculto (`EKEvent.URL` se ve en el detalle). Dos mecanismos frente a uno común en las notas.
+- `SYNC_DATA*` y `ExtendedProperties`: solo los escribe un sync adapter.
+- Guardar `eventIdentifier`/id del evento en Room: migración, se pierde al reinstalar y no sirve entre dispositivos.
+- Títulos de todos los idiomas para el borrado antiguo: `ResourceEnvironment` de Compose Resources no parece tener
+  constructor público (no verificado); D3 hace innecesarios los títulos al borrar.
+- Búsqueda sin fecha: EventKit acota `predicateForEventsWithStartDate:endDate:calendars:` a cuatro años por
+  predicado (guía archivada de Calendar Store de Apple y respuestas de Stack Overflow; la referencia actual no lo
+  dice). Android podría hacerlo con LIKE sin ventana, pero rompería el contrato común (D2).
+- `CalendarProvider2.delete` sobre `Events.CONTENT_URI` resuelve la selección con una consulta interna a la vista de
+  eventos, así que cualquier `WHERE` válido (incluido `LIKE … ESCAPE`) sirve. De memoria del código AOSP; no verificado
+  en esta sesión ni en dispositivo.
+
+## Deuda de diseño
+
+### 2026-12-10 — avisos con fechas que cambiaron fuera de este dispositivo
+
+Los avisos se buscan solo en los días de las fechas conocidas (D2). Si la caducidad cambia en otro dispositivo y llega
+por sync, los avisos de este dispositivo quedan en sus fechas antiguas y no se encuentran. Arreglo posible: buscar por
+marcador sin fecha (Android) y por ventanas de cuatro años (iOS). Disparador: quejas de avisos huérfanos tras editar en
+otro dispositivo, o el día que los avisos se sincronicen entre dispositivos.
+
+## Cambios tras la aprobación
+
+### <YYYY-MM-DD> — <qué cambió>
+
+<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+## Hallazgos de converge
+
+### <YYYY-MM-DD>
+
+<Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
+checks y qué huecos se añadieron a `tasks.md`.>
+
+## Excepciones
+
+### 2026-12-10 — define
+
+- Dispositivo no aprobado en este sprint: emulador Android con solo `WRITE_CALENDAR` y simulador iOS (crear una
+  licencia, cambiar el idioma del sistema, editar la caducidad y borrar). Lo desbloquea un sí explícito del usuario
+  para esa ejecución (skill `verify-on-device`).
+- `spec-lint.sh` no se pudo ejecutar en define (el agente no tenía shell); presupuestos contados a mano.
