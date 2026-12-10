@@ -4,6 +4,8 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.cd_delete
 import al.ahgitdevelopment.municion.resources.outline_social_leaderboard_24
+import al.ahgitdevelopment.municion.resources.tirada_score_percent
+import al.ahgitdevelopment.municion.resources.tirada_score_points
 import al.ahgitdevelopment.municion.ui.theme.LicenseExpired
 import al.ahgitdevelopment.municion.ui.theme.LicenseExpiring
 import al.ahgitdevelopment.municion.ui.theme.LicenseValid
@@ -155,7 +157,8 @@ fun TiradaItem(
 }
 
 /** IPSC scores are percentages; the rest are points. */
+@Composable
 private fun Tirada.scoreLabel(): String {
-    val suffix = if (modalidad == Tirada.MODALIDAD_IPSC) "%" else "pts"
-    return "$puntuacion $suffix"
+    val format = if (modalidad == Tirada.MODALIDAD_IPSC) Res.string.tirada_score_percent else Res.string.tirada_score_points
+    return stringResource(format, puntuacion)
 }

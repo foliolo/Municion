@@ -2,9 +2,11 @@ package al.ahgitdevelopment.municion.ui.licencias
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.license_expires_in_days
 import al.ahgitdevelopment.municion.resources.license_status_active
 import al.ahgitdevelopment.municion.resources.license_status_expired
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What a licence card says about its expiry. */
@@ -29,6 +31,6 @@ fun Licencia.status(): LicenciaStatus =
 fun LicenciaStatus.label(): String =
     when (this) {
         LicenciaStatus.Expired -> stringResource(Res.string.license_status_expired)
-        is LicenciaStatus.ExpiresIn -> "Caduca en $days días"
+        is LicenciaStatus.ExpiresIn -> pluralStringResource(Res.plurals.license_expires_in_days, days, days)
         LicenciaStatus.Active -> stringResource(Res.string.license_status_active)
     }

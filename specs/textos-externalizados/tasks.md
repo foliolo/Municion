@@ -42,9 +42,9 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T26 Cuatro VMs de formulario: `Saved` con `*_saved` o `*_updated`, imagen `error_image_upload`, validación `error_check_fields` → AC3, AC6
 - [x] T27 Etiquetas de los cuatro `*FormScreen` a recursos; «Máximo N» de `TiradaFormScreen` a `tirada_score_max` → AC1, AC4
 - [x] T28 `LoginViewModel` y `MigrationViewModel` con `credentialsError()` y `AuthError`; `LoginUiState.Error` y `MigrationUiState.Error` a `UiText`; fuera `mapError`; `MigrationScreen` a recursos → AC8, AC3, AC1
-- [ ] T29 `MunicionFAB` (`cd_add_*`), `ImagePickerField` (`label` sin valor por defecto; todos sus llamadores lo pasan) y `DatePickerField` (`action_ok`) → AC1
-- [ ] T30 `LicenciaItem` y `LicenciaSelectionDialog` (`license_type_fallback`, estado de T6), `CompraItem` (`compra_units_short`), `TiradaItem` (puntuación de T6) → AC1, AC5
-- [ ] T31 `AccountSettingsScreen`: `provider_google`/`provider_apple`; `// i18n-ignore` con motivo en `PRIVACY_POLICY_URL` → AC1
+- [x] T29 `MunicionFAB` (`cd_add_*`), `ImagePickerField` (`label` sin valor por defecto; todos sus llamadores lo pasan) y `DatePickerField` (`action_ok`) → AC1
+- [x] T30 `LicenciaItem` y `LicenciaSelectionDialog` (`license_type_fallback`, estado de T6), `CompraItem` (`compra_units_short`), `TiradaItem` (puntuación de T6) → AC1, AC5
+- [x] T31 `AccountSettingsScreen`: `provider_google`/`provider_apple`; `// i18n-ignore` con motivo en `PRIVACY_POLICY_URL` → AC1
 - [ ] T32 Literales que T12 aún marque, también en el código de PR-C; T12 verde → AC1
 - [ ] T33 `@Preview` en `MunicionTheme` (D8): los cuatro `*ListContent` con aviso de revisión, `DataQualityBanner` con 1 y con 3, `ImagePickerField` → AC5, AC4
 

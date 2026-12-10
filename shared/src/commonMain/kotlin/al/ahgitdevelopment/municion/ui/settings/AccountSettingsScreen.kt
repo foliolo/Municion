@@ -10,6 +10,8 @@ import al.ahgitdevelopment.municion.resources.cd_profile_photo
 import al.ahgitdevelopment.municion.resources.delete
 import al.ahgitdevelopment.municion.resources.ic_apple
 import al.ahgitdevelopment.municion.resources.ic_google
+import al.ahgitdevelopment.municion.resources.provider_apple
+import al.ahgitdevelopment.municion.resources.provider_google
 import al.ahgitdevelopment.municion.resources.remove_ads_description
 import al.ahgitdevelopment.municion.resources.remove_ads_title
 import al.ahgitdevelopment.municion.resources.settings_ads_removed_thanks
@@ -298,7 +300,7 @@ private fun SettingsScreenContent(
     }
 }
 
-private const val PRIVACY_POLICY_URL = "https://foliolo.github.io/Municion/privacy_policy"
+private const val PRIVACY_POLICY_URL = "https://foliolo.github.io/Municion/privacy_policy" // i18n-ignore: URL
 
 @Composable
 private fun ProfileHeader(
@@ -382,8 +384,8 @@ private fun ProviderChip(provider: AuthProvider) {
             Text(
                 text =
                     when (provider) {
-                        AuthProvider.GOOGLE -> "Google"
-                        AuthProvider.APPLE -> "Apple"
+                        AuthProvider.GOOGLE -> stringResource(Res.string.provider_google)
+                        AuthProvider.APPLE -> stringResource(Res.string.provider_apple)
                         AuthProvider.EMAIL -> stringResource(Res.string.settings_provider_email)
                         AuthProvider.ANONYMOUS -> stringResource(Res.string.settings_provider_anonymous)
                     },

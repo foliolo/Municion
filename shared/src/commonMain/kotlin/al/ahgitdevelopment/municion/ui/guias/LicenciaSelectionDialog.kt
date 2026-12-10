@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.cancelar
 import al.ahgitdevelopment.municion.resources.dialog_no_licenses_available
 import al.ahgitdevelopment.municion.resources.dialog_select_license
+import al.ahgitdevelopment.municion.resources.license_type_fallback
 import al.ahgitdevelopment.municion.resources.tipo_licencias
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,9 +41,8 @@ fun LicenciaSelectionDialog(
             } else {
                 LazyColumn {
                     items(licencias) { licencia ->
-                        val nombre =
-                            licencia.nombre?.takeIf { it.isNotBlank() }
-                                ?: tipos.getOrElse(licencia.tipo) { "Licencia Tipo ${licencia.tipo}" }
+                        val tipoFallback = stringResource(Res.string.license_type_fallback, licencia.tipo)
+                        val nombre = licencia.nombre?.takeIf { it.isNotBlank() } ?: tipos.getOrElse(licencia.tipo) { tipoFallback }
                         Text(
                             text = nombre,
                             modifier =

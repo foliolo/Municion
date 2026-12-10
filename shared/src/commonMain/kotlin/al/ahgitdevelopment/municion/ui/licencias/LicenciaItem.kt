@@ -4,6 +4,8 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.cd_delete
 import al.ahgitdevelopment.municion.resources.content_description_license_image
+import al.ahgitdevelopment.municion.resources.licencia_caduca
+import al.ahgitdevelopment.municion.resources.license_type_fallback
 import al.ahgitdevelopment.municion.resources.tipo_licencias
 import al.ahgitdevelopment.municion.ui.theme.LicenseExpired
 import al.ahgitdevelopment.municion.ui.theme.LicenseExpiring
@@ -73,9 +75,8 @@ fun LicenciaItem(
             LicenciaStatus.Active -> LicenseValid
         }
     val tipos = stringArrayResource(Res.array.tipo_licencias)
-    val nombre =
-        licencia.nombre?.takeIf { it.isNotBlank() }
-            ?: tipos.getOrElse(licencia.tipo) { "Licencia Tipo ${licencia.tipo}" }
+    val tipoFallback = stringResource(Res.string.license_type_fallback, licencia.tipo)
+    val nombre = licencia.nombre?.takeIf { it.isNotBlank() } ?: tipos.getOrElse(licencia.tipo) { tipoFallback }
 
     SwipeToDismissBox(
         state = dismissState,
@@ -155,7 +156,7 @@ fun LicenciaItem(
                     ) {
                         Text(status.label(), style = MaterialTheme.typography.labelMedium, color = statusColor)
                         Text(
-                            "Caduca: ${licencia.fechaCaducidad}",
+                            stringResource(Res.string.licencia_caduca, licencia.fechaCaducidad),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                         )
