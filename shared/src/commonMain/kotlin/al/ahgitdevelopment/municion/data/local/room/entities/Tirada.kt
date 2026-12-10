@@ -83,13 +83,6 @@ data class Tirada(
 
     fun tieneLocalizacion(): Boolean = !localizacion.isNullOrBlank()
 
-    fun descripcionCompleta(): String {
-        val parts = mutableListOf(descripcion)
-        if (tieneLocalizacion()) parts.add("en $localizacion")
-        if (tienePuntuacion()) parts.add(formatPuntuacion())
-        return parts.joinToString(" ")
-    }
-
     companion object {
         const val MODALIDAD_PRECISION = "Precisión"
         const val MODALIDAD_IPSC = "IPSC"

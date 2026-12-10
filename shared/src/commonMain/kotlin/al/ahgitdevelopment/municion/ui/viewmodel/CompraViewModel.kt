@@ -2,10 +2,8 @@ package al.ahgitdevelopment.municion.ui.viewmodel
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.data.repository.CompraRepository
-import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteCompraOutcome
 import al.ahgitdevelopment.municion.domain.usecase.DeleteCompraUseCase
-import al.ahgitdevelopment.municion.domain.usecase.UpdateCompraUseCase
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
 import al.ahgitdevelopment.municion.resources.Res
@@ -22,8 +20,6 @@ import org.jetbrains.compose.resources.StringResource
 
 class CompraViewModel(
     private val compraRepository: CompraRepository,
-    private val createCompraUseCase: CreateCompraUseCase,
-    private val updateCompraUseCase: UpdateCompraUseCase,
     private val deleteCompraUseCase: DeleteCompraUseCase,
     private val currentUserId: CurrentUserIdProvider,
     private val crashReporter: CrashReporter,
@@ -44,19 +40,6 @@ class CompraViewModel(
     private val _deleteNotice = MutableStateFlow<StringResource?>(null)
     val deleteNotice: StateFlow<StringResource?> = _deleteNotice.asStateFlow()
 
-    fun createCompra(compra: Compra) =
-        run("Compra creada") {
-            createCompraUseCase(compra, currentUserId.currentUserId()).getOrThrow()
-        }
-
-    /** [oldCompra] is needed to compute the quota adjustment across store/range transitions. */
-    fun updateCompra(
-        oldCompra: Compra,
-        newCompra: Compra,
-    ) = run("Compra actualizada") {
-        updateCompraUseCase(oldCompra, newCompra, currentUserId.currentUserId()).getOrThrow()
-    }
-
     fun deleteCompra(compra: Compra) =
         launchOperation {
             // StateFlow drops equal values: clear the previous notice so deleting a second purchase
@@ -73,14 +56,6 @@ class CompraViewModel(
 
     fun consumeDeleteNotice() {
         _deleteNotice.value = null
-    }
-
-    private fun run(
-        successMessage: String,
-        block: suspend () -> Unit,
-    ) = launchOperation {
-        block()
-        EntityUiState.Success(successMessage)
     }
 
     private fun launchOperation(block: suspend () -> EntityUiState) {

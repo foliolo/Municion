@@ -32,16 +32,6 @@ class LicenciaViewModel(
     private val _uiState = MutableStateFlow<EntityUiState>(EntityUiState.Idle)
     val uiState: StateFlow<EntityUiState> = _uiState.asStateFlow()
 
-    fun saveLicencia(licencia: Licencia) =
-        run("Licencia guardada") {
-            licenciaRepository.saveLicencia(licencia, currentUserId.currentUserId()).getOrThrow()
-        }
-
-    fun updateLicencia(licencia: Licencia) =
-        run("Licencia actualizada") {
-            licenciaRepository.updateLicencia(licencia, currentUserId.currentUserId()).getOrThrow()
-        }
-
     fun deleteLicencia(licencia: Licencia) =
         run("Licencia eliminada") {
             licenciaRepository.deleteLicencia(licencia, currentUserId.currentUserId()).getOrThrow()

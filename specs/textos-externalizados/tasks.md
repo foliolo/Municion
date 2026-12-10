@@ -13,7 +13,7 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 - [x] T3 Spike en las fuentes de CMP 1.12.2: firma de `pluralStringResource(res, quantity, *args)` y `getPluralString`, si `%1$d` exige pasar otra vez la cantidad y si el `many` del español cae a `other`; confirma o ajusta D4 en `journal.md` → AC5
 
 ## Fase 2 — Refactor preparatorio (commit propio por R#) · check: `:shared:compileAndroidMain` y los tests de la fase
-- [ ] T4 Borrar `save*/update*/create*` de los cuatro VMs de lista, los dos casos de uso de `CompraViewModel` y `Tirada.descripcionCompleta`, tras confirmar que no tienen llamadores → R1
+- [x] T4 Borrar `save*/update*/create*` de los cuatro VMs de lista, los dos casos de uso de `CompraViewModel` y `Tirada.descripcionCompleta`, tras confirmar que no tienen llamadores → R1
 - [ ] T5 `commonTest/ui/licencias/LicenciaStatusTest`: caducada, caduca en N días y activa, con los umbrales de hoy de `Licencia.estadoDescripcion` (rojo) → R3, AC5
 - [ ] T6 Estado de licencia y puntuación de tirada salen de `Licencia.kt` y `Tirada.kt` a `ui/licencias/` y `ui/tiradas/`; T5 verde → R3
 - [ ] T7 `InsufficientQuotaException(requested, available)` y `GuiaNotFoundException` en `domain/usecase/`, hijas de las de hoy; `CompraUseCasesTest` verde sin cambios → R3, AC7

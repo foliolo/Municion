@@ -30,16 +30,6 @@ class TiradaViewModel(
     private val _uiState = MutableStateFlow<EntityUiState>(EntityUiState.Idle)
     val uiState: StateFlow<EntityUiState> = _uiState.asStateFlow()
 
-    fun saveTirada(tirada: Tirada) =
-        run("Tirada guardada") {
-            tiradaRepository.saveTirada(tirada, currentUserId.currentUserId()).getOrThrow()
-        }
-
-    fun updateTirada(tirada: Tirada) =
-        run("Tirada actualizada") {
-            tiradaRepository.updateTirada(tirada, currentUserId.currentUserId()).getOrThrow()
-        }
-
     fun deleteTirada(tirada: Tirada) =
         run("Tirada eliminada") {
             tiradaRepository.deleteTirada(tirada, currentUserId.currentUserId()).getOrThrow()

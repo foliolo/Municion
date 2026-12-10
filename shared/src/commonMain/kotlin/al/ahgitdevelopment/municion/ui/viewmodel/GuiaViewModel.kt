@@ -42,16 +42,6 @@ class GuiaViewModel(
     private val _uiState = MutableStateFlow<EntityUiState>(EntityUiState.Idle)
     val uiState: StateFlow<EntityUiState> = _uiState.asStateFlow()
 
-    fun saveGuia(guia: Guia) =
-        run("Guía guardada") {
-            guiaRepository.saveGuia(guia, currentUserId.currentUserId()).getOrThrow()
-        }
-
-    fun updateGuia(guia: Guia) =
-        run("Guía actualizada") {
-            guiaRepository.updateGuia(guia, currentUserId.currentUserId()).getOrThrow()
-        }
-
     fun deleteGuia(guia: Guia) =
         run("Guía eliminada") {
             guiaRepository.deleteGuia(guia, currentUserId.currentUserId()).getOrThrow()
