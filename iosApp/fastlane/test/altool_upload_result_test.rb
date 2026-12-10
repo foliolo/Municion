@@ -3,7 +3,7 @@
 #   bundle exec ruby iosApp/fastlane/test/altool_upload_result_test.rb
 #
 # Plain assertions and exit code: minitest is not in Gemfile.lock. The output is fed through a real
-# `cat` command because AltoolTransporterExecutor only parses what a spawned process prints.
+# command because AltoolTransporterExecutor only parses what a spawned process prints.
 require "fastlane/version"
 require "fastlane_core"
 require "shellwords"
@@ -29,11 +29,22 @@ REJECTED_UPLOAD = <<~OUTPUT.freeze
   UPLOAD FAILED with 1 error
 OUTPUT
 
+# Runs the executor on `altool_output`; returns whether it counted as a successful upload.
+# Raises if fastlane did not read every line: on macOS a command that exits at once can lose its
+# pty output (fastlane#21792), and an empty read would look like a success. The sleep keeps the
+# pty open until it has been read.
 def upload_succeeded?(altool_output)
   Tempfile.create(["altool", ".log"]) do |file|
     file.write(altool_output)
     file.flush
-    FastlaneCore::AltoolTransporterExecutor.new.execute("cat #{file.path.shellescape}", true)
+    read = []
+    succeeded = FastlaneCore::AltoolTransporterExecutor.new.execute(
+      "cat #{file.path.shellescape}; sleep 0.5", true
+    ) { |lines| read = lines.to_a }
+    expected = altool_output.lines.size
+    raise "fastlane read #{read.size} of #{expected} lines" unless read.size == expected
+
+    succeeded
   end
 end
 
@@ -44,7 +55,12 @@ cases = {
     -> { !upload_succeeded?(REJECTED_UPLOAD) },
 }
 
-failures = cases.reject { |_name, check| check.call }.keys
+failures = cases.reject do |name, check|
+  check.call
+rescue StandardError => e
+  warn "#{name}: #{e.message}"
+  false
+end.keys
 
 puts "fastlane #{Fastlane::VERSION}"
 cases.each_key { |name| puts "#{failures.include?(name) ? "FAIL" : "PASS"}: #{name}" }
