@@ -119,6 +119,16 @@ lo registre aquí.
 Las `XListContent` de las cuatro listas no tienen preview y necesitarían entidades (`Licencia`, `Guia`, `Compra`,
 `Tirada`) de ejemplo. Queda fuera de este PR (D8).
 
+### 2026-12-10 — Spike de API (T1): sin fallback
+
+Fichero temporal en `commonMain` con `navOptions { popUpTo(r) { saveState = true }; launchSingleTop = true;
+restoreState = true }` (`r: Route = Licencias`) y `destination.hasRoute(k)` con `k: KClass<out Route>`, y un test
+temporal en `commonTest`. Verdes `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y
+`:shared:testAndroidHostTest`: `popUpToRouteObject == Licencias`, `shouldPopUpToSaveState()`, `shouldRestoreState()`,
+`shouldLaunchSingleTop()` verdaderos e `isPopUpToInclusive()` falso. `navOptions {}` se construye en el host Android
+sin stubs, y `hasRoute` acepta la `KClass` proyectada `out` (tipo capturado) en Android e iOS. No hace falta
+`NavOptions.Builder().setPopUpTo(…)` ni `change`. Ficheros borrados.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — `MainViewModel` sin costura de test

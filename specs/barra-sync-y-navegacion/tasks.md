@@ -1,13 +1,13 @@
 # Tareas — Barra de sincronización y navegación por rutas tipadas
 
 - Spec: `specs/barra-sync-y-navegacion/spec.md` · Plan: `specs/barra-sync-y-navegacion/plan.md` · Log: `specs/barra-sync-y-navegacion/journal.md`
-- Estado: `aprobado` (gate de tasks preaprobado por el owner el 2026-12-10; aprobación transmitida por el orquestador)
+- Estado: `en-curso` (gate de tasks preaprobado por el owner el 2026-12-10; aprobación transmitida por el orquestador)
 
 Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevelopment/municion/`. Tests nuevos con
 `barra-sync-y-navegacion AC#` en el nombre (D7). Gradle siempre con `./scripts/sdd/gradle-signal.sh`.
 
 ## Fase 1 — Preparación
-- [ ] T1 Spike de API: fichero temporal con `navOptions { popUpTo(r) { saveState = true }; launchSingleTop = true; restoreState = true }` (`r` tipado `Route`) y `hasRoute` con una `KClass` de varianza `out`; test temporal que lo construye y lee `popUpToRouteObject` y los `should…`; verdes `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:shared:testAndroidHostTest`; se borran; resultado o fallback `NavOptions.Builder().setPopUpTo(…)` en `journal.md`; si falla `hasRoute`, `change`
+- [x] T1 Spike de API: fichero temporal con `navOptions { popUpTo(r) { saveState = true }; launchSingleTop = true; restoreState = true }` (`r` tipado `Route`) y `hasRoute` con una `KClass` de varianza `out`; test temporal que lo construye y lee `popUpToRouteObject` y los `should…`; verdes `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:shared:testAndroidHostTest`; se borran; resultado o fallback `NavOptions.Builder().setPopUpTo(…)` en `journal.md`; si falla `hasRoute`, `change`
 
 ## Fase 2 — Refactor preparatorio R1 (commit propio; `ScreenChromeTest` está verde hoy)
 - [ ] T2 `ui/main/ScreenChromeTest`: los `AC10` pasan a clases (`LicenciaForm::class` por el texto); mismos nombres y aserciones → R1, AC14
