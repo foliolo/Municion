@@ -14,12 +14,12 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 - [x] T3 Borrar lo listado en R2 (incluido `getGuiaByNumero`, DAO y repo) tras confirmar cero llamadores; `:shared:compileAndroidMain` y tests verdes; commit propio → R2
 
 ## Fase 3 — Tests (rojo)
-- [ ] T4 `domain/usecase/AnnualQuotaTest`: `quotaPeriodOf` incluye 1 ene y 31 dic y excluye el 31 dic anterior; con `today` 15/01/2027, las compras de 2026 dan 0 → AC1, AC2
-- [ ] T5 `AnnualQuotaTest`: `unitsCounted` da 0 con fecha de otro año, fecha inválida (D8), campo de tiro o compra borrada → AC1, AC8, AC15
-- [ ] T6 `AnnualQuotaTest`: misma guía con distinto espejo y mismo ajuste da el mismo efectivo; `resolveAll` agrupa con `CompraGuiaLink` → AC3
-- [ ] T7 `AnnualQuotaTest`: heredada de 600 con 300 de 2025 y 400 de 2026 da 600 en 2026; en 2027, solo compras de 2027 (D4) → AC4
-- [ ] T8 `AnnualQuotaTest`: un ajuste de 2026 cuenta en 2026 y no en 2027 → AC5
-- [ ] T9 `AnnualQuotaTest`: `refreshedRow` escribe espejo = efectivo y el ajuste resuelto; null si nada cambia → AC9, AC15
+- [x] T4 `domain/usecase/AnnualQuotaTest`: `quotaPeriodOf` incluye 1 ene y 31 dic y excluye el 31 dic anterior; con `today` 15/01/2027, las compras de 2026 dan 0 → AC1, AC2
+- [x] T5 `AnnualQuotaTest`: `unitsCounted` da 0 con fecha de otro año, fecha inválida (D8), campo de tiro o compra borrada → AC1, AC8, AC15
+- [x] T6 `AnnualQuotaTest`: misma guía con distinto espejo y mismo ajuste da el mismo efectivo; `resolveAll` agrupa con `CompraGuiaLink` → AC3
+- [x] T7 `AnnualQuotaTest`: heredada de 600 con 300 de 2025 y 400 de 2026 da 600 en 2026; en 2027, solo compras de 2027 (D4) → AC4
+- [x] T8 `AnnualQuotaTest`: un ajuste de 2026 cuenta en 2026 y no en 2027 → AC5
+- [x] T9 `AnnualQuotaTest`: `refreshedRow` escribe espejo = efectivo y el ajuste resuelto; null si nada cambia → AC9, AC15
 - [ ] T10 `fakes/FakeGuiaQuota.kt` al puerto nuevo: resuelve con `AnnualQuota` sobre `FakeCompraStore` y `today` 10/12/2026; asserts de `CompraUseCasesTest` intactos → AC14, AC15, AC16
 - [ ] T11 `CompraUseCasesTest`: con ajuste fijado, una compra de tienda de 2026 sube el gastado esas unidades → AC6
 - [ ] T12 `CompraUseCasesTest`: crear o editar una compra de tienda de 2025 por encima del disponible la guarda sin cambiar el gastado → AC8
@@ -36,7 +36,7 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 ## Fase 4 — Implementación (verde, luego refactor)
 - [x] T22 `data/local/room/entities/Guia.kt`: `ajusteGastado` (`ajuste_gastado`, `defaultValue = "0"`) y `ajusteAnio` (`ajuste_anio`); KDoc de `gastado` como espejo → AC4, AC5
 - [x] T23 `data/local/room/MunicionDatabase.kt`: versión 34, `internal MIGRATION_33_34` en `MUNICION_MIGRATIONS`; commitear el `34.json` de KSP; T19 verde → AC4
-- [ ] T24 `domain/usecase/AnnualQuota.kt` con las funciones del plan y `LEGACY_GASTADO_DATE`; T4–T9 verdes → AC1, AC2, AC3, AC4, AC5, AC8, AC9, AC15
+- [x] T24 `domain/usecase/AnnualQuota.kt` con las funciones del plan y `LEGACY_GASTADO_DATE`; T4–T9 verdes → AC1, AC2, AC3, AC4, AC5, AC8, AC9, AC15
 - [ ] T25 `GuiaRepository` recibe `CompraDao`; `guias` (con `combine`), `guiaBySyncId` y `getGuiaById` devuelven la guía resuelta con `today()` → AC1, AC2, AC3
 - [ ] T26 Puerto `GuiaQuota`: `refreshGastado(guia, userId)` sustituye a `adjustGastado`, más `currentPeriod()`; `GuiaRepository` escribe `refreshedRow` con `updatedAt` nuevo y lo encola → AC3, AC9
 - [ ] T27 `Create/Update/DeleteCompraUseCase`: primero la compra, luego `refreshGastado` con la guía resuelta antes (D6); una sola comprobación por `diff`; T10–T13 verdes → AC6, AC8, AC14, AC15, AC16
