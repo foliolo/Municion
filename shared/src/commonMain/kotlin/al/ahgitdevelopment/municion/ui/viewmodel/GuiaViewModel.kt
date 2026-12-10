@@ -6,6 +6,10 @@ import al.ahgitdevelopment.municion.data.repository.GuiaRepository
 import al.ahgitdevelopment.municion.data.repository.LicenciaRepository
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_delete
+import al.ahgitdevelopment.municion.resources.guia_deleted
+import al.ahgitdevelopment.municion.ui.UiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Image upload (Firebase Storage) is wired in phase 7 once the multiplatform image pipeline
@@ -43,7 +48,7 @@ class GuiaViewModel(
     val uiState: StateFlow<EntityUiState> = _uiState.asStateFlow()
 
     fun deleteGuia(guia: Guia) =
-        run("Guía eliminada") {
+        run(Res.string.guia_deleted) {
             guiaRepository.deleteGuia(guia, currentUserId.currentUserId()).getOrThrow()
         }
 
@@ -52,7 +57,7 @@ class GuiaViewModel(
     }
 
     private fun run(
-        successMessage: String,
+        successMessage: StringResource,
         block: suspend () -> Unit,
     ) {
         viewModelScope.launch {
@@ -60,10 +65,10 @@ class GuiaViewModel(
             _uiState.value =
                 try {
                     block()
-                    EntityUiState.Success(successMessage)
+                    EntityUiState.Success(UiText(successMessage))
                 } catch (e: Exception) {
                     crashReporter.recordException(e)
-                    EntityUiState.Error(e.message ?: "Error desconocido")
+                    EntityUiState.Error(UiText(Res.string.error_delete))
                 }
         }
     }

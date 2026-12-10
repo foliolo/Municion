@@ -7,7 +7,10 @@ import al.ahgitdevelopment.municion.domain.usecase.DeleteCompraUseCase
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.compra_deleted
+import al.ahgitdevelopment.municion.resources.error_delete
 import al.ahgitdevelopment.municion.resources.purchase_deleted_quota_unchanged
+import al.ahgitdevelopment.municion.ui.UiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,7 +50,7 @@ class CompraViewModel(
             _deleteNotice.value = null
             val notice = deleteCompraUseCase(compra, currentUserId.currentUserId()).getOrThrow().notice()
             _deleteNotice.value = notice
-            if (notice == null) EntityUiState.Success("Compra eliminada") else EntityUiState.Idle
+            if (notice == null) EntityUiState.Success(UiText(Res.string.compra_deleted)) else EntityUiState.Idle
         }
 
     fun resetUiState() {
@@ -66,7 +69,7 @@ class CompraViewModel(
                     block()
                 } catch (e: Exception) {
                     crashReporter.recordException(e)
-                    EntityUiState.Error(e.message ?: "Error desconocido")
+                    EntityUiState.Error(UiText(Res.string.error_delete))
                 }
         }
     }

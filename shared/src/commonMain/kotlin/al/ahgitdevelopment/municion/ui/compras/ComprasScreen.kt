@@ -56,11 +56,11 @@ fun ComprasContent(
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is EntityUiState.Success -> {
-                snackbarHostState.showSnackbar(s.message)
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetUiState()
             }
             is EntityUiState.Error -> {
-                snackbarHostState.showSnackbar("Error: ${s.message}")
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetUiState()
             }
             else -> Unit
