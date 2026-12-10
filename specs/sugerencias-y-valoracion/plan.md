@@ -42,7 +42,8 @@ Ajustes (`ui/settings/AccountSettingsScreen.kt`):
   lance `IllegalArgumentException`, como `onPrivacyPolicy` (178-184). `AccountSettingsViewModel` recibe `PlatformInfo`.
 
 Reglas (`database.rules.json`, R1, D3):
-- `users/$uid` conserva `.read`; su `.write` baja a `db`, con las validaciones de hoy intactas.
+- `users/$uid` conserva `.read`; su `.write` baja a `db`, con las validaciones de hoy intactas, y a
+  `settings/ads_removed` (3.x, `isBoolean()`); las rutas de 1.x/2.x fuera de `db/` dejan de aceptarse (change 2026-12-10).
 - `feedback/$id`: `.write` solo crear (`!data.exists() && newData.exists()`); `.validate` exige campos obligatorios,
   tipos y longitudes, `createdAt === now`, `lastAt === now` en `newData` y `$other: false`; `.indexOn` en `createdAt`.
 - `feedbackMeta/lastAt`: `.write` con `newData.exists()`; `.validate` `=== now` y anterior ausente o `< now - 60000`.
@@ -78,8 +79,8 @@ Documentos: ADR 0005 «Canal de sugerencias y envío de correo» (D1, D2, D3, R1
   - C — A ahora, B como deuda.
 - Recomendación: B, porque AC7 es imposible sin R1 y R2 solo sustituye código muerto.
 - Refactors aprobados:
-  - R1 Reglas por rama: el `.write` de `users/$uid` baja a `users/$uid/db`; `feedback` y `feedbackMeta/lastAt` con reglas
-    propias. Las escrituras de sync no cambian (AC12; tests de regresión en el emulador antes de tocar nada).
+  - R1 Reglas por rama: el `.write` de `users/$uid` baja a `users/$uid/db` y `settings/ads_removed`; `feedback` y
+    `feedbackMeta/lastAt` con reglas propias. Las escrituras de sync no cambian (AC12; tests de regresión en el emulador antes de tocar nada).
   - R2 El port `PlatformInfo` sustituye a la plantilla `Platform.kt` y sus dos actuals.
 - Deuda (C): `FormUiState` con texto literal (#64); cuatro sitios por cada ruta de formulario nueva (journal).
 

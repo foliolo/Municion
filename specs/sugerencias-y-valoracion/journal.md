@@ -216,6 +216,16 @@ objeto.
 
 <Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
 
+### 2026-12-10 — R1 conserva `settings/ads_removed` (gate de T4)
+
+- Qué: decisión del propietario (transmitida por el orquestador) tras el inventario de T4. Opción A:
+  `users/$uid/settings/ads_removed` recibe un `.write` propio de dueño con `.validate` `newData.isBoolean()`; como hoy,
+  el borrado sigue permitido (`.validate` no se evalúa al borrar). Las rutas de 1.x/2.x fuera de `db/` dejan de
+  aceptarse con R1.
+- Por qué: 3.2.1–3.3.0 escriben ese indicador tras la compra y lo leen al sincronizar; 1.x/2.x no se siguen soportando.
+- Documentos: plan (Reglas y R1), tasks (T4, T5, T6). T5 cubre `ads_removed` con las reglas de hoy; T6 añade un test que
+  rechaza las rutas de 1.x/2.x. No es un cambio material: el spec no se mueve.
+
 ## Hallazgos de converge
 
 ### <YYYY-MM-DD>
