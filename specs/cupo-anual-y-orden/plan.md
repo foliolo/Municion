@@ -65,7 +65,7 @@ Orden (#63):
   - R1 Orden por fecha genérico en `util/`; `List<Tirada>.newestFirst()` delega. Mismo comportamiento (`TiradaOrderTest`).
   - R2 Borrar lo que no tiene llamadores y lee el contador u ordena texto: `Guia.porcentajeUsado`, `cupoAgotado`,
     `tieneCupoSuficiente`, `consumirCupo`, `liberarCupo`; `GuiaDao.getGuiasConCupo*`, `resetAllGastado`; `getAllGuias`,
-    `getGuiasByTipoLicencia*`, `getLicenciasByTipo*` (DAO y repo); `CompraDao.getComprasByGuiaSyncId`.
+    `getGuiaByNumero`, `getGuiasByTipoLicencia*`, `getLicenciasByTipo*` (DAO y repo); `CompraDao.getComprasByGuiaSyncId`.
 
 ## Decisiones
 

@@ -1,7 +1,7 @@
 # Tareas — Cupo anual por año natural y orden por fecha
 
 - Spec: `specs/cupo-anual-y-orden/spec.md` · Plan: `specs/cupo-anual-y-orden/plan.md` · Log: `specs/cupo-anual-y-orden/journal.md`
-- Estado: `aprobado` (gates de define y tasks preaprobados por el owner el 2026-12-10)
+- Estado: `en-curso` (gates de define y tasks preaprobados por el owner el 2026-12-10)
 
 Tests primero, con `cupo-anual-y-orden AC#` en el nombre, en `commonTest` salvo T18–T19 (`androidHostTest`). Gradle
 siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelopment/municion/` en `shared/src/`.
@@ -11,7 +11,7 @@ siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelop
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
 - [ ] T2 `util/DateOrder.kt` con `newestFirst(date, id)` y `earliestFirst(date, id)`, fecha nula al final; `List<Tirada>.newestFirst()` delega; `TiradaOrderTest` verde sin tocarlo; commit propio → R1, AC17
-- [ ] T3 Borrar lo listado en R2 tras confirmar cero llamadores; `:shared:compileAndroidMain` y tests verdes; commit propio → R2
+- [ ] T3 Borrar lo listado en R2 (incluido `getGuiaByNumero`, DAO y repo) tras confirmar cero llamadores; `:shared:compileAndroidMain` y tests verdes; commit propio → R2
 
 ## Fase 3 — Tests (rojo)
 - [ ] T4 `domain/usecase/AnnualQuotaTest`: `quotaPeriodOf` incluye 1 ene y 31 dic y excluye el 31 dic anterior; con `today` 15/01/2027, las compras de 2026 dan 0 → AC1, AC2

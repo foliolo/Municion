@@ -196,6 +196,13 @@ formularios.
 
 ## Cambios tras la aprobación
 
+### 2026-12-10 — R2 incluye `getGuiaByNumero` (no material)
+
+Respuesta del owner a la pregunta del gate de `tasks` («tasks: lectura de guía sin resolver fuera de R2»): sí.
+`GuiaRepository.getGuiaByNumero` y `GuiaDao.getGuiaByNumero` no tienen llamadores y devuelven el contador sin
+resolver, así que se borran en R2. Actualizados: `plan.md` (lista de R2) y `tasks.md` (T3). No cambia ningún `AC#`.
+El owner pide además, si es viable, un test propio para T25 y tests finos que citen `AC16`/`AC17` de este spec.
+
 ### <YYYY-MM-DD> — <qué cambió>
 
 <Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
