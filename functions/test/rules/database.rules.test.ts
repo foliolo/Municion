@@ -6,6 +6,8 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
+import firebase from "firebase/compat/app";
+import "firebase/compat/database";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
 // Runs only against the Database emulator, under the demo project:
@@ -122,5 +124,145 @@ describe("writes outside users/{uid}/db (R1)", () => {
 
   it("sugerencias-y-valoracion AC12 the 3.x ads_removed flag must be a boolean", async () => {
     await assertFails(ownerDb().ref(userPath("settings/ads_removed")).set("yes"));
+  });
+});
+
+// ----- Feedback (sugerencias-y-valoracion) -----
+
+const serverTimestamp = () => firebase.database.ServerValue.TIMESTAMP;
+
+const technicalFields = {
+  platform: "android",
+  appVersion: "4.2.0",
+  appBuild: "48",
+  osVersion: "15",
+  deviceModel: "Google Pixel 8",
+};
+
+/** The multi-path update the app sends to `users/{uid}`: the message and the throttle stamp together. */
+function feedbackUpdate(
+  key: string,
+  fields: Record<string, unknown> = {},
+  options: { technical?: boolean; lastAt?: unknown } = {},
+): Record<string, unknown> {
+  const message: Record<string, unknown> = {
+    type: "suggestion",
+    message: "Me gustaría exportar las compras a CSV",
+    createdAt: serverTimestamp(),
+    locale: "es-ES",
+    ...(options.technical === false ? {} : technicalFields),
+    ...fields,
+  };
+  const update: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(message)) {
+    if (value !== undefined) update[`feedback/${key}/${name}`] = value;
+  }
+  if (options.lastAt !== undefined) update["feedbackMeta/lastAt"] = options.lastAt;
+  else update["feedbackMeta/lastAt"] = serverTimestamp();
+  return update;
+}
+
+const sendAs = (db: ReturnType<typeof ownerDb>, update: Record<string, unknown>) =>
+  db.ref(`users/${OWNER}`).update(update);
+
+async function seed(path: string, value: unknown) {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await context.database().ref(userPath(path)).set(value);
+  });
+}
+
+describe("sending feedback", () => {
+  it("sugerencias-y-valoracion AC4 AC3 the owner sends a message with technical data in one update", async () => {
+    await assertSucceeds(sendAs(ownerDb(), feedbackUpdate("k1")));
+  });
+
+  it("sugerencias-y-valoracion AC4 AC3 the owner sends a message without technical data", async () => {
+    await assertSucceeds(sendAs(ownerDb(), feedbackUpdate("k1", {}, { technical: false })));
+  });
+
+  it("sugerencias-y-valoracion AC4 the owner reads their own messages", async () => {
+    await sendAs(ownerDb(), feedbackUpdate("k1"));
+    await assertSucceeds(ownerDb().ref(userPath("feedback")).get());
+  });
+
+  it("sugerencias-y-valoracion AC7 a message can be sent again a minute after the last one", async () => {
+    await seed("feedbackMeta/lastAt", Date.now() - 61_000);
+    await assertSucceeds(sendAs(ownerDb(), feedbackUpdate("k2")));
+  });
+});
+
+describe("rejected feedback", () => {
+  it("sugerencias-y-valoracion AC7 nobody writes in another user's account", async () => {
+    await assertFails(sendAs(otherDb(), feedbackUpdate("k1")));
+  });
+
+  it("sugerencias-y-valoracion AC7 nobody reads another user's messages", async () => {
+    await seed("feedback/k1", { type: "bug", message: "Un mensaje de prueba", createdAt: 1, locale: "es" });
+    await assertFails(otherDb().ref(userPath("feedback")).get());
+    await assertFails(otherDb().ref(userPath("feedback/k1")).get());
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ["an unknown type", { type: "praise" }],
+    ["a type that is not a string", { type: 1 }],
+    ["a 9-character message", { message: "123456789" }],
+    ["a 2001-character message", { message: "a".repeat(2001) }],
+    ["a message that is not a string", { message: 1234567890 }],
+    ["a client clock in createdAt", { createdAt: 1_765_000_000_000 }],
+    ["an empty locale", { locale: "" }],
+    ["a 65-character locale", { locale: "x".repeat(65) }],
+    ["an unknown platform", { platform: "windows" }],
+    ["an empty appVersion", { appVersion: "" }],
+    ["a 65-character appBuild", { appBuild: "1".repeat(65) }],
+    ["an osVersion that is not a string", { osVersion: 15 }],
+    ["a 65-character deviceModel", { deviceModel: "m".repeat(65) }],
+    ["an extra field", { rating: "5" }],
+    ["a missing type", { type: undefined }],
+    ["a missing message", { message: undefined }],
+    ["a missing createdAt", { createdAt: undefined }],
+    ["a missing locale", { locale: undefined }],
+  ])("sugerencias-y-valoracion AC7 a message with %s is rejected", async (_name, fields) => {
+    await assertFails(sendAs(ownerDb(), feedbackUpdate("k1", fields)));
+  });
+
+  it("sugerencias-y-valoracion AC7 a message without the throttle stamp of the same write is rejected", async () => {
+    const update = feedbackUpdate("k1");
+    delete update["feedbackMeta/lastAt"];
+    await assertFails(sendAs(ownerDb(), update));
+  });
+
+  it("sugerencias-y-valoracion AC7 a throttle stamp from the client clock is rejected", async () => {
+    await assertFails(sendAs(ownerDb(), feedbackUpdate("k1", {}, { lastAt: Date.now() })));
+  });
+
+  it("sugerencias-y-valoracion AC7 a sent message cannot be edited", async () => {
+    await seed("feedback/k1", { type: "bug", message: "Un mensaje de prueba", createdAt: 1, locale: "es" });
+    await assertFails(ownerDb().ref(userPath("feedback/k1/message")).set("Otro texto distinto"));
+    await assertFails(sendAs(ownerDb(), feedbackUpdate("k1")));
+  });
+
+  it("sugerencias-y-valoracion AC7 a sent message cannot be deleted", async () => {
+    await seed("feedback/k1", { type: "bug", message: "Un mensaje de prueba", createdAt: 1, locale: "es" });
+    await assertFails(ownerDb().ref(userPath("feedback/k1")).remove());
+    await assertFails(ownerDb().ref(userPath("feedback")).remove());
+  });
+
+  it("sugerencias-y-valoracion AC7 the throttle stamp cannot be deleted", async () => {
+    await seed("feedbackMeta/lastAt", Date.now() - 120_000);
+    await assertFails(ownerDb().ref(userPath("feedbackMeta/lastAt")).remove());
+    await assertFails(ownerDb().ref(userPath("feedbackMeta")).remove());
+  });
+
+  it("sugerencias-y-valoracion AC7 a second message within a minute is rejected", async () => {
+    await seed("feedbackMeta/lastAt", Date.now() - 10_000);
+    await assertFails(sendAs(ownerDb(), feedbackUpdate("k2")));
+  });
+
+  it("sugerencias-y-valoracion AC7 two messages in one write are rejected", async () => {
+    await assertFails(sendAs(ownerDb(), { ...feedbackUpdate("k1"), ...feedbackUpdate("k2") }));
+  });
+
+  it("sugerencias-y-valoracion AC7 nothing else can be written under feedbackMeta", async () => {
+    await assertFails(ownerDb().ref(userPath("feedbackMeta/count")).set(1));
   });
 });

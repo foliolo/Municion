@@ -27,10 +27,10 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T13 `FeedbackFormViewModelTest`: éxito da `Sent`; fallo o sin usuario da `Error`, registrado en `FakeCrashReporter`; el reintento repite la clave; el doble toque envía una vez → AC4, AC5
 - [x] T14 `ui/settings/StoreReviewTest`: URIs de D5 por plataforma; si la primera lanza `IllegalArgumentException`, se abre la segunda → AC9
 - [x] T15 `ui/main/ScreenChromeTest`, test nuevo sin tocar los demás: `screenOf` reconoce `FeedbackForm` y `chromeFor` le da barra y guardar → AC1
-- [ ] T16 `functions/test/feedbackMail.test.ts`: asunto con y sin técnicos; cuerpo de AC6 con fecha en Europe/Madrid; `replyTo`; anónimo sin `replyTo` y avisado; cabeceras sin saltos de línea → AC6, AC13
-- [ ] T17 `functions/test/handleFeedback.test.ts`, dependencias falsas: envía a admin@apptolast.com; el 10.º en 24 h envía y el 11.º no; un fallo de `send` llega a `logger.error` → AC6, AC7
-- [ ] T18 `database.rules.test.ts`: envío multiruta válido con `serverTimestamp()`, con y sin técnicos → AC3, AC4
-- [ ] T19 `database.rules.test.ts`: rechaza cuenta ajena, leer lo ajeno, cada campo inválido o extra, editar, borrar, borrar `lastAt` y el segundo envío (`lastAt` sembrado hace 10 s; hace 61 s pasa) → AC7
+- [x] T16 `functions/test/feedbackMail.test.ts`: asunto con y sin técnicos; cuerpo de AC6 con fecha en Europe/Madrid; `replyTo`; anónimo sin `replyTo` y avisado; cabeceras sin saltos de línea → AC6, AC13
+- [x] T17 `functions/test/handleFeedback.test.ts`, dependencias falsas: envía a admin@apptolast.com; el 10.º en 24 h envía y el 11.º no; un fallo de `send` llega a `logger.error` → AC6, AC7
+- [x] T18 `database.rules.test.ts`: envío multiruta válido con `serverTimestamp()`, con y sin técnicos → AC3, AC4
+- [x] T19 `database.rules.test.ts`: rechaza cuenta ajena, leer lo ajeno, cada campo inválido o extra, editar, borrar, borrar `lastAt` y el segundo envío (`lastAt` sembrado hace 10 s; hace 61 s pasa) → AC7
 
 ## Fase 4 — Implementación (verde; `:shared:testAndroidHostTest` tras cada tarea de Kotlin)
 - [ ] T20 `domain/usecase/Feedback.kt`: tipos, port `FeedbackRepository`, `validateFeedback` y `technicalInfoOf`; T9 verde → AC2, AC3
