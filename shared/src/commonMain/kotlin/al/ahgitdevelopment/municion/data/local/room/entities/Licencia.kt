@@ -94,13 +94,6 @@ data class Licencia(
 
     fun estaActiva(): Boolean = !estaCaducada()
 
-    fun estadoDescripcion(): String =
-        when {
-            estaCaducada() -> "Caducada"
-            caducaProxima() -> "Caduca en ${diasHastaCaducidad() ?: 0} días"
-            else -> "Activa"
-        }
-
     /** Description used for calendar expiration events. */
     fun getDescripcionCalendario(): String = "${nombre ?: "Licencia Tipo $tipo"}: $numLicencia"
 

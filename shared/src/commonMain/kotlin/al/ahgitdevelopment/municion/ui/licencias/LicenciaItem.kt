@@ -65,11 +65,12 @@ fun LicenciaItem(
         }
     }
 
+    val status = licencia.status()
     val statusColor =
-        when {
-            licencia.estaCaducada() -> LicenseExpired
-            licencia.caducaProxima() -> LicenseExpiring
-            else -> LicenseValid
+        when (status) {
+            LicenciaStatus.Expired -> LicenseExpired
+            is LicenciaStatus.ExpiresIn -> LicenseExpiring
+            LicenciaStatus.Active -> LicenseValid
         }
     val tipos = stringArrayResource(Res.array.tipo_licencias)
     val nombre =
@@ -152,7 +153,7 @@ fun LicenciaItem(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(licencia.estadoDescripcion(), style = MaterialTheme.typography.labelMedium, color = statusColor)
+                        Text(status.label(), style = MaterialTheme.typography.labelMedium, color = statusColor)
                         Text(
                             "Caduca: ${licencia.fechaCaducidad}",
                             style = MaterialTheme.typography.labelSmall,

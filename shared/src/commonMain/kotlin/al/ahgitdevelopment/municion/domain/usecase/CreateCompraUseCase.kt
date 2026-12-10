@@ -28,13 +28,11 @@ class CreateCompraUseCase(
         try {
             val guia =
                 guiaQuota.guiaOf(compra)
-                    ?: return Result.failure(IllegalArgumentException("Guía no encontrada: ${compra.idPosGuia}"))
+                    ?: return Result.failure(GuiaNotFoundException(compra.idPosGuia))
 
             val requerido = AnnualQuota.unitsCounted(compra, guiaQuota.currentPeriod())
             if (requerido > 0 && requerido > guia.disponible()) {
-                return Result.failure(
-                    IllegalStateException("Cupo insuficiente. Disponible: ${guia.disponible()}, Requerido: $requerido"),
-                )
+                return Result.failure(InsufficientQuotaException(requested = requerido, available = guia.disponible()))
             }
 
             val compraId = compraStore.saveCompra(compra, userId).getOrThrow()

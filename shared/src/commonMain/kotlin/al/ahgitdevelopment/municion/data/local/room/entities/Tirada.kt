@@ -74,11 +74,6 @@ data class Tirada(
 
     fun formatFecha(): String = formatDisplayDate(fecha)
 
-    fun formatPuntuacion(): String {
-        val suffix = if (modalidad == MODALIDAD_IPSC) "%" else "pts"
-        return "$puntuacion $suffix"
-    }
-
     fun tienePuntuacion(): Boolean = puntuacion > 0
 
     fun tieneLocalizacion(): Boolean = !localizacion.isNullOrBlank()

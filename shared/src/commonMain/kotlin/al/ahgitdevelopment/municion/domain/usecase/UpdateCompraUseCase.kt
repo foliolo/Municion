@@ -20,15 +20,13 @@ class UpdateCompraUseCase(
         try {
             val guia =
                 guiaQuota.guiaOf(newCompra)
-                    ?: return Result.failure(IllegalArgumentException("Guía no encontrada: ${newCompra.idPosGuia}"))
+                    ?: return Result.failure(GuiaNotFoundException(newCompra.idPosGuia))
 
             // One check for every store/range and year transition: the extra units this year's quota takes.
             val period = guiaQuota.currentPeriod()
             val incremento = AnnualQuota.unitsCounted(newCompra, period) - AnnualQuota.unitsCounted(oldCompra, period)
             if (incremento > 0 && incremento > guia.disponible()) {
-                return Result.failure(
-                    IllegalStateException("Cupo insuficiente. Disponible: ${guia.disponible()}, Incremento: $incremento"),
-                )
+                return Result.failure(InsufficientQuotaException(requested = incremento, available = guia.disponible()))
             }
 
             compraStore.updateCompra(newCompra, userId).getOrThrow()

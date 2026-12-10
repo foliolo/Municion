@@ -14,9 +14,9 @@ mientras `UiLiteralsTest` siga en rojo, `:shared:testAndroidHostTest --tests` co
 
 ## Fase 2 — Refactor preparatorio (commit propio por R#) · check: `:shared:compileAndroidMain` y los tests de la fase
 - [x] T4 Borrar `save*/update*/create*` de los cuatro VMs de lista, los dos casos de uso de `CompraViewModel` y `Tirada.descripcionCompleta`, tras confirmar que no tienen llamadores → R1
-- [ ] T5 `commonTest/ui/licencias/LicenciaStatusTest`: caducada, caduca en N días y activa, con los umbrales de hoy de `Licencia.estadoDescripcion` (rojo) → R3, AC5
-- [ ] T6 Estado de licencia y puntuación de tirada salen de `Licencia.kt` y `Tirada.kt` a `ui/licencias/` y `ui/tiradas/`; T5 verde → R3
-- [ ] T7 `InsufficientQuotaException(requested, available)` y `GuiaNotFoundException` en `domain/usecase/`, hijas de las de hoy; `CompraUseCasesTest` verde sin cambios → R3, AC7
+- [x] T5 `commonTest/ui/licencias/LicenciaStatusTest`: caducada, caduca en N días y activa, con los umbrales de hoy de `Licencia.estadoDescripcion` (rojo) → R3, AC5
+- [x] T6 Estado de licencia y puntuación de tirada salen de `Licencia.kt` y `Tirada.kt` a `ui/licencias/` y `ui/tiradas/`; T5 verde → R3
+- [x] T7 `InsufficientQuotaException(requested, available)` y `GuiaNotFoundException` en `domain/usecase/`, hijas de las de hoy; `CompraUseCasesTest` verde sin cambios → R3, AC7
 - [ ] T8 `commonTest/auth/AuthErrorTest`: mensajes de Firebase y `reason` → `AuthError` con las clasificaciones de hoy (D9) → recurso; lo desconocido → genérico (rojo) → R4, AC8
 - [ ] T9 `commonMain/auth/AuthError.kt`; `reason` (`CANCELLED`, `NOT_CONFIGURED`, `UNAVAILABLE`) lo rellenan `AndroidSocialAuthProvider` e `IosSocialAuthProvider`; mensajes internos en inglés; T8 verde → R4
 

@@ -137,7 +137,7 @@ fun TiradaItem(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            tirada.formatPuntuacion(),
+                            tirada.scoreLabel(),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = scoreColor,
@@ -152,4 +152,10 @@ fun TiradaItem(
             }
         }
     }
+}
+
+/** IPSC scores are percentages; the rest are points. */
+private fun Tirada.scoreLabel(): String {
+    val suffix = if (modalidad == Tirada.MODALIDAD_IPSC) "%" else "pts"
+    return "$puntuacion $suffix"
 }
