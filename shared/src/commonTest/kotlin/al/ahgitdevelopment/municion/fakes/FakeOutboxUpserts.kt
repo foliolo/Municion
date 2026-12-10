@@ -6,39 +6,50 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Licencia
 import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
 import al.ahgitdevelopment.municion.data.sync.OutboxUpserts
 
-/** Records every enqueued record with its userId; throws [failure] instead while it is set. */
+/** Records every enqueued record with its userId and `since`; throws [failure] instead while it is set. */
 class FakeOutboxUpserts : OutboxUpserts {
-    val enqueued = mutableListOf<Pair<Any, String?>>()
+    data class Enqueued(
+        val record: Any,
+        val userId: String,
+        val since: Long,
+    )
+
+    val enqueued = mutableListOf<Enqueued>()
     var failure: Throwable? = null
 
     /** The enqueued records, without their userId. */
-    val records: List<Any> get() = enqueued.map { it.first }
+    val records: List<Any> get() = enqueued.map { it.record }
 
-    override suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsertIfUnchangedSince(
         entity: Licencia,
-        userId: String?,
-    ) = record(entity, userId)
+        userId: String,
+        since: Long,
+    ) = record(entity, userId, since)
 
-    override suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsertIfUnchangedSince(
         entity: Guia,
-        userId: String?,
-    ) = record(entity, userId)
+        userId: String,
+        since: Long,
+    ) = record(entity, userId, since)
 
-    override suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsertIfUnchangedSince(
         entity: Compra,
-        userId: String?,
-    ) = record(entity, userId)
+        userId: String,
+        since: Long,
+    ) = record(entity, userId, since)
 
-    override suspend fun enqueueUpsert(
+    override suspend fun enqueueUpsertIfUnchangedSince(
         entity: Tirada,
-        userId: String?,
-    ) = record(entity, userId)
+        userId: String,
+        since: Long,
+    ) = record(entity, userId, since)
 
     private fun record(
         entity: Any,
-        userId: String?,
+        userId: String,
+        since: Long,
     ) {
         failure?.let { throw it }
-        enqueued += entity to userId
+        enqueued += Enqueued(entity, userId, since)
     }
 }

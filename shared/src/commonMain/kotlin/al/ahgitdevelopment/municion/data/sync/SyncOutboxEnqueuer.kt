@@ -22,25 +22,49 @@ class SyncOutboxEnqueuer(
             encodeDefaults = true
         }
 
-    override suspend fun enqueueUpsert(
+    suspend fun enqueueUpsert(
         entity: Licencia,
         userId: String?,
     ) = enqueueUpsert("Licencia", entity.syncId, json.encodeToString(entity), userId)
 
-    override suspend fun enqueueUpsert(
+    suspend fun enqueueUpsert(
         entity: Guia,
         userId: String?,
     ) = enqueueUpsert("Guia", entity.syncId, json.encodeToString(entity), userId)
 
-    override suspend fun enqueueUpsert(
+    suspend fun enqueueUpsert(
         entity: Compra,
         userId: String?,
     ) = enqueueUpsert("Compra", entity.syncId, json.encodeToString(entity), userId)
 
-    override suspend fun enqueueUpsert(
+    suspend fun enqueueUpsert(
         entity: Tirada,
         userId: String?,
     ) = enqueueUpsert("Tirada", entity.syncId, json.encodeToString(entity), userId)
+
+    override suspend fun enqueueUpsertIfUnchangedSince(
+        entity: Licencia,
+        userId: String,
+        since: Long,
+    ) = outboxDao.enqueueIfUnchangedSince(upsert("Licencia", entity.syncId, json.encodeToString(entity), userId), since)
+
+    override suspend fun enqueueUpsertIfUnchangedSince(
+        entity: Guia,
+        userId: String,
+        since: Long,
+    ) = outboxDao.enqueueIfUnchangedSince(upsert("Guia", entity.syncId, json.encodeToString(entity), userId), since)
+
+    override suspend fun enqueueUpsertIfUnchangedSince(
+        entity: Compra,
+        userId: String,
+        since: Long,
+    ) = outboxDao.enqueueIfUnchangedSince(upsert("Compra", entity.syncId, json.encodeToString(entity), userId), since)
+
+    override suspend fun enqueueUpsertIfUnchangedSince(
+        entity: Tirada,
+        userId: String,
+        since: Long,
+    ) = outboxDao.enqueueIfUnchangedSince(upsert("Tirada", entity.syncId, json.encodeToString(entity), userId), since)
 
     private suspend fun enqueueUpsert(
         entityType: String,
@@ -49,15 +73,22 @@ class SyncOutboxEnqueuer(
         userId: String?,
     ) {
         val uid = userId ?: return
+        outboxDao.enqueueCoalescing(upsert(entityType, syncId, payloadJson, uid))
+    }
+
+    private fun upsert(
+        entityType: String,
+        syncId: String,
+        payloadJson: String,
+        userId: String,
+    ): SyncOperation {
         require(syncId.isNotBlank()) { "$entityType.syncId must not be blank when enqueueing" }
-        outboxDao.enqueueCoalescing(
-            SyncOperation(
-                entityType = entityType,
-                entitySyncId = syncId,
-                operation = SyncOperation.Operation.UPSERT,
-                payloadJson = payloadJson,
-                userId = uid,
-            ),
+        return SyncOperation(
+            entityType = entityType,
+            entitySyncId = syncId,
+            operation = SyncOperation.Operation.UPSERT,
+            payloadJson = payloadJson,
+            userId = userId,
         )
     }
 

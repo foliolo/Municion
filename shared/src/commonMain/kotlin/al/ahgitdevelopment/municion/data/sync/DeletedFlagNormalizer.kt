@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.data.sync
 
+import al.ahgitdevelopment.municion.util.nowMillis
 import com.russhwolf.settings.Settings
 
 /**
@@ -9,12 +10,15 @@ import com.russhwolf.settings.Settings
  *
  * Only complete records with a modification date go up: incomplete ones would upload their
  * placeholder values, and undated legacy ones live under old keys and would be duplicated.
+ * A record with an outbox op created since the run started is skipped: the local write behind
+ * that op is newer than the copy read here, and it uploads itself.
  */
 class DeletedFlagNormalizer(
     private val records: LocalSyncRecords,
     private val outbox: OutboxUpserts,
     private val settings: Settings,
     private val enabled: Boolean,
+    private val clock: () -> Long = ::nowMillis,
 ) {
     /**
      * Runs after a sync download; does nothing unless [enabled] and all four collections
@@ -28,10 +32,20 @@ class DeletedFlagNormalizer(
         val doneKey = DONE_KEY_PREFIX + userId
         if (settings.getBoolean(doneKey, false)) return
 
-        records.licencias().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach { outbox.enqueueUpsert(it, userId) }
-        records.guias().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach { outbox.enqueueUpsert(it, userId) }
-        records.compras().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach { outbox.enqueueUpsert(it, userId) }
-        records.tiradas().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach { outbox.enqueueUpsert(it, userId) }
+        // Taken before the first read: any op created from here on may carry a newer local write.
+        val since = clock()
+        records.licencias().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach {
+            outbox.enqueueUpsertIfUnchangedSince(it, userId, since)
+        }
+        records.guias().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach {
+            outbox.enqueueUpsertIfUnchangedSince(it, userId, since)
+        }
+        records.compras().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach {
+            outbox.enqueueUpsertIfUnchangedSince(it, userId, since)
+        }
+        records.tiradas().filter { isEligible(it.dataQuality, it.updatedAt) }.forEach {
+            outbox.enqueueUpsertIfUnchangedSince(it, userId, since)
+        }
 
         settings.putBoolean(doneKey, true)
     }

@@ -1,9 +1,13 @@
 package al.ahgitdevelopment.municion.data.sync
 
+import al.ahgitdevelopment.municion.data.local.room.entities.SyncOperation
+import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
 import al.ahgitdevelopment.municion.fakes.FakeLocalSyncRecords
 import al.ahgitdevelopment.municion.fakes.FakeOutboxUpserts
+import al.ahgitdevelopment.municion.fakes.FakeSyncOperationDao
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -13,13 +17,22 @@ class DeletedFlagNormalizerTest {
     private val settings = MapSettings()
     private val outbox = FakeOutboxUpserts()
 
-    private val completeRecords =
+    private fun recordsOfFourTypes(onRead: suspend (type: String) -> Unit = {}) =
         FakeLocalSyncRecords(
             licencias = listOf(SyncFixtures.licencia("l1"), SyncFixtures.licencia("l2", deleted = true)),
             guias = listOf(SyncFixtures.guia("g1"), SyncFixtures.guia("g2", deleted = true)),
             compras = listOf(SyncFixtures.compra("c1"), SyncFixtures.compra("c2", deleted = true)),
             tiradas = listOf(SyncFixtures.tirada("t1"), SyncFixtures.tirada("t2", deleted = true)),
+            onRead = onRead,
         )
+
+    private val completeRecords = recordsOfFourTypes()
+
+    // Real enqueuer over an in-memory outbox, for the runs that race a local write.
+    private val dao = FakeSyncOperationDao()
+    private val enqueuer = SyncOutboxEnqueuer(dao)
+
+    private fun opsFor(syncId: String) = dao.operations.filter { it.entitySyncId == syncId }
 
     private val allComplete =
         listOf(
@@ -151,6 +164,65 @@ class DeletedFlagNormalizerTest {
             normalizer(FakeLocalSyncRecords(compras = listOf(stored))).normalizeOnce(USER, downloadSucceeded = true)
 
             assertEquals(listOf<Any>(stored), outbox.records)
+        }
+
+    @Test
+    fun `deleted-booleano AC11 takes its since mark before the first read and uses it for every record`() =
+        runTest {
+            var now = 100L
+            val records = recordsOfFourTypes(onRead = { now += 50 })
+
+            DeletedFlagNormalizer(records, outbox, settings, enabled = true, clock = { now })
+                .normalizeOnce(USER, downloadSucceeded = true)
+
+            assertEquals(allComplete.size, outbox.enqueued.size)
+            assertTrue(outbox.enqueued.all { it.since == 100L }, outbox.enqueued.toString())
+        }
+
+    @Test
+    fun `deleted-booleano AC11 an edit saved while the re-upload runs keeps its own payload`() =
+        runTest {
+            val edited = SyncFixtures.guia("g1").copy(apodo = "Escopeta nueva", updatedAt = SyncFixtures.UPDATED_AT + 1)
+            val records = recordsOfFourTypes(onRead = { type -> if (type == "guias") enqueuer.enqueueUpsert(edited, USER) })
+
+            DeletedFlagNormalizer(records, enqueuer, settings, enabled = true).normalizeOnce(USER, downloadSucceeded = true)
+
+            assertTrue("Escopeta nueva" in opsFor("g1").single().payloadJson)
+            assertEquals(allComplete.size, dao.operations.size)
+        }
+
+    @Test
+    fun `deleted-booleano AC11 a delete saved while the re-upload runs is not followed by the stale copy`() =
+        runTest {
+            val deleted = SyncFixtures.tirada("t1", deleted = true, updatedAt = SyncFixtures.UPDATED_AT + 1)
+            val payload = Json.encodeToString(Tirada.serializer(), deleted)
+            val records =
+                recordsOfFourTypes(onRead = { type ->
+                    if (type == "tiradas") enqueuer.enqueueDelete("Tirada", "t1", payload, USER)
+                })
+
+            DeletedFlagNormalizer(records, enqueuer, settings, enabled = true).normalizeOnce(USER, downloadSucceeded = true)
+
+            assertEquals(listOf(SyncOperation.Operation.DELETE), opsFor("t1").map { it.operation })
+        }
+
+    @Test
+    fun `deleted-booleano AC11 an edit already being uploaded is not followed by the stale copy`() =
+        runTest {
+            val edited = SyncFixtures.licencia("l1").copy(numLicencia = "B-999", updatedAt = SyncFixtures.UPDATED_AT + 1)
+            val records =
+                recordsOfFourTypes(onRead = { type ->
+                    if (type == "licencias") {
+                        enqueuer.enqueueUpsert(edited, USER)
+                        dao.markInFlight(opsFor("l1").single().id, now = 0L)
+                    }
+                })
+
+            DeletedFlagNormalizer(records, enqueuer, settings, enabled = true).normalizeOnce(USER, downloadSucceeded = true)
+
+            val ops = opsFor("l1")
+            assertEquals(listOf(SyncOperation.Status.IN_FLIGHT), ops.map { it.status })
+            assertTrue("B-999" in ops.single().payloadJson)
         }
 
     private companion object {
