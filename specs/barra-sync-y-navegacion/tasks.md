@@ -1,7 +1,7 @@
 # Tareas — Barra de sincronización y navegación por rutas tipadas
 
 - Spec: `specs/barra-sync-y-navegacion/spec.md` · Plan: `specs/barra-sync-y-navegacion/plan.md` · Log: `specs/barra-sync-y-navegacion/journal.md`
-- Estado: `en-curso` (gates de tasks y del change del 2026-12-10 preaprobados por el owner; transmitido por el orquestador)
+- Estado: `implementado` (gates de tasks y del change del 2026-12-10 preaprobados por el owner; transmitido por el orquestador)
 
 Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevelopment/municion/`. Tests nuevos con
 `barra-sync-y-navegacion AC#` en el nombre (D7). Gradle siempre con `./scripts/sdd/gradle-signal.sh`.
@@ -43,7 +43,7 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T22 `:shared:ktlintFormat`, luego `:shared:ktlintCheck` y `:shared:testAndroidHostTest` en verde
 - [x] T23 Compilan `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:androidApp:assembleDebug`
 - [x] T24 `./scripts/sdd/spec-lint.sh barra-sync-y-navegacion` sin errores ni avisos
-- [ ] T29 Tras T25–T28, repite T22, T23 y T24
+- [x] T29 Tras T25–T28, repite T22, T23 y T24
 
 No comprobado, sin aprobación de dispositivo (no son tareas): Android, login y pestañas con «atrás» (AC4, AC5, AC10) ·
 iOS, títulos y FAB (AC15) · arranque con la compra en caché (AC8) · Android, girar con sesión (AC17). Detalle en el journal.

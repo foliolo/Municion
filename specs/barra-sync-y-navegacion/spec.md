@@ -1,7 +1,7 @@
 # Spec — Barra de sincronización y navegación por rutas tipadas
 
 - Slug: `barra-sync-y-navegacion`
-- Estado: `en-curso`
+- Estado: `implementado`
 - Ticket: #62, #67, #68, #69, #71, #84
 - Tipo: bug
 - Plataformas: Android · iOS
