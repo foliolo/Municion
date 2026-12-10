@@ -87,9 +87,9 @@ Orden (#63):
 - D8 Fecha inválida — la compra no cuenta en ningún periodo; en 2026 la cubre el ajuste heredado (D4).
 - D9 Orden — compras: fecha desc, empate `id` desc (como tiradas); licencias: caducidad asc, empate `id` asc; fecha
   inválida al final. El AC5 de #63 (consulta por guía) se resuelve borrándola en R2: no tiene llamadores.
-- D10 Test de migración — `androidHostTest` con `room-testing` (constructor con `Path`, sin `Instrumentation`) y
-  `BundledSQLiteDriver`. El AAR de `sqlite-bundled` solo trae `.so` de Android: se añade `sqlite-bundled-jvm` (nativos de
-  host) solo a ese source set. Plan B: Robolectric + `AndroidSQLiteDriver`. Descartado el instrumentado: pide dispositivo.
+- D10 Test de migración — `androidHostTest` con `BundledSQLiteDriver` (`sqlite-bundled-jvm`, nativos de host, solo en
+  ese source set): crea v33 desde `33.json`, migra y compara el esquema con `34.json` (`ExportedSchema`). Descartados:
+  `MigrationTestHelper` de Android (lee los esquemas de los assets de `Instrumentation`), Robolectric y el instrumentado.
 - D11 Compatibilidad 4.1.0 — GitLive 2.4.0 (`FirebaseClassDecoder`) recorre el descriptor e ignora claves desconocidas:
   las guías nuevas no se descartan. Lo fija un test con `decode` (AC9).
 - D12 `DeletedWithoutQuota` y su aviso se quedan (AC16), aunque el efectivo ya se recalcula al llegar la guía.

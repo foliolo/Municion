@@ -136,6 +136,13 @@ kotlin {
             implementation(libs.mokkery.runtime)
         }
 
+        getByName("androidHostTest").dependencies {
+            // Room migration tests on the host JVM (no device). The Android artifact of sqlite-bundled only
+            // ships device .so files, and room-testing's Android helper reads schemas from instrumentation
+            // assets, so the tests use the JVM natives and read the exported schemas themselves.
+            implementation(libs.androidx.sqlite.bundled.jvm)
+        }
+
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)

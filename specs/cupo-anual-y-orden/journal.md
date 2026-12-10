@@ -127,13 +127,14 @@ Robolectric para BD (`developer.android.com/training/data-storage/room/testing-d
 
 ### 2026-12-10 — `MigrationTestHelper` en Room 2.8.5
 
-`androidx.room:room-testing` publica en Android un constructor sin `Instrumentation`:
+~~`androidx.room:room-testing` publica en Android un constructor sin `Instrumentation`:
 `MigrationTestHelper(schemaDirectoryPath: Path, databasePath: Path, driver: SQLiteDriver, databaseClass: KClass<…>,
 databaseFactory = { findAndInstantiateDatabaseImpl(databaseClass.java) }, autoMigrationSpecs = emptyList())`, más
 `createDatabase(version): SQLiteConnection` y `runMigrationsAndValidate(version, migrations): SQLiteConnection` (API
 común). Es una `TestRule` de JUnit4 (`@get:Rule`). El `databaseFactory` por defecto busca `MunicionDatabase_Impl` por
 reflexión: lo genera `kspAndroid` y está en el classpath del host test. `schemaDirectoryPath` = `Path("schemas")`
-relativo al directorio de trabajo del test (`shared/`). Abrir la BD migrada con Room en el host no es viable
+relativo al directorio de trabajo del test (`shared/`).~~ Tachado en T1: ese constructor es del artefacto JVM; ver
+«T1: `MigrationTestHelper` de Android no corre en host». Abrir la BD migrada con Room en el host no es viable
 (`Room.databaseBuilder` en Android pide `Context`): el test lee las filas con SQL y la resolución se prueba aparte en
 `commonTest`. `MIGRATION_33_34` tiene que ser `internal` para que el test la vea.
 
@@ -173,6 +174,18 @@ tarea en silencio: propuesta, sumarlos a R2 (borrar) con un `change` no material
 `today()` en el repositorio) no tiene test propio: el `GuiaRepository` necesita DAOs reales; lo cubren `AnnualQuotaTest`
 y la compilación.
 
+### 2026-12-10 — T1: `MigrationTestHelper` de Android no corre en host
+
+`room-testing-android:2.8.5` (AAR en la caché de Gradle, `javap`) solo tiene constructores con `Instrumentation`; el
+de `SQLiteDriver` es `(Instrumentation, File, SQLiteDriver, KClass, databaseFactory, autoMigrationSpecs)` y
+`AndroidMigrationTestHelper.loadSchema` abre el esquema con `instrumentation.context.assets`. En el host no hay
+`Instrumentation` ni assets, y el artefacto JVM (el del constructor con `Path`) llamaría al constructor JVM de
+`DatabaseConfiguration`, que no existe en `room-runtime-android`. Lo que sí funciona: `sqlite-bundled-jvm` solo en
+`androidHostTest` hace que `BundledSQLiteDriver` abra una BD en el host (macOS arm64) sin chocar con el artefacto
+Android. El test de migración lee los esquemas exportados él mismo (`androidHostTest/.../ExportedSchema.kt`): crea la
+v33 desde `33.json` y compara columnas (`PRAGMA table_info`) e índices con el esquema de la versión destino, que es lo
+que valida Room al abrir. Test humo: v33 creada y comparada consigo misma, verde. `room-testing` no se añade.
+
 ## Deuda de diseño
 
 ### 2026-12-10 — aviso `DeletedWithoutQuota` con el gastado derivado
@@ -206,6 +219,14 @@ El owner pide además, si es viable, un test propio para T25 y tests finos que c
 ### <YYYY-MM-DD> — <qué cambió>
 
 <Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+### 2026-12-10 — D10: test de migración sin `MigrationTestHelper` (no material)
+
+El plan A de D10 partía de un hallazgo incorrecto (ver «T1» en Hallazgos). El plan B (Robolectric +
+`AndroidSQLiteDriver`) necesita servir los esquemas como assets del host test del plugin KMP de Android y descargar
+Robolectric; se descarta porque hay una vía más simple y ya comprobada: `BundledSQLiteDriver` con `sqlite-bundled-jvm`
+y un lector propio de los esquemas exportados. Cubre lo mismo (filas, `gastado`, columnas nuevas y esquema final contra
+`34.json`) sin dispositivo. Actualizados: `plan.md` (D10) y `tasks.md` (T1). No cambia ningún `AC#`.
 
 ## Hallazgos de converge
 

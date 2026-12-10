@@ -7,7 +7,7 @@ Tests primero, con `cupo-anual-y-orden AC#` en el nombre, en `commonTest` salvo 
 siempre con `./scripts/sdd/gradle-signal.sh`. Rutas relativas a `al/ahgitdevelopment/municion/` en `shared/src/`.
 
 ## Fase 1 — Preparación
-- [ ] T1 Spike D10, con `:shared:testAndroidHostTest` verde antes: `room-testing` y `sqlite-bundled-jvm` solo en `androidHostTest`; test humo `createDatabase(33)` con `MigrationTestHelper` y `BundledSQLiteDriver`; si falla, plan B de D10; resultado en `journal.md`
+- [x] T1 Spike D10, con `:shared:testAndroidHostTest` verde antes: `sqlite-bundled-jvm` solo en `androidHostTest`; test humo: v33 creada desde `33.json` con `BundledSQLiteDriver` (`MigrationTestHelper` no corre en host: D10 cambiado); resultado en `journal.md`
 
 ## Fase 2 — Refactor preparatorio (preserva el comportamiento)
 - [ ] T2 `util/DateOrder.kt` con `newestFirst(date, id)` y `earliestFirst(date, id)`, fecha nula al final; `List<Tirada>.newestFirst()` delega; `TiradaOrderTest` verde sin tocarlo; commit propio → R1, AC17
