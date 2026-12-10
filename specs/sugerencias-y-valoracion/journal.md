@@ -226,6 +226,16 @@ objeto.
 - Documentos: plan (Reglas y R1), tasks (T4, T5, T6). T5 cubre `ads_removed` con las reglas de hoy; T6 añade un test que
   rechaza las rutas de 1.x/2.x. No es un cambio material: el spec no se mueve.
 
+### 2026-12-10 — `feedbackMeta/lastId`: un mensaje por escritura (T27)
+
+- Qué: la actualización del cliente añade `feedbackMeta/lastId = {key}`; el `.validate` de `feedback/$id` exige
+  `lastId === $id`, y `lastId` solo se escribe como cadena junto a un `lastAt === now`.
+- Por qué: con la forma del descubrimiento, dos mensajes en la misma actualización compartían el `lastAt` nuevo y
+  pasaban los dos (test de T19 en rojo con esas reglas), contra AC7 («dos en menos de un minuto»). Las reglas de RTDB no
+  cuentan hijos; nombrar el mensaje en `lastId` deja pasar uno solo por escritura.
+- Documentos: plan (Reglas y D3); tests en `FeedbackUpdateTest` y `database.rules.test.ts`. No material: el spec y los
+  AC no cambian; el campo es una cadena (D10) y se borra con la cuenta (AC8).
+
 ## Hallazgos de converge
 
 ### <YYYY-MM-DD>

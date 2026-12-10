@@ -159,6 +159,7 @@ function feedbackUpdate(
   }
   if (options.lastAt !== undefined) update["feedbackMeta/lastAt"] = options.lastAt;
   else update["feedbackMeta/lastAt"] = serverTimestamp();
+  update["feedbackMeta/lastId"] = key;
   return update;
 }
 
@@ -256,6 +257,18 @@ describe("rejected feedback", () => {
   it("sugerencias-y-valoracion AC7 a second message within a minute is rejected", async () => {
     await seed("feedbackMeta/lastAt", Date.now() - 10_000);
     await assertFails(sendAs(ownerDb(), feedbackUpdate("k2")));
+  });
+
+  it("sugerencias-y-valoracion AC7 a message that lastId does not name is rejected", async () => {
+    const update = feedbackUpdate("k1");
+    delete update["feedbackMeta/lastId"];
+    await assertFails(sendAs(ownerDb(), update));
+    await assertFails(sendAs(ownerDb(), { ...feedbackUpdate("k1"), "feedbackMeta/lastId": "k9" }));
+  });
+
+  it("sugerencias-y-valoracion AC7 lastId cannot change without a fresh throttle stamp", async () => {
+    await seed("feedbackMeta/lastAt", Date.now() - 120_000);
+    await assertFails(ownerDb().ref(userPath("feedbackMeta/lastId")).set("k9"));
   });
 
   it("sugerencias-y-valoracion AC7 two messages in one write are rejected", async () => {

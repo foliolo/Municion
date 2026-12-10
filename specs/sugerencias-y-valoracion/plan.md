@@ -42,10 +42,10 @@ Ajustes (`ui/settings/AccountSettingsScreen.kt`):
   lance `IllegalArgumentException`, como `onPrivacyPolicy` (178-184). `AccountSettingsViewModel` recibe `PlatformInfo`.
 
 Reglas (`database.rules.json`, R1, D3):
-- `users/$uid` conserva `.read`; su `.write` baja a `db`, con las validaciones de hoy intactas, y a
-  `settings/ads_removed` (3.x, `isBoolean()`); las rutas de 1.x/2.x fuera de `db/` dejan de aceptarse (change 2026-12-10).
+- `users/$uid` conserva `.read`; su `.write` baja a `db` (validaciones intactas) y a `settings/ads_removed` (3.x,
+  `isBoolean()`); las rutas de 1.x/2.x fuera de `db/` dejan de aceptarse (change 2026-12-10).
 - `feedback/$id`: `.write` solo crear (`!data.exists() && newData.exists()`); `.validate` exige campos obligatorios,
-  tipos y longitudes, `createdAt === now`, `lastAt === now` en `newData` y `$other: false`; `.indexOn` en `createdAt`.
+  tipos y longitudes, `createdAt === now`, `lastAt === now`, `lastId === $id` y `$other: false`; `.indexOn` en `createdAt`.
 - `feedbackMeta/lastAt`: `.write` con `newData.exists()`; `.validate` `=== now` y anterior ausente o `< now - 60000`.
 
 Correo (`functions/`, TypeScript, D1, D2, D11):
@@ -79,8 +79,8 @@ Documentos: ADR 0005 «Canal de sugerencias y envío de correo» (D1, D2, D3, R1
   - C — A ahora, B como deuda.
 - Recomendación: B, porque AC7 es imposible sin R1 y R2 solo sustituye código muerto.
 - Refactors aprobados:
-  - R1 Reglas por rama: el `.write` de `users/$uid` baja a `users/$uid/db` y `settings/ads_removed`; `feedback` y
-    `feedbackMeta/lastAt` con reglas propias. Las escrituras de sync no cambian (AC12; tests de regresión en el emulador antes de tocar nada).
+  - R1 Reglas por rama: el `.write` de `users/$uid` baja a `db` y `settings/ads_removed`; `feedback` y `feedbackMeta`
+    con reglas propias. Las escrituras de sync no cambian (AC12; tests de regresión en el emulador antes de tocar nada).
   - R2 El port `PlatformInfo` sustituye a la plantilla `Platform.kt` y sus dos actuals.
 - Deuda (C): `FormUiState` con texto literal (#64); cuatro sitios por cada ruta de formulario nueva (journal).
 
@@ -92,7 +92,8 @@ Documentos: ADR 0005 «Canal de sugerencias y envío de correo» (D1, D2, D3, R1
 - D2 Tope sin contador: la función cuenta los mensajes del usuario con `createdAt` de las últimas 24 h y envía si son 10
   o menos. Fiable porque el cliente no edita ni borra (R1) y `createdAt` es del servidor. Descartados: nodo fuera de
   `users/{uid}` (sobrevive al borrado, AC8) y contador en `feedbackMeta` (estado duplicado y transacción).
-- D3 Límite por minuto: `lastAt` va en la misma actualización, el mensaje exige `lastAt === now` y `lastAt` no se borra.
+- D3 Límite por minuto: `lastAt` y `lastId` en la misma actualización; el mensaje exige `lastAt === now` y
+  `lastId === $id` (un mensaje por escritura; change 2026-12-10); `lastAt` no se borra.
 - D4 `PlatformInfo` como interfaz con implementación en `platformModule` (patrón de `CalendarManager`, pauta de
   `sdd-flow:kmp-platform-code`); descartado `expect fun`: sin fake para el ViewModel y Context por service locator.
 - D5 Valorar: Android `market://details?id=al.ahgitdevelopment.municion` y, si falla, la ficha web de Play; iOS
@@ -142,8 +143,7 @@ Documentos: ADR 0005 «Canal de sugerencias y envío de correo» (D1, D2, D3, R1
 
 ## Riesgos
 
-- R1 rechaza escrituras de clientes antiguos fuera de `db/` → inventario con `git grep` en `v3.3.0` y anteriores antes
-  de tocar las reglas; si aparece otra ruta, recibe su `.write` y se para en un gate de `change`.
+- R1 rechaza escrituras antiguas fuera de `db/` → inventario de T4: `settings/ads_removed` (3.x) conserva su `.write`.
 - La app sale antes que reglas y función → mensajes sin validar ni correo; D12 y la lista del PR fijan el orden.
 - Escritura retenida sin conexión (D9) → puede llegar tras un error visible, sin duplicados; en iOS sin verificar.
 - La contraseña de aplicación exige verificación en dos pasos en Workspace → paso del propietario; sin ella no hay correo.

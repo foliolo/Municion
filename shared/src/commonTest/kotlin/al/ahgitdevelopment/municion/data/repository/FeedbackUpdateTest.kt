@@ -33,9 +33,15 @@ class FeedbackUpdateTest {
                 "feedback/k1/osVersion",
                 "feedback/k1/deviceModel",
                 "feedbackMeta/lastAt",
+                "feedbackMeta/lastId",
             ),
             update.keys,
         )
+    }
+
+    @Test
+    fun `sugerencias-y-valoracion AC7 the update names its message in lastId, so one write carries one message`() {
+        assertEquals("k1", feedbackUpdate("k1", feedback(), ServerTime)["feedbackMeta/lastId"])
     }
 
     @Test
@@ -63,7 +69,14 @@ class FeedbackUpdateTest {
         val update = feedbackUpdate("k1", feedback(technical = null), ServerTime)
 
         assertEquals(
-            setOf("feedback/k1/type", "feedback/k1/message", "feedback/k1/createdAt", "feedback/k1/locale", "feedbackMeta/lastAt"),
+            setOf(
+                "feedback/k1/type",
+                "feedback/k1/message",
+                "feedback/k1/createdAt",
+                "feedback/k1/locale",
+                "feedbackMeta/lastAt",
+                "feedbackMeta/lastId",
+            ),
             update.keys,
         )
     }

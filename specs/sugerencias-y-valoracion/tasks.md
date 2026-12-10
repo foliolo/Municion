@@ -40,7 +40,7 @@ Reglas solo en el emulador: `firebase emulators:exec --only database --project d
 - [x] T24 `FeedbackFormContent.kt` sin estado: segmentado, campo multilínea con contador y error, casilla con los cinco valores, etiquetas de accesibilidad; previews vacío, con errores y enviando → AC2, AC3, AC10
 - [x] T25 `FeedbackFormScreen.kt` (patrón de `TiradaFormScreen`, `TextFieldState` con `rememberSaveable`, D8) y `composable<FeedbackForm>` en `MunicionNavHost` con `onFormSaved` → AC4, AC5
 - [x] T26 `ui/settings/StoreReview.kt` (T14 verde); `AccountSettingsScreen.kt`: sección `settings_section_help` entre Privacidad y Cuenta, filas a `FeedbackForm` y `openFirstUri`; `AccountSettingsViewModel` con `PlatformInfo`; previews con la sección → AC1, AC9, AC10
-- [ ] T27 `database.rules.json`: `feedback` y `feedbackMeta/lastAt` con la forma del journal (Reglas: herencia y rutas); T5, T6, T18 y T19 verdes → AC4, AC7, AC12
+- [x] T27 `database.rules.json`: `feedback` y `feedbackMeta/lastAt` con la forma del journal (Reglas: herencia y rutas); T5, T6, T18 y T19 verdes → AC4, AC7, AC12
 - [ ] T28 `functions/src/feedbackMail.ts` y `handleFeedback.ts`; T16–T17 verdes → AC6, AC7, AC13
 - [ ] T29 `functions/src/index.ts`: `onValueCreated` en `us-central1`, secretos `SMTP_USER`/`SMTP_PASSWORD`, `maxInstances` bajo, sin reintentos, Admin SDK y `nodemailer` (D1); `functions` en `firebase.json`; `npm run build` verde → AC6, AC13
 - [ ] T30 `.github/workflows/build.yml`: job `functions` de D13 (Node 24, Java 21, `npm ci`, build, unit y reglas con `--project demo-municion`) → AC7, AC12

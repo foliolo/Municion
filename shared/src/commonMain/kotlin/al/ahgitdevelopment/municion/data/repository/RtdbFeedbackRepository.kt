@@ -37,7 +37,8 @@ class RtdbFeedbackRepository(
 
 /**
  * Paths relative to `users/{uid}`. Values are strings (iOS turns booleans into 0/1) except [serverTime], which goes
- * in both `createdAt` and `feedbackMeta/lastAt`: the rules require both to equal the server's `now`.
+ * in both `createdAt` and `feedbackMeta/lastAt`: the rules require both to equal the server's `now`. `lastId` names
+ * the message, so a write cannot carry more than one.
  */
 fun feedbackUpdate(
     key: String,
@@ -58,6 +59,7 @@ fun feedbackUpdate(
             put("$message/deviceModel", technical.deviceModel)
         }
         put("feedbackMeta/lastAt", serverTime)
+        put("feedbackMeta/lastId", key)
     }
 }
 
