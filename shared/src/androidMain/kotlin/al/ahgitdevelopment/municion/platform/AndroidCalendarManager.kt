@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.platform
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
@@ -17,8 +18,9 @@ import kotlin.time.ExperimentalTime
 
 /**
  * Android [CalendarManager] backed by [CalendarContract]: inserts one-hour events in the primary
- * calendar and deletes them by matching title and description within the event's day, using only
- * WRITE_CALENDAR (a selection delete; querying would need READ_CALENDAR).
+ * calendar, each with an alert at its start (like the iOS EKAlarm), and deletes them by matching
+ * title and description within the event's day, using only WRITE_CALENDAR (a selection delete;
+ * querying would need READ_CALENDAR). The provider drops an event's reminders with the event.
  */
 class AndroidCalendarManager(
     private val context: Context,
@@ -41,8 +43,15 @@ class AndroidCalendarManager(
                     put(CalendarContract.Events.DESCRIPTION, event.notes)
                     put(CalendarContract.Events.CALENDAR_ID, PRIMARY_CALENDAR_ID)
                     put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.currentSystemDefault().id)
+                    put(CalendarContract.Events.HAS_ALARM, 1)
                 }
-            context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
+            val eventUri = context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values) ?: return@withContext
+            // Without a reminder row the event sits silently unless the calendar has default alerts (#70).
+            val reminder =
+                ContentValues().apply {
+                    reminderColumns(ContentUris.parseId(eventUri)).forEach { (column, value) -> put(column, value) }
+                }
+            context.contentResolver.insert(CalendarContract.Reminders.CONTENT_URI, reminder)
         }
     }
 
@@ -70,3 +79,11 @@ class AndroidCalendarManager(
         const val PRIMARY_CALENDAR_ID = 1L
     }
 }
+
+/** Columns of the reminder attached to each event: an alert at the event's start (offset 0). */
+internal fun reminderColumns(eventId: Long): Map<String, Long> =
+    mapOf(
+        CalendarContract.Reminders.EVENT_ID to eventId,
+        CalendarContract.Reminders.MINUTES to 0L,
+        CalendarContract.Reminders.METHOD to CalendarContract.Reminders.METHOD_ALERT.toLong(),
+    )
