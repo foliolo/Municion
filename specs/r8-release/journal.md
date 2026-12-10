@@ -1,0 +1,177 @@
+# Journal — R8 en la build de release de Android
+
+Log de solo-añadir de esta feature. Nada aquí es normativo: lo son el spec, el plan y las tareas. Aquí
+vive todo lo que si no los inflaría, para que sigan siendo baratos de releer. Los agentes lo leen por
+secciones, nunca entero.
+
+Añade las entradas al final de su sección. Nunca reescribas ni borres una anterior: táchala si resultó
+ser incorrecta y di por qué.
+
+## Descubrimiento
+
+### 2026-12-10 — define
+
+**Estado de partida**
+
+- `androidApp/build.gradle.kts:70-78`: release con `isMinifyEnabled = false`, `isShrinkResources = false`,
+  `proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")` y un
+  `TODO(release hardening)` en la línea 71.
+- `androidApp/proguard-rules.pro`: 46 líneas (análisis abajo). `:shared` (plugin
+  `com.android.kotlin.multiplatform.library`) no publica consumer rules.
+- Plugin `firebase.crashlytics` 3.0.8 aplicado en `androidApp/build.gradle.kts:10`, sin bloque
+  `firebaseCrashlytics {}`.
+- `gradle.properties`: sin `android.enableR8.fullMode` (modo completo por defecto); configuration cache y
+  build cache activos.
+- Versiones relevantes: AGP 9.5.3, Kotlin 2.5.0, kotlinx-serialization 1.13.0, Room 2.8.5, Navigation CMP
+  2.10.0-rc01, WorkManager 2.12.0, credentials 1.6.0, purchases-kmp 4.3.0, GitLive 2.4.0, Firebase BoM
+  34.19.0, play-services-ads 25.5.0, UMP 4.0.0, Ktor 3.6.2 (OkHttp), Coil 3.6.3.
+- Fastfile: `release_from_tag` (l.10-39) e `internal` (l.43-71) llaman a
+  `upload_to_play_store(apk: "../androidApp/build/outputs/apk/release/androidApp-release.apk", skip_upload_aab: true, …)`
+  sin `mapping`. `deploy-android.yml` ejecuta `release_from_tag` desde `androidApp/` (nunca se ha usado).
+- Tamaño de referencia: APK 4.1.0 ≈ 35 MB (issue #74). La medición propia es el paso 1 del plan.
+- `tmp/` no está en `.gitignore` (sí `.artifacts/`).
+
+**Qué depende de nombres o de reflexión en runtime**
+
+1. Rutas (`ui/navigation/NavRoutes.kt`): 7 `data object` y 4 `data class` con args `Int?`, todas
+   implementan el `sealed interface Route`. Navigation construye el string de la ruta con
+   `serializer.descriptor.serialName`, que es un literal del `$serializer` generado: R8 no lo cambia. La UI
+   lo compara con `X::class.qualifiedName`, que sí cambia al ofuscar: `ScreenChrome.kt:20` (`Route.routeName`)
+   y `:22-23`, `MainScreen.kt:71`, `MunicionBottomBar.kt:91`, `MunicionFAB.kt:39-43`,
+   `MunicionTopBar.kt:59-61,141-165`. Los `route.contains("LicenciaForm")`… usan el serialName y son seguros.
+   Sin la regla de nombres, en release: Login no cuenta como pantalla de auth (banner sobre el login),
+   ninguna pestaña sale marcada, no hay FAB «Añadir» ni títulos. R8 ≥ 9.1 además reempaqueta clases.
+2. `navController.navigate(instancia)` → `route::class.serializer()` → búsqueda reflexiva de
+   `Companion`/`INSTANCE` y `serializer()`. La cubren las reglas que trae kotlinx-serialization.
+   `composable<T>` y `toRoute<T>()` usan `serializer<T>()` reificado (intrínseco del plugin, sin reflexión).
+3. DTOs (`data/sync/dto/FirebaseDtos.kt`, 4 clases): se leen con `snapshot.value(XDto.serializer())`
+   (`MunicionRtdbDatasource.kt:66-75`). Las entidades se escriben con `setValue(entity) { encodeDefaults = true }`
+   (reificado, `:39-60`). GitLive codifica a Map con el descriptor: las claves son serialNames literales y
+   ofuscar los campos no cambia el JSON.
+4. Cola: `SyncOutboxEnqueuer.kt:28-43` guarda el tipo como literal (`"Licencia"`…) y el payload con
+   `json.encodeToString(entity)`; `SyncOutboxDrainer.kt:77-80` lo lee con `decodeFromString<T>`. Los payloads
+   escritos por la 4.1.0 se leen igual.
+5. Room KMP: `@ConstructedBy` instancia el `_Impl` directamente; SQL y columnas son literales de KSP.
+6. WorkManager: `SyncOutboxWorker` y `TombstoneCleanupWorker` (`shared/src/androidMain/.../data/sync/`),
+   periódicos con `ExistingPeriodicWorkPolicy.KEEP`. WorkManager guarda el nombre de clase en su base, así
+   que el trabajo encolado por la 4.1.0 se instancia por nombre tras actualizar. Si R8 lo renombrara, el
+   sync en segundo plano moriría en silencio para quien actualice. Las reglas de WorkManager conservan las
+   subclases públicas de `ListenableWorker` con su constructor; el guard lo confirma en cada release.
+7. Manifest: `MunicionApplication`, `MainActivity`, `MyFirebaseMessagingService` y `FileProvider` → reglas
+   de AAPT2.
+8. Recursos: no hay `getIdentifier`; los Compose resources viajan como assets (el shrinker no los toca);
+   `admob_app_id` (resValue) y `xml/file_paths` se referencian desde el manifest.
+9. Ningún `simpleName`, `javaClass` ni `Class.forName` en `shared/src`; nada persistido con nombres de clase
+   salvo lo de WorkManager.
+10. Koin: DSL por constructor (`singleOf`, `viewModelOf`); las claves por `KClass` son coherentes dentro de
+    una build.
+
+**`androidApp/proguard-rules.pro` según `android-skills:r8-analyzer` (`INSPECT-RULES.md`)**
+
+- L5-8 `-keepattributes Signature`, `*Annotation*`, `EnclosingMethod`, `InnerClasses`: no son keep rules.
+  `proguard-android-optimize.txt` ya mantiene las anotaciones visibles en runtime; `Signature` solo lo usa
+  la reflexión genérica y las librerías que la necesitan (Gson ≥ 2.11) lo declaran; `InnerClasses`/
+  `EnclosingMethod` solo importan para reflexión sobre clases anidadas (las rutas son de primer nivel). En
+  modo completo solo afectan a clases conservadas. Quitar.
+- L10 `-keepattributes SourceFile,LineNumberTable`: posiblemente redundante desde AGP 8.6 (retrace de
+  fichero y línea por defecto); coste de optimización nulo. Mantener.
+- L11 `-keep public class * extends java.lang.Exception`: amplia (caso *Global keep rules*): conserva clase y
+  nombre de toda excepción pública de la app y de las librerías (Firebase, GMS, Ktor, OkHttp,
+  coroutines…). Firebase la da por opcional («keep custom exceptions»); con el mapping, Crashlytics agrupa
+  y desofusca igual. Quitar.
+- L16-17 `-keep class com.google.firebase.** { *; }` y `-keep class com.google.android.gms.** { *; }`:
+  caso *Official libraries* / conservación de librería entera. Es previsiblemente la regla de más impacto
+  del informe (play-services-ads es grande). Firebase, GMS, AdMob y UMP traen sus reglas. Quitar.
+- L18 `-dontwarn com.google.android.gms.**`: oculta clases ausentes de verdad. Quitar; `-dontwarn`
+  puntuales si `missing_rules.txt` los pide.
+- L24 `-keep class al.ahgitdevelopment.municion.data.local.room.entities.** { *; }`: casos *Overly broad
+  data model rules* y *Room database* (ideal: ninguna). El comentario («KSP DAOs reflect on field names»,
+  «Realtime Database») es falso: Room genera acceso directo y GitLive usa serializers, no el
+  `CustomClassMapper` de Firebase. Quitar.
+- L29 `-keepnames class al.ahgitdevelopment.municion.ui.navigation.** { *; }`: necesaria en esencia (punto 1)
+  pero amplia: conserva el nombre de toda clase del paquete (`MunicionNavHost`, sus lambdas de Compose…) y
+  de todos sus miembros. Acotar a `-keepnames class * implements al.ahgitdevelopment.municion.ui.navigation.Route`
+  (11 clases, solo el nombre) y moverla a `:shared` (R1, D2).
+- L34-46 reglas «oficiales» de kotlinx.serialization: caso *Official Kotlin libraries*; idénticas a las que
+  trae `kotlinx-serialization-core` (que además cubren `object` con `INSTANCE`). El analizador debería
+  listarlas como `identical_rules`. Quitar la copia de la app. `RuntimeInvisible*Annotations` no se leen
+  nunca en runtime.
+
+**Reglas que ya traen las librerías**
+
+- kotlinx-serialization: README, «By default, proguard rules are supplied with the library»; `rules/common.pro`
+  conserva `Companion`, `serializer()` de companions, `INSTANCE` + `serializer()` de objects,
+  `RuntimeVisibleAnnotations` y `AnnotationDefault`. Excepción: companions con nombre (no hay ninguno).
+- credentials-play-services-auth: consumer rules propias desde 1.3.0-alpha03 (b/288120539); se usa 1.6.0.
+  La regla manual antigua `-if class androidx.credentials.CredentialManager` ya no hace falta.
+- RevenueCat: el SDK Android trae `-keep class com.revenuecat.** { *; }`, amplia a propósito (no editable).
+  El módulo Amazon llegó a traer `-dontoptimize`; AGP 9 filtra las opciones globales de reglas de librería.
+- Firebase, GMS, AdMob, UMP, WorkManager, Room, Navigation, Lifecycle y Compose: reglas propias.
+- Ktor y OkHttp: pueden aparecer clases ausentes en `missing_rules.txt`; se resuelven con `-dontwarn`
+  puntuales.
+
+**Verificaciones externas**
+
+- Plugin KMP, *Publish consumer keep rules*: https://developer.android.com/kotlin/multiplatform/plugin —
+  `kotlin { android { optimization { consumerKeepRules.apply { publish = true; file("consumer-proguard-rules.pro") } } } }`.
+- AGP 9.3: https://developer.android.com/build/releases/agp-9-3-0-release-notes — tarea
+  `analyzeReleaseR8Config`; source set `src/VARIANTE/keepRules/*.keep` válido también para consumer rules
+  KMP, pero sin ejemplo de directorio para el plugin KMP (no se usa). 9.3.3 arregla que
+  `optimization { enable = true }` no fijaba `isMinifyEnabled` en el `ApplicationVariant`; 9.3.0-alpha04
+  arregla que el source set `keepRules` de KMP se ignoraba sin `publish = true`.
+- Firebase: https://firebase.google.com/docs/crashlytics/android/get-deobfuscated-reports — el plugin
+  detecta la ofuscación y sube el mapping; las reglas de `SourceFile,LineNumberTable` y de excepciones solo
+  son requisito con ProGuard/DexGuard, la de excepciones es «Optional». No documenta el nombre de la tarea
+  ni si cuelga de `assemble` (lo comprueba D5). La v3 quitó `mappingFile`: el mapping fusionado se pasa solo.
+- fastlane: `supply/lib/supply/uploader.rb` — `upload_mapping(apk_version_codes)` también corre con APK
+  (producto cartesiano mappings × version codes). https://docs.fastlane.tools/advanced/fastlane/ — las
+  acciones corren en la raíz del proyecto (`androidApp/`), el código del Fastfile y `sh` en `./fastlane`.
+- engram: sin observaciones sobre R8 ni keep rules en ningún proyecto. kmp-recipes
+  `build-release/fastlane-release` no cubre mapping.
+
+**Callejones y pendientes de define**
+
+- Define corrió sin shell: no se ha medido el APK, ni ejecutado el analizador, ni `spec-lint`.
+- `optimization { enable = true }`: descartado (D1); revisar cuando Crashlytics documente el DSL nuevo.
+
+**Trazabilidad con los criterios del issue #74**: AC1 → AC1; AC2 → AC2 (Play) y AC3 (Crashlytics);
+AC3 → AC4, AC5, AC6 y AC7 (guard); AC4 → AC8; AC5 → AC9.
+
+## Hallazgos
+
+<Una medición base, un comportamiento sorprendente, un sondeo de un endpoint, un enfoque descartado y
+el motivo. Entradas con `### AAAA-MM-DD — título`.>
+
+## Deuda de diseño
+
+### 2026-12-10 — La UI reconoce la pantalla por el nombre de clase de la ruta
+
+- Qué y dónde: el cromo compara el string de ruta de Navigation (serialName) con `KClass.qualifiedName`
+  (`ScreenChrome.kt:20`, `MunicionFAB.kt:39-43`, `MunicionTopBar.kt:59-61,141-165`,
+  `MunicionBottomBar.kt:91`, `MainScreen.kt:71`). Solo coinciden porque nadie renombra las clases; en Android
+  release lo sostiene una regla `-keepnames` (R1) y ya era un riesgo latente en iOS.
+- Arreglo: reconocer el destino con `NavDestination.hasRoute(KClass)` (compara el hash del serializer) y que
+  `chromeFor` reciba el destino o una clave tipada; después, borrar la consumer rule y la parte de rutas del
+  guard.
+- Por qué espera: cambia el cromo en Android e iOS y este sprint no hay verificación en dispositivo
+  (opción C del plan).
+- Disparador: issue aparte, a proponer al owner; o el primer fallo de cromo en iOS; o la próxima pantalla
+  nueva con cromo propio.
+
+## Cambios tras la aprobación
+
+<Lo escribe el paso `change`: qué se movió, por qué y qué documentos se actualizaron.>
+
+## Hallazgos de converge
+
+<Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
+checks y qué huecos se añadieron a `tasks.md`.>
+
+## Excepciones
+
+- 2026-12-10 — AC8 (regresión en dispositivo real) no aprobada este sprint. Checklist en `plan.md`, sección
+  *Checklist de regresión en dispositivo*. Con aprobación para esa ejecución (skill `verify-on-device`):
+  `SDD_DEVICE_APPROVED=1 adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk`
+  (con `ANDROID_SERIAL` si hay varios dispositivos), encima de la 4.1.0 instalada desde Play.
+- 2026-12-10 — AC2, subida real a Play: requiere lanzar una lane que sube a la tienda (aprobación explícita
+  aparte). Se comprobará en la próxima publicación (punto 13 de la checklist).
