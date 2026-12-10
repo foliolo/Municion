@@ -13,6 +13,7 @@ import al.ahgitdevelopment.municion.ui.navigation.RouteClass
 import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import al.ahgitdevelopment.municion.ui.navigation.screenRoutes
+import al.ahgitdevelopment.municion.ui.viewmodel.MainViewModel.SyncState
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 
@@ -55,3 +56,12 @@ fun chromeFor(
         in listScreens -> ScreenChrome(topBar = true, bottomBar = true, fab = true, banner = showAds)
         else -> ScreenChrome(topBar = true, fab = hasSaveCallback, banner = showAds)
     }
+
+/** What the list top bar shows for sync. */
+enum class SyncAction { PROGRESS, BUTTON }
+
+/**
+ * Progress while a sync runs, the sync button otherwise. The outcome of the last sync does not hide
+ * the button: after an error it is the way to retry.
+ */
+fun syncActionFor(state: SyncState): SyncAction = if (state is SyncState.Syncing) SyncAction.PROGRESS else SyncAction.BUTTON

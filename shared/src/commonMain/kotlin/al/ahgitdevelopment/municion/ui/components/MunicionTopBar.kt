@@ -14,8 +14,10 @@ import al.ahgitdevelopment.municion.resources.title_guide
 import al.ahgitdevelopment.municion.resources.title_license
 import al.ahgitdevelopment.municion.resources.title_purchase
 import al.ahgitdevelopment.municion.resources.title_settings
+import al.ahgitdevelopment.municion.ui.main.SyncAction
 import al.ahgitdevelopment.municion.ui.main.formScreens
 import al.ahgitdevelopment.municion.ui.main.listScreens
+import al.ahgitdevelopment.municion.ui.main.syncActionFor
 import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.navigation.Compras
 import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
@@ -91,17 +93,16 @@ private fun ListTopBar(
         },
         modifier = modifier,
         actions = {
-            when (syncState) {
-                is SyncState.Syncing ->
+            when (syncActionFor(syncState)) {
+                SyncAction.PROGRESS ->
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.onPrimary,
                         strokeWidth = 2.dp,
                     )
-                is SyncState.Idle ->
+                SyncAction.BUTTON ->
                     IconButton(onClick = onSyncClick) {
                         Icon(Icons.Default.Sync, contentDescription = stringResource(Res.string.action_sync))
                     }
-                else -> Unit
             }
             IconButton(onClick = onSettingsClick) {
                 Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.action_settings))

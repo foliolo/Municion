@@ -18,15 +18,15 @@ Tests en `commonTest`, código en `commonMain`; rutas relativas a `al/ahgitdevel
 - [x] T7 Cierre de R1: en `ui/` no quedan `qualifiedName`, `routeName`, `destination.route` ni `contains("…Form")`; verdes `:shared:compileAndroidMain`, `:shared:compileKotlinIosSimulatorArm64` y `:shared:testAndroidHostTest`; commit `refactor(ui)` → R1, AC9
 
 ## Fase 3 — Tests (rojo: `:shared:testAndroidHostTest` falla)
-- [ ] T8 `ui/main/SyncActionTest` (nuevo): `Syncing` → `PROGRESS`; `Idle`, `Success`, `SuccessWithParseErrors`, `PartialSuccess` y `Error` → `BUTTON`; un test `AC2` propio para `Error` → AC1, AC2, AC3
+- [x] T8 `ui/main/SyncActionTest` (nuevo): `Syncing` → `PROGRESS`; `Idle`, `Success`, `SuccessWithParseErrors`, `PartialSuccess` y `Error` → `BUTTON`; un test `AC2` propio para `Error` → AC1, AC2, AC3
 - [ ] T9 `ui/main/StartDestinationTest`: `tabNavOptions().popUpToRouteObject` es `startDestinationFor(SIGNED_IN)` y `rootNavigationFor(SIGNED_OUT o NEEDS_MIGRATION, SIGNED_IN)`, sin `inclusive`; los actuales intactos → AC4, AC5
 - [ ] T10 `StartDestinationTest`: `tabNavOptions()` tiene `shouldPopUpToSaveState`, `shouldRestoreState` y `shouldLaunchSingleTop` → AC10
 - [ ] T11 `ui/components/ListPhaseTest`: vacía sincronizando → `LOADING`; vacía sin sincronizar → `EMPTY`; con datos sincronizando → `CONTENT`; los `AC11` actuales intactos → AC6, AC7, AC11, AC12
 - [ ] T12 `ui/viewmodel/ShowAdsTest` (nuevo, `runTest`, `backgroundScope`, Turbine): caché `true` da `false` primero sin avanzar el reloj; caché `false` da `true`; sigue los cambios → AC8, AC13
 
 ## Fase 4 — Implementación (verde: `:shared:testAndroidHostTest` y `:shared:compileAndroidMain` tras cada tarea)
-- [ ] T13 `ui/main/ScreenChrome.kt`: `SyncAction` y `syncActionFor` (D1); T8 verde → AC1, AC2, AC3
-- [ ] T14 `ui/components/MunicionTopBar.kt:87-98`: `ListTopBar` pinta según `syncActionFor`; el botón sigue llamando a `onSyncClick` → AC1, AC2
+- [x] T13 `ui/main/ScreenChrome.kt`: `SyncAction` y `syncActionFor` (D1); T8 verde → AC1, AC2, AC3
+- [x] T14 `ui/components/MunicionTopBar.kt:87-98`: `ListTopBar` pinta según `syncActionFor`; el botón sigue llamando a `onSyncClick` → AC1, AC2
 - [ ] T15 `ui/main/StartDestination.kt`: `signedInRoot`, que devuelve `startDestinationFor(SIGNED_IN)`, y `tabNavOptions()` (D4) con la API de T1; T9–T10 verdes → AC4, AC5, AC10
 - [ ] T16 `ui/main/MainScreen.kt:162-168`: `navController.navigate(tab, tabNavOptions())`; fuera el import de `findStartDestination` → AC4, AC5, AC10
 - [ ] T17 `ui/components/ListPhase.kt`: `listPhaseOf(items, isSyncing = false)` y `ListPhaseContent(…, isSyncing = false)`; T11 verde → AC6, AC7, AC11, AC12
