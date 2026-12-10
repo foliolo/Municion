@@ -9,7 +9,9 @@ import al.ahgitdevelopment.municion.data.local.room.MunicionDatabase
 import al.ahgitdevelopment.municion.data.sync.AndroidSyncScheduler
 import al.ahgitdevelopment.municion.data.sync.SyncScheduler
 import al.ahgitdevelopment.municion.platform.AndroidCalendarManager
+import al.ahgitdevelopment.municion.platform.AndroidPlatformInfo
 import al.ahgitdevelopment.municion.platform.CalendarManager
+import al.ahgitdevelopment.municion.platform.PlatformInfo
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -31,6 +33,9 @@ actual val platformModule: Module =
 
         // Calendar reminders via CalendarContract.
         single<CalendarManager> { AndroidCalendarManager(androidContext()) }
+
+        // App version and device details (feedback form, store links).
+        single<PlatformInfo> { AndroidPlatformInfo(androidContext()) }
 
         // Native advanced ads pool (shared across the four list screens).
         single<NativeAdManager> { AdMobNativeAdManager(androidContext(), get(), get()) }

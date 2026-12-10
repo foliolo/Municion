@@ -12,6 +12,8 @@ import al.ahgitdevelopment.municion.data.sync.IosSyncScheduler
 import al.ahgitdevelopment.municion.data.sync.SyncScheduler
 import al.ahgitdevelopment.municion.platform.CalendarManager
 import al.ahgitdevelopment.municion.platform.IosCalendarManager
+import al.ahgitdevelopment.municion.platform.IosPlatformInfo
+import al.ahgitdevelopment.municion.platform.PlatformInfo
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -42,6 +44,9 @@ actual val platformModule: Module =
 
         // Calendar reminders via EventKit.
         single<CalendarManager> { IosCalendarManager() }
+
+        // App version and device details (feedback form, store links).
+        single<PlatformInfo> { IosPlatformInfo() }
 
         // Native advanced ads pool (delegates to the Swift bridge).
         single<NativeAdManager> { IosNativeAdManager(get()) }
