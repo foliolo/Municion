@@ -10,6 +10,10 @@ ROOT_DIR = File.expand_path("../..", __dir__)
 # Without a signing config AGP still finishes assembleRelease, but writes
 # androidApp-release-unsigned.apk instead of this file.
 RELEASE_APK = File.join(ROOT_DIR, "androidApp/build/outputs/apk/release/androidApp-release.apk")
+# R8 mapping of that APK: scripts/r8-guard.sh checks it and Play gets it with the upload
+# (Crashlytics already gets it from assembleRelease).
+RELEASE_MAPPING = File.join(ROOT_DIR, "androidApp/build/outputs/mapping/release/mapping.txt")
+R8_GUARD = File.join(ROOT_DIR, "scripts/r8-guard.sh")
 
 # Extracts the version of a `vMAJOR.MINOR.PATCH` Git tag: "v1.2.3" → "1.2.3".
 # Same rule as iOS, so one tag releases both apps.
@@ -32,7 +36,8 @@ def next_version_code
 end
 
 def build_signed_apk(version_name:, version_code:)
-  FileUtils.rm_f(RELEASE_APK) # an APK left by an earlier build must not pass the check below
+  # An APK or a mapping left by an earlier build must not pass the checks below.
+  FileUtils.rm_f([RELEASE_APK, RELEASE_MAPPING])
   gradle(
     task: ":androidApp:assembleRelease",
     project_dir: "..",
@@ -42,6 +47,8 @@ def build_signed_apk(version_name:, version_code:)
     },
   )
   UI.user_error!("No signed APK at #{RELEASE_APK}: check keystore.properties and the signing secrets") unless File.exist?(RELEASE_APK)
+  # Stops the lane, dry run included, if R8 renamed or dropped a navigation route or a worker.
+  sh(R8_GUARD, RELEASE_MAPPING)
 end
 
 def upload_apk_draft
@@ -49,6 +56,7 @@ def upload_apk_draft
     track: "internal",
     release_status: "draft",
     apk: RELEASE_APK,
+    mapping: RELEASE_MAPPING,
     skip_upload_aab: true,
     skip_upload_metadata: true,
     skip_upload_images: true,

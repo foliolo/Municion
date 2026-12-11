@@ -1,0 +1,24 @@
+# compiler: R8
+# compiler_version: 9.5.0
+# min_api: 26
+# pg_map_id: 0000000
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# Synthetic excerpt for scripts/test/r8-guard-test.sh: the classes of fixtures/checkout/ and look-alikes.
+al.ahgitdevelopment.municion.data.sync.BaseWorker -> o3.a:
+# {"id":"sourceFile","fileName":"Workers.kt"}
+    1:1:void <init>(android.content.Context,androidx.work.WorkerParameters):12:12 -> <init>
+al.ahgitdevelopment.municion.data.sync.UploadWorker -> al.ahgitdevelopment.municion.data.sync.UploadWorker:
+    al.ahgitdevelopment.municion.data.sync.Uploader uploader -> a
+    1:1:void <init>(android.content.Context,androidx.work.WorkerParameters):6:6 -> <init>
+al.ahgitdevelopment.municion.data.sync.UploadWorker$Companion -> o3.b:
+al.ahgitdevelopment.municion.data.sync.WorkerScheduler -> o3.c:
+al.ahgitdevelopment.municion.ui.navigation.ChromeSpec -> o3.d:
+al.ahgitdevelopment.municion.ui.navigation.Home -> al.ahgitdevelopment.municion.ui.navigation.Home:
+    al.ahgitdevelopment.municion.ui.navigation.Home INSTANCE -> INSTANCE
+al.ahgitdevelopment.municion.ui.navigation.HomeKt -> o3.e:
+al.ahgitdevelopment.municion.ui.navigation.ItemForm -> al.ahgitdevelopment.municion.ui.navigation.ItemForm:
+    java.lang.Integer itemId -> a
+al.ahgitdevelopment.municion.ui.navigation.ItemForm$$serializer -> o3.f:
+al.ahgitdevelopment.municion.ui.navigation.ItemForm$Companion -> al.ahgitdevelopment.municion.ui.navigation.ItemForm$Companion:
+al.ahgitdevelopment.municion.ui.navigation.NavRoutesKt -> o3.g:
+al.ahgitdevelopment.municion.ui.navigation.Profile -> al.ahgitdevelopment.municion.ui.navigation.Profile:

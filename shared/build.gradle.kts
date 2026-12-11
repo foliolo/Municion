@@ -69,6 +69,13 @@ kotlin {
         withHostTest {
             isIncludeAndroidResources = true
         }
+        // Keep rules for :shared code travel with the library to the app's R8 (specs/r8-release).
+        optimization {
+            consumerKeepRules.apply {
+                publish = true
+                file("consumer-rules.pro")
+            }
+        }
     }
 
     sourceSets {

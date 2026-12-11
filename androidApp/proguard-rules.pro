@@ -1,46 +1,8 @@
-# R8 / ProGuard rules for the :androidApp module.
-# NOTE: minify/shrink are currently disabled (see androidApp/build.gradle.kts). These
-# rules are the baseline to re-enable during release hardening (KMP migration phase 10/11).
+# R8 rules of the :androidApp shell (release only; debug builds without R8).
+# Libraries ship their own consumer rules and the rules that protect :shared code live in
+# shared/consumer-rules.pro, so this file only holds what the shell needs. Every rule says why it
+# exists; check changes with the r8-analyzer skill and scripts/r8-guard.sh (specs/r8-release).
 
--keepattributes Signature
--keepattributes *Annotation*
--keepattributes EnclosingMethod
--keepattributes InnerClasses
-# Crashlytics readable stack traces
+# Keeps source file names and line numbers so Crashlytics and Play show the line of each frame
+# once the uploaded mapping retraces it. It costs no optimization.
 -keepattributes SourceFile,LineNumberTable
--keep public class * extends java.lang.Exception
-
-# ===========================================================
-# Firebase / Google Play Services (reflection-based)
-# ===========================================================
--keep class com.google.firebase.** { *; }
--keep class com.google.android.gms.** { *; }
--dontwarn com.google.android.gms.**
-
-# ===========================================================
-# Room entities (now in the :shared module). Used by Room (KSP DAOs reflect on
-# field names), by kotlinx.serialization (outbox payloads) and by Realtime Database.
-# ===========================================================
--keep class al.ahgitdevelopment.municion.data.local.room.entities.** { *; }
-
-# ===========================================================
-# Type-safe navigation routes (string-based routing in release)
-# ===========================================================
--keepnames class al.ahgitdevelopment.municion.ui.navigation.** { *; }
-
-# ===========================================================
-# kotlinx.serialization (official rules)
-# ===========================================================
--keepattributes RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations
--keepattributes RuntimeVisibleParameterAnnotations,RuntimeInvisibleParameterAnnotations
-
--if @kotlinx.serialization.Serializable class **
--keepclassmembers class <1> {
-    static <1>$Companion Companion;
-}
--if @kotlinx.serialization.Serializable class ** {
-    static **$* *;
-}
--keepclassmembers class <2>$<3> {
-    kotlinx.serialization.KSerializer serializer(...);
-}
