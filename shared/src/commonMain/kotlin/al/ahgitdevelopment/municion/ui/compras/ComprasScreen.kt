@@ -40,6 +40,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ComprasContent(
     navController: NavHostController,
     snackbarHostState: SnackbarHostState,
+    isSyncing: Boolean,
     viewModel: CompraViewModel = koinViewModel(),
 ) {
     val compras by viewModel.compras.collectAsStateWithLifecycle()
@@ -87,6 +88,7 @@ fun ComprasContent(
 
     ComprasListContent(
         compras = compras,
+        isSyncing = isSyncing,
         nativeAds = nativeAds,
         needsAttentionCount = needsAttentionCount,
         onItemClick = { navController.navigate(CompraForm(compraId = it.id)) },
@@ -99,12 +101,18 @@ fun ComprasListContent(
     compras: List<Compra>?,
     onItemClick: (Compra) -> Unit,
     onDeleteClick: (Compra) -> Unit,
+    isSyncing: Boolean,
     onImageClick: (String) -> Unit = {},
     nativeAds: List<NativeAdHandle> = emptyList(),
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    ListPhaseContent(items = compras, emptyMessage = stringResource(Res.string.empty_no_purchases), modifier = modifier) { loaded ->
+    ListPhaseContent(
+        items = compras,
+        emptyMessage = stringResource(Res.string.empty_no_purchases),
+        modifier = modifier,
+        isSyncing = isSyncing,
+    ) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(top = 8.dp, bottom = FabClearance),

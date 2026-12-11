@@ -5,6 +5,11 @@ import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.Login
 import al.ahgitdevelopment.municion.ui.navigation.Migration
 import al.ahgitdevelopment.municion.ui.navigation.Route
+import androidx.navigation.NavOptions
+import androidx.navigation.navOptions
+
+/** Base of the back stack in a signed-in session, whether the app started signed in or signed in later. */
+val signedInRoot: Route = Licencias
 
 /**
  * First screen of the app for a resolved [gate]; `null` while the session is still unknown, so the
@@ -16,7 +21,7 @@ fun startDestinationFor(gate: AuthGate): Route? =
         AuthGate.UNKNOWN -> null
         AuthGate.SIGNED_OUT -> Login
         AuthGate.NEEDS_MIGRATION -> Migration
-        AuthGate.SIGNED_IN -> Licencias
+        AuthGate.SIGNED_IN -> signedInRoot
     }
 
 /**
@@ -27,3 +32,16 @@ fun rootNavigationFor(
     previous: AuthGate,
     current: AuthGate,
 ): Route? = if (previous == current) null else startDestinationFor(current)
+
+/**
+ * Navigation to a bottom-bar tab: pops up to [signedInRoot], saving the state of the tab it leaves and
+ * restoring the target's, so switching tabs never grows the stack and "back" goes to licencias, then
+ * out. The graph's start destination is not the base after a sign-in in the same run: it is login,
+ * already popped, and popping up to it removed nothing.
+ */
+fun tabNavOptions(): NavOptions =
+    navOptions {
+        popUpTo(signedInRoot) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }

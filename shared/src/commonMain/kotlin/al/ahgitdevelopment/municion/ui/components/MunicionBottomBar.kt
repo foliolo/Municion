@@ -6,11 +6,11 @@ import al.ahgitdevelopment.municion.resources.section_competiciones_title
 import al.ahgitdevelopment.municion.resources.section_compras_title
 import al.ahgitdevelopment.municion.resources.section_guias_title
 import al.ahgitdevelopment.municion.resources.section_licencias_title
-import al.ahgitdevelopment.municion.ui.main.routeName
 import al.ahgitdevelopment.municion.ui.navigation.Compras
 import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.Route
+import al.ahgitdevelopment.municion.ui.navigation.RouteClass
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +59,7 @@ data class BottomNavItem(
  */
 @Composable
 fun MunicionBottomBar(
-    currentRoute: String?,
+    currentScreen: RouteClass?,
     onTabClick: (Route) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -88,7 +88,7 @@ fun MunicionBottomBar(
                 label = {
                     Text(stringResource(item.label), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 },
-                selected = currentRoute == item.route.routeName,
+                selected = currentScreen == item.route::class,
                 onClick = { onTabClick(item.route) },
                 colors =
                     NavigationBarItemDefaults.colors(
@@ -107,6 +107,6 @@ fun MunicionBottomBar(
 @Composable
 private fun PreviewMunicionBottomBar() {
     MunicionTheme {
-        MunicionBottomBar(currentRoute = Guias.routeName, onTabClick = {})
+        MunicionBottomBar(currentScreen = Guias::class, onTabClick = {})
     }
 }

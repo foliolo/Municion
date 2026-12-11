@@ -38,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -66,9 +65,7 @@ fun MainScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    // Until the NavController reports its first entry, what is on screen is the start destination:
-    // the chrome must match it from the very first frame.
-    val currentRoute = navBackStackEntry?.destination?.route ?: startDestination.routeName
+    val screen = remember(navBackStackEntry) { currentScreen(navBackStackEntry?.destination, startDestination) }
 
     var formSaveCallback by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showLicenciaDialog by remember { mutableStateOf(false) }
@@ -87,12 +84,11 @@ fun MainScreen(
         routedGate = gate
         if (root != null) navController.navigate(root) { popUpTo(0) { inclusive = true } }
     }
-    // Initial sync when a signed-in session starts: at launch, or right after signing in.
-    LaunchedEffect(gate) {
-        if (gate == AuthGate.SIGNED_IN) viewModel.initSync()
-    }
+    // Initial sync when a signed-in session starts: at launch, or right after signing in. This effect
+    // runs again when Android recreates the activity; the ViewModel remembers the gate and skips it.
+    LaunchedEffect(gate) { viewModel.onSessionGate(gate) }
 
-    val chrome = chromeFor(currentRoute, hasSaveCallback = formSaveCallback != null, showAds = showAds)
+    val chrome = chromeFor(screen, hasSaveCallback = formSaveCallback != null, showAds = showAds)
 
     if (showLicenciaDialog) {
         LicenciaSelectionDialog(
@@ -129,7 +125,7 @@ fun MainScreen(
         topBar = {
             if (chrome.topBar) {
                 MunicionTopBar(
-                    currentRoute = currentRoute,
+                    currentScreen = screen,
                     syncState = syncState,
                     onSyncClick = { viewModel.syncFromFirebase() },
                     onSettingsClick = { navController.navigate(Settings) },
@@ -158,14 +154,8 @@ fun MainScreen(
                     exit = slideOutVertically(targetOffsetY = { it }),
                 ) {
                     MunicionBottomBar(
-                        currentRoute = currentRoute,
-                        onTabClick = { tab ->
-                            navController.navigate(tab) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        currentScreen = screen,
+                        onTabClick = { tab -> navController.navigate(tab, tabNavOptions()) },
                     )
                 }
             }
@@ -173,7 +163,7 @@ fun MainScreen(
         floatingActionButton = {
             if (chrome.fab) {
                 MunicionFAB(
-                    currentRoute = currentRoute,
+                    currentScreen = screen,
                     onAddLicencia = { navController.navigate(LicenciaForm()) },
                     onAddGuia = {
                         if (licencias.isEmpty()) {
@@ -208,6 +198,7 @@ fun MainScreen(
                 // This scope outlives the form, so the message stays on screen over the list.
                 scope.launch { snackbarHostState.showSnackbar(message) }
             },
+            isSyncing = { syncState is MainViewModel.SyncState.Syncing },
             startDestination = startDestination,
         )
     }

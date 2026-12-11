@@ -11,26 +11,34 @@ import androidx.compose.ui.tooling.preview.Preview
 /** What a list screen shows for its items; `null` items means the database has not answered yet. */
 enum class ListPhase { LOADING, EMPTY, CONTENT }
 
-fun listPhaseOf(items: List<*>?): ListPhase =
+/**
+ * An empty list is still loading while a sync runs ([isSyncing]): the first sync after signing in
+ * fills the database, and "no records" meanwhile was wrong. Items on screen stay during any sync.
+ */
+fun listPhaseOf(
+    items: List<*>?,
+    isSyncing: Boolean = false,
+): ListPhase =
     when {
         items == null -> ListPhase.LOADING
-        items.isEmpty() -> ListPhase.EMPTY
+        items.isEmpty() -> if (isSyncing) ListPhase.LOADING else ListPhase.EMPTY
         else -> ListPhase.CONTENT
     }
 
 /**
- * Body of a list screen by [ListPhase]. While the first database read is pending it draws nothing:
- * showing the "empty" message first and the items a frame later looked like a broken empty screen
- * at launch and on the first visit to each tab.
+ * Body of a list screen by [ListPhase]. While loading it draws nothing: showing the "empty" message
+ * first and the items a frame later looked like a broken empty screen at launch, on the first visit
+ * to each tab and during the first sync after signing in.
  */
 @Composable
 fun <T> ListPhaseContent(
     items: List<T>?,
     emptyMessage: String,
     modifier: Modifier = Modifier,
+    isSyncing: Boolean = false,
     content: @Composable (List<T>) -> Unit,
 ) {
-    when (listPhaseOf(items)) {
+    when (listPhaseOf(items, isSyncing)) {
         ListPhase.LOADING -> Spacer(modifier.fillMaxSize())
         ListPhase.EMPTY -> EmptyState(message = emptyMessage, modifier = modifier.fillMaxSize())
         ListPhase.CONTENT -> content(items.orEmpty())

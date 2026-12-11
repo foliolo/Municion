@@ -23,7 +23,8 @@ import androidx.navigation.toRoute
 
 /**
  * Single NavHost. Child screens are content-only (the Scaffold lives in MainScreen).
- * Routes carry entity ids; form/settings screens are placeholders until phases 6 (forms) / 8.
+ * Routes carry entity ids. [isSyncing] is read inside each list destination: a captured Boolean
+ * would change the graph builder and rebuild the graph on every sync start and end.
  */
 @Composable
 fun MunicionNavHost(
@@ -32,6 +33,7 @@ fun MunicionNavHost(
     snackbarHostState: SnackbarHostState,
     onRegisterSaveCallback: ((() -> Unit)?) -> Unit,
     onFormSaved: (message: String) -> Unit,
+    isSyncing: () -> Boolean,
     startDestination: Route = Licencias,
     modifier: Modifier = Modifier,
 ) {
@@ -47,16 +49,16 @@ fun MunicionNavHost(
             MigrationScreen(onMigrationSuccess = {})
         }
         composable<Licencias> {
-            LicenciasContent(navController, snackbarHostState)
+            LicenciasContent(navController, snackbarHostState, isSyncing = isSyncing())
         }
         composable<Guias> {
-            GuiasContent(navController, snackbarHostState)
+            GuiasContent(navController, snackbarHostState, isSyncing = isSyncing())
         }
         composable<Compras> {
-            ComprasContent(navController, snackbarHostState)
+            ComprasContent(navController, snackbarHostState, isSyncing = isSyncing())
         }
         composable<Tiradas> {
-            TiradasContent(navController, snackbarHostState)
+            TiradasContent(navController, snackbarHostState, isSyncing = isSyncing())
         }
         composable<Settings> {
             AccountSettingsContent(navController, snackbarHostState)

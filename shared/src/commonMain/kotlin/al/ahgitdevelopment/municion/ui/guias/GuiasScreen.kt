@@ -39,6 +39,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun GuiasContent(
     navController: NavHostController,
     snackbarHostState: SnackbarHostState,
+    isSyncing: Boolean,
     viewModel: GuiaViewModel = koinViewModel(),
 ) {
     val guias by viewModel.guias.collectAsStateWithLifecycle()
@@ -78,6 +79,7 @@ fun GuiasContent(
 
     GuiasListContent(
         guias = guias,
+        isSyncing = isSyncing,
         nativeAds = nativeAds,
         needsAttentionCount = needsAttentionCount,
         onItemClick = { navController.navigate(GuiaForm(guiaId = it.id)) },
@@ -90,12 +92,18 @@ fun GuiasListContent(
     guias: List<Guia>?,
     onItemClick: (Guia) -> Unit,
     onDeleteClick: (Guia) -> Unit,
+    isSyncing: Boolean,
     onImageClick: ((String) -> Unit)? = null,
     nativeAds: List<NativeAdHandle> = emptyList(),
     needsAttentionCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    ListPhaseContent(items = guias, emptyMessage = stringResource(Res.string.empty_no_guides), modifier = modifier) { loaded ->
+    ListPhaseContent(
+        items = guias,
+        emptyMessage = stringResource(Res.string.empty_no_guides),
+        modifier = modifier,
+        isSyncing = isSyncing,
+    ) { loaded ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(horizontal = 8.dp),
             contentPadding = PaddingValues(top = 8.dp, bottom = FabClearance),

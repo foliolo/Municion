@@ -7,7 +7,9 @@ import al.ahgitdevelopment.municion.ui.navigation.Login
 import al.ahgitdevelopment.municion.ui.navigation.Migration
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StartDestinationTest {
     @Test
@@ -55,5 +57,26 @@ class StartDestinationTest {
     @Test
     fun `AC13 signing out navigates once to login`() {
         assertEquals(Login, rootNavigationFor(previous = AuthGate.SIGNED_IN, current = AuthGate.SIGNED_OUT))
+    }
+
+    @Test
+    fun `barra-sync-y-navegacion AC4 AC5 tabs pop up to the signed-in root, at launch or after signing in`() {
+        val popUpTo = tabNavOptions().popUpToRouteObject
+        assertEquals(startDestinationFor(AuthGate.SIGNED_IN), popUpTo)
+        assertEquals(rootNavigationFor(previous = AuthGate.SIGNED_OUT, current = AuthGate.SIGNED_IN), popUpTo)
+        assertEquals(rootNavigationFor(previous = AuthGate.NEEDS_MIGRATION, current = AuthGate.SIGNED_IN), popUpTo)
+    }
+
+    @Test
+    fun `barra-sync-y-navegacion AC5 tabs keep the signed-in root on the stack`() {
+        assertFalse(tabNavOptions().isPopUpToInclusive())
+    }
+
+    @Test
+    fun `barra-sync-y-navegacion AC10 tabs save and restore their state and are never stacked twice`() {
+        val options = tabNavOptions()
+        assertTrue(options.shouldPopUpToSaveState(), "saveState")
+        assertTrue(options.shouldRestoreState(), "restoreState")
+        assertTrue(options.shouldLaunchSingleTop(), "launchSingleTop")
     }
 }

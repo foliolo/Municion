@@ -1,37 +1,46 @@
 package al.ahgitdevelopment.municion.ui.main
 
+import al.ahgitdevelopment.municion.auth.AuthGate
+import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.navigation.Compras
+import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
 import al.ahgitdevelopment.municion.ui.navigation.Guias
+import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.Login
 import al.ahgitdevelopment.municion.ui.navigation.Migration
+import al.ahgitdevelopment.municion.ui.navigation.RouteClass
 import al.ahgitdevelopment.municion.ui.navigation.Settings
+import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ScreenChromeTest {
     private val none = ScreenChrome()
 
+    private val forms = listOf<RouteClass>(LicenciaForm::class, GuiaForm::class, CompraForm::class, TiradaForm::class)
+
     @Test
     fun `AC10 a destination that is not known yet shows no chrome`() {
-        assertEquals(none, chromeFor(route = null, hasSaveCallback = true, showAds = true))
+        assertEquals(none, chromeFor(screen = null, hasSaveCallback = true, showAds = true))
     }
 
     @Test
     fun `AC10 login and migration show no bars, button or banner`() {
-        listOf(Login, Migration).forEach { route ->
-            assertEquals(none, chromeFor(route.routeName, hasSaveCallback = true, showAds = true), "$route")
+        listOf(Login::class, Migration::class).forEach { screen ->
+            assertEquals(none, chromeFor(screen, hasSaveCallback = true, showAds = true), "$screen")
         }
     }
 
     @Test
     fun `AC10 the list screens show every bar and the add button`() {
-        listOf(Licencias, Guias, Compras, Tiradas).forEach { route ->
+        listOf(Licencias::class, Guias::class, Compras::class, Tiradas::class).forEach { screen ->
             assertEquals(
                 ScreenChrome(topBar = true, bottomBar = true, fab = true, banner = true),
-                chromeFor(route.routeName, hasSaveCallback = false, showAds = true),
-                "$route",
+                chromeFor(screen, hasSaveCallback = false, showAds = true),
+                "$screen",
             )
         }
     }
@@ -40,25 +49,64 @@ class ScreenChromeTest {
     fun `AC10 the banner follows the remove-ads purchase`() {
         assertEquals(
             ScreenChrome(topBar = true, bottomBar = true, fab = true, banner = false),
-            chromeFor(Licencias.routeName, hasSaveCallback = false, showAds = false),
+            chromeFor(Licencias::class, hasSaveCallback = false, showAds = false),
         )
     }
 
     @Test
     fun `AC10 settings and forms show the top bar and the save button only when a form registered it`() {
-        val formRoute = "al.ahgitdevelopment.municion.ui.navigation.LicenciaForm?licenciaId={licenciaId}"
         assertEquals(
             ScreenChrome(topBar = true, banner = true),
-            chromeFor(Settings.routeName, hasSaveCallback = false, showAds = true),
+            chromeFor(Settings::class, hasSaveCallback = false, showAds = true),
         )
         assertEquals(
             ScreenChrome(topBar = true, fab = true, banner = true),
-            chromeFor(formRoute, hasSaveCallback = true, showAds = true),
+            chromeFor(LicenciaForm::class, hasSaveCallback = true, showAds = true),
         )
     }
 
     @Test
-    fun `AC10 a parameterless route is named like the navigation library names it`() {
-        assertEquals("al.ahgitdevelopment.municion.ui.navigation.Login", Login.routeName)
+    fun `AC10 before the first back-stack entry the screen is the start destination`() {
+        assertEquals(Login::class, currentScreen(destination = null, startDestination = Login))
+    }
+
+    @Test
+    fun `barra-sync-y-navegacion AC16 before the first back-stack entry every start destination is its own screen`() {
+        AuthGate.entries.mapNotNull(::startDestinationFor).forEach { start ->
+            assertEquals(start::class, currentScreen(destination = null, startDestination = start), "$start")
+        }
+    }
+
+    @Test
+    fun `barra-sync-y-navegacion AC9 AC15 every route class is recognised by its type`() {
+        val everyScreen =
+            listOf<RouteClass>(
+                Login::class,
+                Migration::class,
+                Licencias::class,
+                Guias::class,
+                Compras::class,
+                Tiradas::class,
+                Settings::class,
+            ) +
+                forms
+        assertEquals(11, everyScreen.size)
+        everyScreen.forEach { screen -> assertEquals(screen, screenOf { it == screen }, "$screen") }
+    }
+
+    @Test
+    fun `barra-sync-y-navegacion AC9 a destination that matches no route class is no screen`() {
+        assertNull(screenOf { false })
+    }
+
+    @Test
+    fun `barra-sync-y-navegacion AC9 AC15 every form shows the top bar and the save button`() {
+        forms.forEach { form ->
+            assertEquals(
+                ScreenChrome(topBar = true, fab = true, banner = true),
+                chromeFor(form, hasSaveCallback = true, showAds = true),
+                "$form",
+            )
+        }
     }
 }
