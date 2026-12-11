@@ -13,6 +13,8 @@ import al.ahgitdevelopment.municion.ui.licencias.LicenciasContent
 import al.ahgitdevelopment.municion.ui.settings.AccountSettingsContent
 import al.ahgitdevelopment.municion.ui.tiradas.TiradasContent
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -41,7 +43,16 @@ fun MunicionNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        modifier = modifier.padding(innerPadding),
+        // The Scaffold's bottom slot always holds the banner/bottom-bar Column (even when empty), so its
+        // inner padding never carries the IME inset. Consuming that padding and adding imePadding()
+        // here shrinks every destination above the keyboard, so the scrolling forms (login, migration,
+        // entity forms, feedback, settings) can bring the focused field into view. Consuming also stops
+        // the nested Scaffolds of login/migration from applying the system-bar insets a second time.
+        modifier =
+            modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding(),
     ) {
         composable<Login> {
             LoginScreen(onLoginSuccess = {})
