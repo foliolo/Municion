@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.auth
 
+import al.ahgitdevelopment.municion.auth.SocialAuthUnavailableException.Reason
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import dev.gitlive.firebase.auth.AuthCredential
 import dev.gitlive.firebase.auth.FirebaseAuth
@@ -50,24 +51,24 @@ class IosSocialAuthProvider(
 
     override suspend fun reauthenticateWithGoogle(): Result<Unit> =
         runCatching {
-            val user = auth.currentUser ?: error("No hay usuario para reautenticar.")
+            val user = auth.currentUser ?: error("No user to reauthenticate")
             user.reauthenticate(awaitGoogleCredential())
         }.onFailure { crashReporter.recordException(it) }
 
     /** Triggers a (fresh) Google sign-in through the Swift bridge and builds its Firebase credential. */
     private suspend fun awaitGoogleCredential(): AuthCredential {
-        val payload = awaitPayload(IosGoogleAuthBridge.signInHandler, "Google no está configurado.")
+        val payload = awaitPayload(IosGoogleAuthBridge.signInHandler, "Google is not configured")
         val parts = payload.split(GOOGLE_PAYLOAD_SEPARATOR)
         val idToken = parts.firstOrNull().orEmpty()
         val accessToken = parts.getOrNull(1).orEmpty().ifBlank { null }
-        require(idToken.isNotBlank()) { "Google no devolvió un token válido." }
+        require(idToken.isNotBlank()) { "Google returned no valid ID token" }
         return GoogleAuthProvider.credential(idToken, accessToken)
     }
 
     override suspend fun signInWithApple(): Result<FirebaseUser> =
         runCatching {
             val (idToken, rawNonce, _) = awaitApplePayload()
-            require(idToken.isNotBlank() && rawNonce.isNotBlank()) { "Apple no devolvió una credencial válida." }
+            require(idToken.isNotBlank() && rawNonce.isNotBlank()) { "Apple returned no valid credential" }
 
             auth
                 .signInWithCredential(appleCredential(idToken, rawNonce))
@@ -77,12 +78,12 @@ class IosSocialAuthProvider(
     override suspend fun reauthenticateAndRevokeApple(): Result<Unit> =
         runCatching {
             val (idToken, rawNonce, authCode) = awaitApplePayload()
-            require(idToken.isNotBlank() && rawNonce.isNotBlank()) { "Apple no devolvió una credencial válida." }
+            require(idToken.isNotBlank() && rawNonce.isNotBlank()) { "Apple returned no valid credential" }
 
             // Fresh re-authentication: Firebase requires a recent login before deleting the user, and
             // this also yields a fresh, single-use authorizationCode (the one from the original
             // sign-in is long expired and cannot be revoked).
-            val user = auth.currentUser ?: error("No hay usuario para reautenticar.")
+            val user = auth.currentUser ?: error("No user to reauthenticate")
             user.reauthenticate(appleCredential(idToken, rawNonce))
 
             // Best-effort token revocation (Apple's account-deletion requirement). A failure here must
@@ -104,7 +105,7 @@ class IosSocialAuthProvider(
 
     /** Triggers a (fresh) Sign in with Apple and returns (idToken, rawNonce, authorizationCode). */
     private suspend fun awaitApplePayload(): Triple<String, String, String> {
-        val payload = awaitPayload(IosAppleAuthBridge.signInHandler, "Apple no está configurado.")
+        val payload = awaitPayload(IosAppleAuthBridge.signInHandler, "Apple is not configured")
         val parts = payload.split(APPLE_PAYLOAD_SEPARATOR)
         return Triple(
             parts.getOrNull(0).orEmpty(),
@@ -128,7 +129,7 @@ class IosSocialAuthProvider(
                     continuation.resume(Unit)
                 } else {
                     continuation.resumeWithException(
-                        SocialAuthUnavailableException("No se pudo revocar el token de Apple: $errorMessage"),
+                        SocialAuthUnavailableException(Reason.UNAVAILABLE, "Apple token revocation failed: $errorMessage"),
                     )
                 }
             }
@@ -141,14 +142,14 @@ private suspend fun awaitPayload(
 ): String =
     suspendCancellableCoroutine { continuation ->
         if (handler == null) {
-            continuation.resumeWithException(SocialAuthUnavailableException(notConfiguredMessage))
+            continuation.resumeWithException(SocialAuthUnavailableException(Reason.NOT_CONFIGURED, notConfiguredMessage))
             return@suspendCancellableCoroutine
         }
 
         handler { payload ->
             if (!continuation.isActive) return@handler
             if (payload.isNullOrBlank()) {
-                continuation.resumeWithException(SocialAuthUnavailableException("Inicio de sesión cancelado."))
+                continuation.resumeWithException(SocialAuthUnavailableException(Reason.CANCELLED, "Sign-in cancelled"))
             } else {
                 continuation.resume(payload)
             }

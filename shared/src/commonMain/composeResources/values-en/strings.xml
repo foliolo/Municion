@@ -30,11 +30,11 @@
     <string name="title_nueva_guia">New Property Document</string>
     <string name="menu_form_save">Save</string>
     <string name="labelInfoGuia">Information of New Property Documents</string>
-    <string name="apodo">Nick</string>
-    <string name="marca">Brand of the weapon</string>
-    <string name="modelo">Model </string>
+    <string name="apodo">Nickname</string>
+    <string name="marca">Brand</string>
+    <string name="modelo">Model</string>
     <string name="tipoArma">Type</string>
-    <string name="calibre">Diameter Bore</string>
+    <string name="calibre">Caliber</string>
     <string name="calibre2">Diameter Bore (Additional)</string>
     <string name="numGuia">Number of Property Documents</string>
     <string name="num_arma">Weapon Serial Number</string>
@@ -231,12 +231,12 @@
     <string name="error_enter_issue_date">Enter issue date</string>
     <string name="error_enter_expiry_date">Enter expiry date</string>
     <string name="error_enter_policy_number">Enter policy number</string>
-    <string name="error_enter_age">Enter your age</string>
+    <string name="error_enter_age">Enter the age</string>
 
     <!-- Compose Form Labels (v3.0.0) -->
     <string name="label_ammunition_type">Ammunition type</string>
     <string name="label_weight_grams">Weight (gr)</string>
-    <string name="label_price_eur">Price (EUR)</string>
+    <string name="label_price_eur">Price (€)</string>
     <string name="label_store">Store</string>
     <string name="label_weapon_type">Weapon type</string>
     <string name="label_weapon_photo">Weapon photo</string>
@@ -387,14 +387,14 @@
     <string name="error_invalid_credentials">Invalid credentials</string>
 
     <!-- Migration Screen (v3.3.0) -->
-    <string name="migration_title">Update Required</string>
+    <string name="migration_title">Protect your account</string>
     <string name="requires_migration">Requires migration</string>
 
     <!-- CRUD Success Messages (v3.3.0) -->
     <string name="guia_saved">Document saved</string>
     <string name="guia_updated">Document updated</string>
     <string name="guia_deleted">Document deleted</string>
-    <string name="compra_saved">Purchase created successfully</string>
+    <string name="compra_saved">Purchase saved</string>
     <string name="compra_updated">Purchase updated</string>
     <string name="compra_deleted">Purchase deleted</string>
     <string name="licencia_saved">License saved</string>
@@ -473,4 +473,73 @@
     <string name="feedback_thanks">Thanks! We have received your message.</string>
     <string name="cd_feedback_counter">%1$d of %2$d characters</string>
     <string name="cd_send_feedback">Send message</string>
+    <string name="error_sign_in_cancelled">Sign-in cancelled</string>
+    <string name="error_provider_not_configured">This provider is not configured</string>
+    <string name="error_sign_in_unavailable">Could not open sign-in. Please try again.</string>
+    <!-- UI texts externalised by #64 -->
+    <string name="sync_error">Sync error</string>
+    <string name="snackbar_create_license_first">There are no licenses. Create a license first.</string>
+    <string name="snackbar_create_guide_first">There are no documents. Create a document first.</string>
+    <string name="error_delete">Could not delete</string>
+    <string name="error_save">Could not save</string>
+    <string name="error_check_fields">Check the required fields</string>
+    <string name="error_image_upload">Could not upload the image</string>
+    <string name="error_password_min_length">The password must have at least %1$d characters</string>
+    <string name="cd_add_license">Add license</string>
+    <string name="cd_add_guide">Add document</string>
+    <string name="cd_add_purchase">Add purchase</string>
+    <string name="cd_add_competition">Add competition</string>
+    <string name="image_none">No photo</string>
+    <string name="action_ok">OK</string>
+    <string name="license_type_fallback">License type %1$d</string>
+    <string name="tirada_score_points">%1$d pts</string>
+    <string name="tirada_score_percent">%1$d %</string>
+    <string name="tirada_score_max">Maximum %1$d</string>
+    <string name="label_score">Score</string>
+    <string name="label_driving_license">Driving license</string>
+    <string name="label_second_caliber">Second caliber</string>
+    <string name="label_purchase_photo">Purchase photo</string>
+    <string name="label_purchase_place">Place of purchase</string>
+    <string name="migration_message">Link your account to an email and a password so you do not lose your data and can use it on other devices.</string>
+    <string name="migration_link_account">Link account</string>
+    <string name="error_enter_brand">Enter the brand</string>
+    <string name="error_enter_model">Enter the model</string>
+    <string name="error_enter_nickname">Enter the nickname</string>
+    <string name="error_enter_caliber">Enter the caliber</string>
+    <string name="error_enter_guide_number">Enter the document number</string>
+    <string name="error_enter_weapon_number">Enter the weapon number</string>
+    <string name="error_enter_ammo_type">Enter the ammunition type</string>
+    <string name="error_valid_weight">Enter a valid weight</string>
+    <string name="error_valid_price">Enter a valid price</string>
+    <string name="error_enter_date">Enter the date</string>
+    <string name="error_select_purchase_place">Select the place of purchase</string>
+    <string name="error_enter_description">Enter the description</string>
+    <plurals name="sync_items_to_review">
+        <item quantity="one">Synced with %1$d item to review</item>
+        <item quantity="other">Synced with %1$d items to review</item>
+    </plurals>
+    <plurals name="license_expires_in_days">
+        <item quantity="one">Expires in %1$d day</item>
+        <item quantity="other">Expires in %1$d days</item>
+    </plurals>
+    <plurals name="compra_units_short">
+        <item quantity="one">%1$d rd</item>
+        <item quantity="other">%1$d rds</item>
+    </plurals>
+    <plurals name="data_quality_licencias">
+        <item quantity="one">%1$d license needs review: data is missing because of an earlier bug. Open it and create it again if the information is wrong.</item>
+        <item quantity="other">%1$d licenses need review: data is missing because of an earlier bug. Open them and create them again if the information is wrong.</item>
+    </plurals>
+    <plurals name="data_quality_guias">
+        <item quantity="one">%1$d document needs review: data is missing because of an earlier bug. Open it and create it again if the information is wrong.</item>
+        <item quantity="other">%1$d documents need review: data is missing because of an earlier bug. Open them and create them again if the information is wrong.</item>
+    </plurals>
+    <plurals name="data_quality_compras">
+        <item quantity="one">%1$d purchase needs review: data is missing because of an earlier bug. Open it and create it again if the information is wrong.</item>
+        <item quantity="other">%1$d purchases need review: data is missing because of an earlier bug. Open them and create them again if the information is wrong.</item>
+    </plurals>
+    <plurals name="data_quality_tiradas">
+        <item quantity="one">%1$d competition needs review: data is missing because of an earlier bug. Open it and create it again if the information is wrong.</item>
+        <item quantity="other">%1$d competitions need review: data is missing because of an earlier bug. Open them and create them again if the information is wrong.</item>
+    </plurals>
 </resources>

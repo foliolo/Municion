@@ -1,5 +1,12 @@
 package al.ahgitdevelopment.municion.ui.auth
 
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.auth_confirm_password_label
+import al.ahgitdevelopment.municion.resources.auth_email_label
+import al.ahgitdevelopment.municion.resources.auth_password_label
+import al.ahgitdevelopment.municion.resources.migration_link_account
+import al.ahgitdevelopment.municion.resources.migration_message
+import al.ahgitdevelopment.municion.resources.migration_title
 import al.ahgitdevelopment.municion.ui.viewmodel.MigrationViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +41,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Mandatory migration: existing anonymous users link their account to email/password. */
@@ -53,7 +61,7 @@ fun MigrationScreen(
         when (val s = uiState) {
             is MigrationViewModel.MigrationUiState.Success -> onMigrationSuccess()
             is MigrationViewModel.MigrationUiState.Error -> {
-                snackbarHostState.showSnackbar(s.message)
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetState()
             }
             else -> Unit
@@ -73,10 +81,10 @@ fun MigrationScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text("Protege tu cuenta", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.migration_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Vincula tu cuenta a un email y una contraseña para no perder tus datos y poder usarlos en otros dispositivos.",
+                stringResource(Res.string.migration_message),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -86,7 +94,7 @@ fun MigrationScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
+                label = { Text(stringResource(Res.string.auth_email_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
@@ -95,7 +103,7 @@ fun MigrationScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Contraseña") },
+                label = { Text(stringResource(Res.string.auth_password_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -105,7 +113,7 @@ fun MigrationScreen(
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                label = { Text("Repite la contraseña") },
+                label = { Text(stringResource(Res.string.auth_confirm_password_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -120,7 +128,7 @@ fun MigrationScreen(
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.height(20.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Vincular cuenta")
+                    Text(stringResource(Res.string.migration_link_account))
                 }
             }
         }

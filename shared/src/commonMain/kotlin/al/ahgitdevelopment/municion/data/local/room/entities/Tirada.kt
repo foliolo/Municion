@@ -74,21 +74,9 @@ data class Tirada(
 
     fun formatFecha(): String = formatDisplayDate(fecha)
 
-    fun formatPuntuacion(): String {
-        val suffix = if (modalidad == MODALIDAD_IPSC) "%" else "pts"
-        return "$puntuacion $suffix"
-    }
-
     fun tienePuntuacion(): Boolean = puntuacion > 0
 
     fun tieneLocalizacion(): Boolean = !localizacion.isNullOrBlank()
-
-    fun descripcionCompleta(): String {
-        val parts = mutableListOf(descripcion)
-        if (tieneLocalizacion()) parts.add("en $localizacion")
-        if (tienePuntuacion()) parts.add(formatPuntuacion())
-        return parts.joinToString(" ")
-    }
 
     companion object {
         const val MODALIDAD_PRECISION = "Precisión"

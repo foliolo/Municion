@@ -3,6 +3,7 @@ package al.ahgitdevelopment.municion.ui.compras
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.cd_delete
+import al.ahgitdevelopment.municion.resources.compra_units_short
 import al.ahgitdevelopment.municion.resources.content_description_ammunition_image
 import al.ahgitdevelopment.municion.ui.theme.Secondary
 import androidx.compose.foundation.background
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Purchase card with photo/icon, swipe-to-delete and click-to-edit. */
@@ -140,7 +142,7 @@ fun CompraItem(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            "${compra.unidades} uds.",
+                            pluralStringResource(Res.plurals.compra_units_short, compra.unidades, compra.unidades),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )

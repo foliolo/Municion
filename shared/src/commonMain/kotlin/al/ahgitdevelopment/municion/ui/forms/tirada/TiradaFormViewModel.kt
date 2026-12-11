@@ -4,7 +4,13 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
 import al.ahgitdevelopment.municion.data.repository.TiradaRepository
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_check_fields
+import al.ahgitdevelopment.municion.resources.tirada_saved
+import al.ahgitdevelopment.municion.resources.tirada_updated
+import al.ahgitdevelopment.municion.ui.UiText
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
+import al.ahgitdevelopment.municion.ui.forms.saveErrorMessage
 import al.ahgitdevelopment.municion.util.todayDdMmYyyy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -52,17 +58,10 @@ class TiradaFormViewModel(
 
     fun save() {
         val s = _state.value
-        var hasErrors = false
-        if (s.descripcion.isBlank()) {
-            _state.update { it.copy(descripcionError = "Introduce la descripción") }
-            hasErrors = true
-        }
-        if (s.fecha.isBlank()) {
-            _state.update { it.copy(fechaError = "Introduce la fecha") }
-            hasErrors = true
-        }
-        if (hasErrors) {
-            _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
+        val checked = s.validated()
+        _state.value = checked
+        if (checked.hasErrors) {
+            _uiState.value = FormUiState.Error(UiText(Res.string.error_check_fields))
             return
         }
 
@@ -78,10 +77,10 @@ class TiradaFormViewModel(
                 }
             _uiState.value =
                 result.fold(
-                    onSuccess = { FormUiState.Saved(if (s.isEditing) "Tirada actualizada" else "Tirada guardada") },
+                    onSuccess = { FormUiState.Saved(UiText(if (s.isEditing) Res.string.tirada_updated else Res.string.tirada_saved)) },
                     onFailure = {
                         crashReporter.recordException(it)
-                        FormUiState.Error(it.message ?: "Error al guardar")
+                        FormUiState.Error(saveErrorMessage(it))
                     },
                 )
         }

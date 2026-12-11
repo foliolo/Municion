@@ -4,6 +4,10 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
 import al.ahgitdevelopment.municion.data.repository.TiradaRepository
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_delete
+import al.ahgitdevelopment.municion.resources.tirada_deleted
+import al.ahgitdevelopment.municion.ui.UiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 class TiradaViewModel(
     private val tiradaRepository: TiradaRepository,
@@ -30,18 +35,8 @@ class TiradaViewModel(
     private val _uiState = MutableStateFlow<EntityUiState>(EntityUiState.Idle)
     val uiState: StateFlow<EntityUiState> = _uiState.asStateFlow()
 
-    fun saveTirada(tirada: Tirada) =
-        run("Tirada guardada") {
-            tiradaRepository.saveTirada(tirada, currentUserId.currentUserId()).getOrThrow()
-        }
-
-    fun updateTirada(tirada: Tirada) =
-        run("Tirada actualizada") {
-            tiradaRepository.updateTirada(tirada, currentUserId.currentUserId()).getOrThrow()
-        }
-
     fun deleteTirada(tirada: Tirada) =
-        run("Tirada eliminada") {
+        run(Res.string.tirada_deleted) {
             tiradaRepository.deleteTirada(tirada, currentUserId.currentUserId()).getOrThrow()
         }
 
@@ -50,7 +45,7 @@ class TiradaViewModel(
     }
 
     private fun run(
-        successMessage: String,
+        successMessage: StringResource,
         block: suspend () -> Unit,
     ) {
         viewModelScope.launch {
@@ -58,10 +53,10 @@ class TiradaViewModel(
             _uiState.value =
                 try {
                     block()
-                    EntityUiState.Success(successMessage)
+                    EntityUiState.Success(UiText(successMessage))
                 } catch (e: Exception) {
                     crashReporter.recordException(e)
-                    EntityUiState.Error(e.message ?: "Error desconocido")
+                    EntityUiState.Error(UiText(Res.string.error_delete))
                 }
         }
     }

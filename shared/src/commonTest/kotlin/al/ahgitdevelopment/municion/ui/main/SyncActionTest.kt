@@ -17,12 +17,12 @@ class SyncActionTest {
             SyncState.Success(count = 4),
             SyncState.SuccessWithParseErrors(count = 4, parseErrorCount = 1),
             SyncState.PartialSuccess(count = 2),
-            SyncState.Error(message = "network"),
+            SyncState.Error,
         ).forEach { state -> assertEquals(SyncAction.BUTTON, syncActionFor(state), "$state") }
     }
 
     @Test
     fun `barra-sync-y-navegacion AC2 after a failed sync the button is there to sync again`() {
-        assertEquals(SyncAction.BUTTON, syncActionFor(SyncState.Error(message = "Error de sincronización")))
+        assertEquals(SyncAction.BUTTON, syncActionFor(SyncState.Error))
     }
 }

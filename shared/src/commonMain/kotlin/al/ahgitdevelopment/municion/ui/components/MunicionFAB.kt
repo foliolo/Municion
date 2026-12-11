@@ -1,6 +1,10 @@
 package al.ahgitdevelopment.municion.ui.components
 
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.cd_add_competition
+import al.ahgitdevelopment.municion.resources.cd_add_guide
+import al.ahgitdevelopment.municion.resources.cd_add_license
+import al.ahgitdevelopment.municion.resources.cd_add_purchase
 import al.ahgitdevelopment.municion.resources.cd_save
 import al.ahgitdevelopment.municion.resources.cd_send_feedback
 import al.ahgitdevelopment.municion.ui.navigation.Compras
@@ -44,10 +48,10 @@ fun MunicionFAB(
     hasSaveCallback: Boolean,
 ) {
     when (currentScreen) {
-        Licencias::class -> AddFAB(onAddLicencia, "Añadir licencia")
-        Guias::class -> AddFAB(onAddGuia, "Añadir guía")
-        Compras::class -> AddFAB(onAddCompra, "Añadir compra")
-        Tiradas::class -> AddFAB(onAddTirada, "Añadir tirada")
+        Licencias::class -> AddFAB(onAddLicencia, stringResource(Res.string.cd_add_license))
+        Guias::class -> AddFAB(onAddGuia, stringResource(Res.string.cd_add_guide))
+        Compras::class -> AddFAB(onAddCompra, stringResource(Res.string.cd_add_purchase))
+        Tiradas::class -> AddFAB(onAddTirada, stringResource(Res.string.cd_add_competition))
         // Save FAB is driven purely by a registered save callback (set only on form screens, cleared
         // elsewhere by the NavHost), so it shows only once the form can actually save.
         // The feedback form sends rather than saves.

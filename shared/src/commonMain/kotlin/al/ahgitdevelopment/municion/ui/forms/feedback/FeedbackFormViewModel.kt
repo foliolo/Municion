@@ -70,7 +70,7 @@ class FeedbackFormViewModel(
 
         val uid = currentUserId.currentUserId()
         if (uid == null) {
-            fail(IllegalStateException("Feedback sent without a signed-in user"))
+            fail(IllegalStateException("Feedback sent without a signed-in user")) // i18n-ignore: log only
             return
         }
         val key = pendingKey ?: repository.newKey(uid).also { pendingKey = it }
@@ -88,7 +88,7 @@ class FeedbackFormViewModel(
                 result.isSuccess -> _uiState.value = FeedbackUiState.Sent
                 // An earlier attempt reached the server after all: done, nothing to repeat.
                 repository.isStored(uid, key) -> _uiState.value = FeedbackUiState.Sent
-                else -> fail(result.exceptionOrNull() ?: IllegalStateException("Feedback send failed"))
+                else -> fail(result.exceptionOrNull() ?: IllegalStateException("Feedback send failed")) // i18n-ignore: log only
             }
         }
     }

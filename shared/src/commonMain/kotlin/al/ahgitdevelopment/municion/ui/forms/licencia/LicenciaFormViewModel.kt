@@ -8,7 +8,14 @@ import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.domain.usecase.LicenseReminders
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_check_fields
+import al.ahgitdevelopment.municion.resources.error_image_upload
+import al.ahgitdevelopment.municion.resources.licencia_saved
+import al.ahgitdevelopment.municion.resources.licencia_updated
+import al.ahgitdevelopment.municion.ui.UiText
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
+import al.ahgitdevelopment.municion.ui.forms.saveErrorMessage
 import al.ahgitdevelopment.municion.util.endOfYearDdMmYyyy
 import al.ahgitdevelopment.municion.util.plusYearsDdMmYyyy
 import androidx.lifecycle.ViewModel
@@ -94,28 +101,10 @@ class LicenciaFormViewModel(
 
     fun save() {
         val s = _state.value
-        var hasErrors = false
-        if (s.numLicencia.isBlank()) {
-            _state.update { it.copy(numLicenciaError = "Introduce el número de licencia") }
-            hasErrors = true
-        }
-        if (s.fechaExpedicion.isBlank()) {
-            _state.update { it.copy(fechaExpedicionError = "Introduce la fecha de expedición") }
-            hasErrors =
-                true
-        }
-        if (s.showNumSeguro &&
-            s.numSeguro.isBlank()
-        ) {
-            _state.update { it.copy(numSeguroError = "Introduce el número de póliza") }
-            hasErrors = true
-        }
-        if (s.showEdad && s.edad.isBlank()) {
-            _state.update { it.copy(edadError = "Introduce la edad") }
-            hasErrors = true
-        }
-        if (hasErrors) {
-            _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
+        val checked = s.validated()
+        _state.value = checked
+        if (checked.hasErrors) {
+            _uiState.value = FormUiState.Error(UiText(Res.string.error_check_fields))
             return
         }
 
@@ -141,10 +130,10 @@ class LicenciaFormViewModel(
             }
             _uiState.value =
                 result.fold(
-                    onSuccess = { FormUiState.Saved(if (s.isEditing) "Licencia actualizada" else "Licencia guardada") },
+                    onSuccess = { FormUiState.Saved(UiText(if (s.isEditing) Res.string.licencia_updated else Res.string.licencia_saved)) },
                     onFailure = {
                         crashReporter.recordException(it)
-                        FormUiState.Error(it.message ?: "Error al guardar")
+                        FormUiState.Error(saveErrorMessage(it))
                     },
                 )
         }
@@ -170,7 +159,7 @@ class LicenciaFormViewModel(
                 },
                 onFailure = {
                     crashReporter.recordException(it)
-                    _uiState.value = FormUiState.Error("No se pudo subir la imagen")
+                    _uiState.value = FormUiState.Error(UiText(Res.string.error_image_upload))
                     false
                 },
             )

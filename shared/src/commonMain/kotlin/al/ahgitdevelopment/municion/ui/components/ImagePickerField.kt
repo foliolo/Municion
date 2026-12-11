@@ -1,5 +1,12 @@
 package al.ahgitdevelopment.municion.ui.components
 
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.delete
+import al.ahgitdevelopment.municion.resources.image_none
+import al.ahgitdevelopment.municion.resources.label_weapon_photo
+import al.ahgitdevelopment.municion.resources.option_camera
+import al.ahgitdevelopment.municion.resources.option_gallery
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -35,6 +43,7 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Reusable image field for the entity forms: shows the current photo (freshly-picked bytes take
@@ -49,8 +58,8 @@ fun ImagePickerField(
     isBusy: Boolean,
     onPick: (ByteArray) -> Unit,
     onRemove: () -> Unit,
+    label: String,
     modifier: Modifier = Modifier,
-    label: String = "Foto",
 ) {
     val scope = rememberCoroutineScope()
     val galleryLauncher =
@@ -101,7 +110,7 @@ fun ImagePickerField(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                "Sin foto",
+                                stringResource(Res.string.image_none),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -117,18 +126,35 @@ fun ImagePickerField(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = { cameraLauncher.launch() }, enabled = !isBusy, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text("Cámara", fontSize = 14.sp)
+                Text(stringResource(Res.string.option_camera), fontSize = 14.sp)
             }
             OutlinedButton(onClick = { galleryLauncher.launch() }, enabled = !isBusy, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text("Galería", fontSize = 14.sp)
+                Text(stringResource(Res.string.option_gallery), fontSize = 14.sp)
             }
         }
         if (hasImage) {
             TextButton(onClick = onRemove, enabled = !isBusy) {
                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text("Eliminar", fontSize = 14.sp)
+                Text(stringResource(Res.string.delete), fontSize = 14.sp)
             }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewImagePickerField() {
+    MunicionTheme {
+        Surface {
+            ImagePickerField(
+                currentImageUrl = null,
+                pickedBytes = null,
+                isBusy = false,
+                onPick = {},
+                onRemove = {},
+                label = stringResource(Res.string.label_weapon_photo),
+            )
         }
     }
 }

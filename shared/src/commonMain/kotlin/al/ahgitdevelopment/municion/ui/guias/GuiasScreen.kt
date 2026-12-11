@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.ads.NativeAdManager
 import al.ahgitdevelopment.municion.ads.itemsWithNativeAds
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.data_quality_guias
 import al.ahgitdevelopment.municion.resources.dialog_delete_guide_message
 import al.ahgitdevelopment.municion.resources.dialog_delete_guide_title
 import al.ahgitdevelopment.municion.resources.empty_no_guides
@@ -13,6 +14,7 @@ import al.ahgitdevelopment.municion.ui.components.DeleteConfirmationDialog
 import al.ahgitdevelopment.municion.ui.components.FabClearance
 import al.ahgitdevelopment.municion.ui.components.ListPhaseContent
 import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
+import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.EntityUiState
 import al.ahgitdevelopment.municion.ui.viewmodel.GuiaViewModel
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -54,11 +58,11 @@ fun GuiasContent(
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is EntityUiState.Success -> {
-                snackbarHostState.showSnackbar(s.message)
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetUiState()
             }
             is EntityUiState.Error -> {
-                snackbarHostState.showSnackbar("Error: ${s.message}")
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetUiState()
             }
             else -> Unit
@@ -110,7 +114,7 @@ fun GuiasListContent(
         ) {
             if (needsAttentionCount > 0) {
                 item(key = "data_quality_banner") {
-                    DataQualityBanner(count = needsAttentionCount, entityLabel = "guía")
+                    DataQualityBanner(count = needsAttentionCount, message = Res.plurals.data_quality_guias)
                 }
             }
             itemsWithNativeAds(items = loaded, nativeAds = nativeAds, key = { it.id }) { guia ->
@@ -122,6 +126,50 @@ fun GuiasListContent(
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewGuiasListContent() {
+    MunicionTheme {
+        Surface {
+            GuiasListContent(
+                guias =
+                    listOf(
+                        Guia(
+                            id = 1,
+                            tipoLicencia = 4,
+                            marca = "Beretta",
+                            modelo = "686 Silver Pigeon",
+                            apodo = "Escopeta de caza",
+                            tipoArma = 1,
+                            calibre1 = "12/70",
+                            numGuia = "G-123456",
+                            numArma = "SP-98765",
+                            cupo = 5000,
+                            gastado = 1250,
+                        ),
+                        Guia(
+                            id = 2,
+                            tipoLicencia = 4,
+                            marca = "Glock",
+                            modelo = "17 Gen5",
+                            apodo = "Pistola de tiro",
+                            tipoArma = 0,
+                            calibre1 = "9 mm Parabellum",
+                            numGuia = "G-654321",
+                            numArma = "GL-12345",
+                            cupo = 1000,
+                            gastado = 400,
+                        ),
+                    ),
+                onItemClick = {},
+                onDeleteClick = {},
+                isSyncing = false,
+                needsAttentionCount = 3,
+            )
         }
     }
 }

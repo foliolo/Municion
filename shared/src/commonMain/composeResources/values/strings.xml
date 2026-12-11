@@ -33,7 +33,7 @@
     <string name="labelInfoGuia">Información de la nueva guia</string>
     <string name="apodo">Apodo</string>
     <string name="marca">Marca</string>
-    <string name="modelo">Modelo  </string>
+    <string name="modelo">Modelo</string>
     <string name="tipoArma">Tipo</string>
     <string name="calibre">Calibre</string>
     <string name="calibre2">Calibre2</string>
@@ -236,19 +236,19 @@
     <!-- Compose Form Validation (v3.0.0) -->
     <string name="error_field_required">Campo obligatorio</string>
     <string name="error_valid_units">Introduce unidades válidas</string>
-    <string name="error_exceeds_quota">Excede cupo disponible (%1$d)</string>
+    <string name="error_exceeds_quota">Excede el cupo disponible (%1$d)</string>
     <string name="error_valid_quota">Introduce un cupo válido</string>
     <string name="error_weight_required">Introduce el peso en gramos</string>
     <string name="error_enter_license_number">Introduce el número de licencia</string>
     <string name="error_enter_issue_date">Introduce la fecha de expedición</string>
     <string name="error_enter_expiry_date">Introduce la fecha de caducidad</string>
     <string name="error_enter_policy_number">Introduce el número de póliza</string>
-    <string name="error_enter_age">Introduce tu edad</string>
+    <string name="error_enter_age">Introduce la edad</string>
 
     <!-- Compose Form Labels (v3.0.0) -->
     <string name="label_ammunition_type">Tipo de munición</string>
     <string name="label_weight_grams">Peso (gr)</string>
-    <string name="label_price_eur">Precio (EUR)</string>
+    <string name="label_price_eur">Precio (€)</string>
     <string name="label_store">Tienda</string>
     <string name="label_weapon_type">Tipo de arma</string>
     <string name="label_weapon_photo">Foto del arma</string>
@@ -267,7 +267,7 @@
     <string name="label_age">Edad</string>
     <string name="label_subscriber_number">Número de abonado</string>
     <string name="label_policy_number">Número de póliza</string>
-    <string name="label_autonomous_community">Comunidad Autónoma</string>
+    <string name="label_autonomous_community">Comunidad autónoma</string>
     <string name="label_category">Categoría</string>
     <string name="label_description">Descripción</string>
     <string name="label_tirada_localizacion">Localización</string>
@@ -394,19 +394,19 @@
     <string name="error_weak_password">La contraseña es demasiado débil</string>
     <string name="error_account_exists">Ya existe una cuenta con este email</string>
     <string name="error_network">Error de conexión. Comprueba tu internet</string>
-    <string name="error_too_many_attempts">Demasiados intentos. Intenta más tarde</string>
+    <string name="error_too_many_attempts">Demasiados intentos. Inténtalo más tarde</string>
     <string name="error_unknown">Error desconocido</string>
     <string name="error_invalid_credentials">Credenciales no válidas</string>
 
     <!-- Migration Screen (v3.3.0) -->
-    <string name="migration_title">Actualización Requerida</string>
+    <string name="migration_title">Protege tu cuenta</string>
     <string name="requires_migration">Requiere migración</string>
 
     <!-- CRUD Success Messages (v3.3.0) -->
     <string name="guia_saved">Guía guardada</string>
     <string name="guia_updated">Guía actualizada</string>
     <string name="guia_deleted">Guía eliminada</string>
-    <string name="compra_saved">Compra creada exitosamente</string>
+    <string name="compra_saved">Compra guardada</string>
     <string name="compra_updated">Compra actualizada</string>
     <string name="compra_deleted">Compra eliminada</string>
     <string name="licencia_saved">Licencia guardada</string>
@@ -485,4 +485,75 @@
     <string name="feedback_thanks">¡Gracias! Hemos recibido tu mensaje.</string>
     <string name="cd_feedback_counter">%1$d de %2$d caracteres</string>
     <string name="cd_send_feedback">Enviar mensaje</string>
+    <string name="error_sign_in_cancelled">Inicio de sesión cancelado</string>
+    <string name="error_provider_not_configured">Este proveedor no está configurado</string>
+    <string name="error_sign_in_unavailable">No se pudo abrir el inicio de sesión. Vuelve a intentarlo.</string>
+    <!-- UI texts externalised by #64 -->
+    <string name="sync_error">Error de sincronización</string>
+    <string name="snackbar_create_license_first">No hay licencias. Crea una licencia primero.</string>
+    <string name="snackbar_create_guide_first">No hay guías. Crea una guía primero.</string>
+    <string name="error_delete">Error al eliminar</string>
+    <string name="error_save">Error al guardar</string>
+    <string name="error_check_fields">Revisa los campos obligatorios</string>
+    <string name="error_image_upload">No se pudo subir la imagen</string>
+    <string name="error_password_min_length">La contraseña debe tener al menos %1$d caracteres</string>
+    <string name="cd_add_license">Añadir licencia</string>
+    <string name="cd_add_guide">Añadir guía</string>
+    <string name="cd_add_purchase">Añadir compra</string>
+    <string name="cd_add_competition">Añadir tirada</string>
+    <string name="image_none">Sin foto</string>
+    <string name="action_ok">OK</string>
+    <string name="license_type_fallback">Licencia Tipo %1$d</string>
+    <string name="tirada_score_points">%1$d pts</string>
+    <string name="tirada_score_percent">%1$d %</string>
+    <string name="tirada_score_max">Máximo %1$d</string>
+    <string name="label_score">Puntuación</string>
+    <string name="label_driving_license">Permiso de conducir</string>
+    <string name="label_second_caliber">Segundo calibre</string>
+    <string name="label_purchase_photo">Foto de la compra</string>
+    <string name="label_purchase_place">Lugar de compra</string>
+    <string name="migration_message">Vincula tu cuenta a un email y una contraseña para no perder tus datos y poder usarlos en otros dispositivos.</string>
+    <string name="migration_link_account">Vincular cuenta</string>
+    <string name="error_enter_brand">Introduce la marca</string>
+    <string name="error_enter_model">Introduce el modelo</string>
+    <string name="error_enter_nickname">Introduce el apodo</string>
+    <string name="error_enter_caliber">Introduce el calibre</string>
+    <string name="error_enter_guide_number">Introduce el número de guía</string>
+    <string name="error_enter_weapon_number">Introduce el número de arma</string>
+    <string name="error_enter_ammo_type">Introduce el tipo de munición</string>
+    <string name="error_valid_weight">Introduce un peso válido</string>
+    <string name="error_valid_price">Introduce un precio válido</string>
+    <string name="error_enter_date">Introduce la fecha</string>
+    <string name="error_select_purchase_place">Selecciona el lugar de compra</string>
+    <string name="error_enter_description">Introduce la descripción</string>
+    <string name="provider_google" translatable="false">Google</string>
+    <string name="provider_apple" translatable="false">Apple</string>
+    <plurals name="sync_items_to_review">
+        <item quantity="one">Sincronizado con %1$d elemento por revisar</item>
+        <item quantity="other">Sincronizado con %1$d elementos por revisar</item>
+    </plurals>
+    <plurals name="license_expires_in_days">
+        <item quantity="one">Caduca en %1$d día</item>
+        <item quantity="other">Caduca en %1$d días</item>
+    </plurals>
+    <plurals name="compra_units_short">
+        <item quantity="one">%1$d ud.</item>
+        <item quantity="other">%1$d uds.</item>
+    </plurals>
+    <plurals name="data_quality_licencias">
+        <item quantity="one">%1$d licencia necesita revisión: faltan datos por un bug anterior. Ábrela y recréala si la información no es correcta.</item>
+        <item quantity="other">%1$d licencias necesitan revisión: faltan datos por un bug anterior. Ábrelas y recréalas si la información no es correcta.</item>
+    </plurals>
+    <plurals name="data_quality_guias">
+        <item quantity="one">%1$d guía necesita revisión: faltan datos por un bug anterior. Ábrela y recréala si la información no es correcta.</item>
+        <item quantity="other">%1$d guías necesitan revisión: faltan datos por un bug anterior. Ábrelas y recréalas si la información no es correcta.</item>
+    </plurals>
+    <plurals name="data_quality_compras">
+        <item quantity="one">%1$d compra necesita revisión: faltan datos por un bug anterior. Ábrela y recréala si la información no es correcta.</item>
+        <item quantity="other">%1$d compras necesitan revisión: faltan datos por un bug anterior. Ábrelas y recréalas si la información no es correcta.</item>
+    </plurals>
+    <plurals name="data_quality_tiradas">
+        <item quantity="one">%1$d tirada necesita revisión: faltan datos por un bug anterior. Ábrela y recréala si la información no es correcta.</item>
+        <item quantity="other">%1$d tiradas necesitan revisión: faltan datos por un bug anterior. Ábrelas y recréalas si la información no es correcta.</item>
+    </plurals>
 </resources>

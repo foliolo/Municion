@@ -9,6 +9,18 @@ import al.ahgitdevelopment.municion.resources.calendar_permission_rationale
 import al.ahgitdevelopment.municion.resources.calendar_permission_title
 import al.ahgitdevelopment.municion.resources.categorias
 import al.ahgitdevelopment.municion.resources.ccaa
+import al.ahgitdevelopment.municion.resources.label_age
+import al.ahgitdevelopment.municion.resources.label_autonomous_community
+import al.ahgitdevelopment.municion.resources.label_category
+import al.ahgitdevelopment.municion.resources.label_dni_license_number
+import al.ahgitdevelopment.municion.resources.label_driving_license
+import al.ahgitdevelopment.municion.resources.label_expiry_date
+import al.ahgitdevelopment.municion.resources.label_issue_date
+import al.ahgitdevelopment.municion.resources.label_license_photo
+import al.ahgitdevelopment.municion.resources.label_license_type
+import al.ahgitdevelopment.municion.resources.label_policy_number
+import al.ahgitdevelopment.municion.resources.label_scale
+import al.ahgitdevelopment.municion.resources.label_subscriber_number
 import al.ahgitdevelopment.municion.resources.tipo_escala
 import al.ahgitdevelopment.municion.resources.tipo_licencias
 import al.ahgitdevelopment.municion.resources.tipo_permiso_conducir
@@ -70,12 +82,13 @@ fun LicenciaFormScreen(
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is FormUiState.Saved -> {
+                val message = s.message.load()
                 // Back to the list at once: MainScreen shows the message over it.
                 viewModel.resetUiState()
-                onSaved(s.message)
+                onSaved(message)
             }
             is FormUiState.Error -> {
-                snackbarHostState.showSnackbar(s.message)
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetUiState()
             }
             else -> Unit
@@ -104,11 +117,11 @@ fun LicenciaFormScreen(
             isBusy = uiState is FormUiState.Saving,
             onPick = viewModel::onImagePicked,
             onRemove = viewModel::onImageRemoved,
-            label = "Foto de la licencia",
+            label = stringResource(Res.string.label_license_photo),
         )
 
         DropdownField(
-            label = "Tipo de licencia",
+            label = stringResource(Res.string.label_license_type),
             options = tipos.toList(),
             selectedOption = tipos.getOrElse(state.tipoLicencia) { "" },
             onOptionSelected = { viewModel.onTipo(tipos.indexOf(it).coerceAtLeast(0)) },
@@ -117,24 +130,24 @@ fun LicenciaFormScreen(
         OutlinedTextField(
             value = state.numLicencia,
             onValueChange = viewModel::onNumLicencia,
-            label = { Text("Número de licencia") },
+            label = { Text(stringResource(Res.string.label_dni_license_number)) },
             isError = state.numLicenciaError != null,
-            supportingText = state.numLicenciaError?.let { { Text(it) } },
+            supportingText = state.numLicenciaError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
         DatePickerField(
-            label = "Fecha de expedición",
+            label = stringResource(Res.string.label_issue_date),
             value = state.fechaExpedicion,
-            error = state.fechaExpedicionError,
+            error = state.fechaExpedicionError?.resolve(),
             onValueChange = viewModel::onFechaExpedicion,
             modifier = Modifier.fillMaxWidth(),
         )
 
         if (state.showFechaCaducidad) {
             DatePickerField(
-                label = "Fecha de caducidad",
+                label = stringResource(Res.string.label_expiry_date),
                 value = state.fechaCaducidad,
                 error = null,
                 onValueChange = viewModel::onFechaCaducidad,
@@ -144,7 +157,7 @@ fun LicenciaFormScreen(
 
         if (state.showEscala) {
             DropdownField(
-                label = "Escala",
+                label = stringResource(Res.string.label_scale),
                 options = escalas.toList(),
                 selectedOption = escalas.getOrElse(state.escala) { "" },
                 onOptionSelected = { viewModel.onEscala(escalas.indexOf(it).coerceAtLeast(0)) },
@@ -153,7 +166,7 @@ fun LicenciaFormScreen(
 
         if (state.showCategoria) {
             DropdownField(
-                label = "Categoría",
+                label = stringResource(Res.string.label_category),
                 options = categorias.toList(),
                 selectedOption = categorias.getOrElse(state.categoria) { "" },
                 onOptionSelected = { viewModel.onCategoria(categorias.indexOf(it).coerceAtLeast(0)) },
@@ -162,7 +175,7 @@ fun LicenciaFormScreen(
 
         if (state.showAutonomia) {
             DropdownField(
-                label = "Comunidad autónoma",
+                label = stringResource(Res.string.label_autonomous_community),
                 options = autonomias.toList(),
                 selectedOption = autonomias.getOrElse(state.autonomia) { "" },
                 onOptionSelected = { viewModel.onAutonomia(autonomias.indexOf(it).coerceAtLeast(0)) },
@@ -173,7 +186,7 @@ fun LicenciaFormScreen(
             OutlinedTextField(
                 value = state.numAbonado,
                 onValueChange = viewModel::onNumAbonado,
-                label = { Text("Número de abonado") },
+                label = { Text(stringResource(Res.string.label_subscriber_number)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -184,9 +197,9 @@ fun LicenciaFormScreen(
             OutlinedTextField(
                 value = state.numSeguro,
                 onValueChange = viewModel::onNumSeguro,
-                label = { Text("Número de póliza") },
+                label = { Text(stringResource(Res.string.label_policy_number)) },
                 isError = state.numSeguroError != null,
-                supportingText = state.numSeguroError?.let { { Text(it) } },
+                supportingText = state.numSeguroError?.let { { Text(it.resolve()) } },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -194,7 +207,7 @@ fun LicenciaFormScreen(
 
         if (state.showPermisoConducir) {
             DropdownField(
-                label = "Permiso de conducir",
+                label = stringResource(Res.string.label_driving_license),
                 options = permisos.toList(),
                 selectedOption = permisos.getOrElse(state.tipoPermisoConducir) { "" },
                 onOptionSelected = { viewModel.onTipoPermiso(permisos.indexOf(it).coerceAtLeast(0)) },
@@ -205,9 +218,9 @@ fun LicenciaFormScreen(
             OutlinedTextField(
                 value = state.edad,
                 onValueChange = viewModel::onEdad,
-                label = { Text("Edad") },
+                label = { Text(stringResource(Res.string.label_age)) },
                 isError = state.edadError != null,
-                supportingText = state.edadError?.let { { Text(it) } },
+                supportingText = state.edadError?.let { { Text(it.resolve()) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),

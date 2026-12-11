@@ -1,9 +1,19 @@
 package al.ahgitdevelopment.municion.ui.forms.compra
 
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.calibre
+import al.ahgitdevelopment.municion.resources.fecha
 import al.ahgitdevelopment.municion.resources.info_available_quota
+import al.ahgitdevelopment.municion.resources.label_ammunition_type
+import al.ahgitdevelopment.municion.resources.label_price_eur
+import al.ahgitdevelopment.municion.resources.label_purchase_photo
+import al.ahgitdevelopment.municion.resources.label_purchase_place
+import al.ahgitdevelopment.municion.resources.label_second_caliber
 import al.ahgitdevelopment.municion.resources.lugar_compra
+import al.ahgitdevelopment.municion.resources.marca
+import al.ahgitdevelopment.municion.resources.peso_municion
 import al.ahgitdevelopment.municion.resources.purchase_guia_missing
+import al.ahgitdevelopment.municion.resources.unidades
 import al.ahgitdevelopment.municion.ui.components.DatePickerField
 import al.ahgitdevelopment.municion.ui.components.DropdownField
 import al.ahgitdevelopment.municion.ui.components.FabClearance
@@ -62,12 +72,13 @@ fun CompraFormScreen(
     LaunchedEffect(uiState) {
         when (val s = uiState) {
             is FormUiState.Saved -> {
+                val message = s.message.load()
                 // Back to the list at once: MainScreen shows the message over it.
                 viewModel.resetUiState()
-                onSaved(s.message)
+                onSaved(message)
             }
             is FormUiState.Error -> {
-                snackbarHostState.showSnackbar(s.message)
+                snackbarHostState.showSnackbar(s.message.load())
                 viewModel.resetUiState()
             }
             else -> Unit
@@ -88,7 +99,7 @@ fun CompraFormScreen(
             isBusy = uiState is FormUiState.Saving,
             onPick = viewModel::onImagePicked,
             onRemove = viewModel::onImageRemoved,
-            label = "Foto de la compra",
+            label = stringResource(Res.string.label_purchase_photo),
         )
 
         CompraQuotaInfo(state)
@@ -97,9 +108,9 @@ fun CompraFormScreen(
         OutlinedTextField(
             value = state.calibre1,
             onValueChange = {},
-            label = { Text("Calibre") },
+            label = { Text(stringResource(Res.string.calibre)) },
             isError = state.calibre1Error != null,
-            supportingText = state.calibre1Error?.let { { Text(it) } },
+            supportingText = state.calibre1Error?.let { { Text(it.resolve()) } },
             enabled = false,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -110,14 +121,14 @@ fun CompraFormScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Checkbox(checked = state.showCalibre2, onCheckedChange = null, enabled = false)
-            Text("Segundo calibre")
+            Text(stringResource(Res.string.label_second_caliber))
         }
 
         if (state.showCalibre2) {
             OutlinedTextField(
                 value = state.calibre2,
                 onValueChange = {},
-                label = { Text("Segundo calibre") },
+                label = { Text(stringResource(Res.string.label_second_caliber)) },
                 enabled = false,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -127,9 +138,9 @@ fun CompraFormScreen(
         OutlinedTextField(
             value = state.marca,
             onValueChange = viewModel::onMarca,
-            label = { Text("Marca") },
+            label = { Text(stringResource(Res.string.marca)) },
             isError = state.marcaError != null,
-            supportingText = state.marcaError?.let { { Text(it) } },
+            supportingText = state.marcaError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -137,9 +148,9 @@ fun CompraFormScreen(
         OutlinedTextField(
             value = state.tipo,
             onValueChange = viewModel::onTipo,
-            label = { Text("Tipo de munición") },
+            label = { Text(stringResource(Res.string.label_ammunition_type)) },
             isError = state.tipoError != null,
-            supportingText = state.tipoError?.let { { Text(it) } },
+            supportingText = state.tipoError?.let { { Text(it.resolve()) } },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -147,9 +158,9 @@ fun CompraFormScreen(
         OutlinedTextField(
             value = state.peso,
             onValueChange = viewModel::onPeso,
-            label = { Text("Peso (grains)") },
+            label = { Text(stringResource(Res.string.peso_municion)) },
             isError = state.pesoError != null,
-            supportingText = state.pesoError?.let { { Text(it) } },
+            supportingText = state.pesoError?.let { { Text(it.resolve()) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -158,9 +169,9 @@ fun CompraFormScreen(
         OutlinedTextField(
             value = state.unidades,
             onValueChange = viewModel::onUnidades,
-            label = { Text("Unidades") },
+            label = { Text(stringResource(Res.string.unidades)) },
             isError = state.unidadesError != null,
-            supportingText = state.unidadesError?.let { { Text(it) } },
+            supportingText = state.unidadesError?.let { { Text(it.resolve()) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -169,28 +180,28 @@ fun CompraFormScreen(
         OutlinedTextField(
             value = state.precio,
             onValueChange = viewModel::onPrecio,
-            label = { Text("Precio (€)") },
+            label = { Text(stringResource(Res.string.label_price_eur)) },
             isError = state.precioError != null,
-            supportingText = state.precioError?.let { { Text(it) } },
+            supportingText = state.precioError?.let { { Text(it.resolve()) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
         DatePickerField(
-            label = "Fecha",
+            label = stringResource(Res.string.fecha),
             value = state.fecha,
-            error = state.fechaError,
+            error = state.fechaError?.resolve(),
             onValueChange = viewModel::onFecha,
             modifier = Modifier.fillMaxWidth(),
         )
 
         DropdownField(
-            label = "Lugar de compra",
+            label = stringResource(Res.string.label_purchase_place),
             options = lugarCompra.toList(),
             selectedOption = state.tienda,
             onOptionSelected = viewModel::onTienda,
-            error = state.tiendaError,
+            error = state.tiendaError?.resolve(),
         )
     }
 }

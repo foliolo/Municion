@@ -6,7 +6,14 @@ import al.ahgitdevelopment.municion.data.repository.ImageStorageRepository
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.firebase.CurrentUserIdProvider
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_check_fields
+import al.ahgitdevelopment.municion.resources.error_image_upload
+import al.ahgitdevelopment.municion.resources.guia_saved
+import al.ahgitdevelopment.municion.resources.guia_updated
+import al.ahgitdevelopment.municion.ui.UiText
 import al.ahgitdevelopment.municion.ui.forms.FormUiState
+import al.ahgitdevelopment.municion.ui.forms.saveErrorMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,43 +107,10 @@ class GuiaFormViewModel(
 
     fun save() {
         val s = _state.value
-        var hasErrors = false
-        if (s.marca.isBlank()) {
-            _state.update { it.copy(marcaError = "Introduce la marca") }
-            hasErrors = true
-        }
-        if (s.modelo.isBlank()) {
-            _state.update { it.copy(modeloError = "Introduce el modelo") }
-            hasErrors = true
-        }
-        if (s.apodo.isBlank()) {
-            _state.update { it.copy(apodoError = "Introduce el apodo") }
-            hasErrors = true
-        }
-        if (s.calibre1.isBlank()) {
-            _state.update { it.copy(calibre1Error = "Introduce el calibre") }
-            hasErrors = true
-        }
-        if (s.numGuia.isBlank()) {
-            _state.update { it.copy(numGuiaError = "Introduce el número de guía") }
-            hasErrors = true
-        }
-        if (s.numArma.isBlank()) {
-            _state.update { it.copy(numArmaError = "Introduce el número de arma") }
-            hasErrors = true
-        }
-        if ((s.cupo.toIntOrNull() ?: 0) <= 0) {
-            _state.update { it.copy(cupoError = "Introduce un cupo válido") }
-            hasErrors = true
-        }
-        // The spent ammunition cannot hide this year's store purchases: correct the purchases instead.
-        val gastadoError = s.withGastadoChecked().gastadoError
-        if (gastadoError != null) {
-            _state.update { it.copy(gastadoError = gastadoError) }
-            hasErrors = true
-        }
-        if (hasErrors) {
-            _uiState.value = FormUiState.Error("Revisa los campos obligatorios")
+        val checked = s.validated()
+        _state.value = checked
+        if (checked.hasErrors) {
+            _uiState.value = FormUiState.Error(UiText(Res.string.error_check_fields))
             return
         }
 
@@ -153,10 +127,10 @@ class GuiaFormViewModel(
                 }
             _uiState.value =
                 result.fold(
-                    onSuccess = { FormUiState.Saved(if (s.isEditing) "Guía actualizada" else "Guía guardada") },
+                    onSuccess = { FormUiState.Saved(UiText(if (s.isEditing) Res.string.guia_updated else Res.string.guia_saved)) },
                     onFailure = {
                         crashReporter.recordException(it)
-                        FormUiState.Error(it.message ?: "Error al guardar")
+                        FormUiState.Error(saveErrorMessage(it))
                     },
                 )
         }
@@ -182,7 +156,7 @@ class GuiaFormViewModel(
                 },
                 onFailure = {
                     crashReporter.recordException(it)
-                    _uiState.value = FormUiState.Error("No se pudo subir la imagen")
+                    _uiState.value = FormUiState.Error(UiText(Res.string.error_image_upload))
                     false
                 },
             )

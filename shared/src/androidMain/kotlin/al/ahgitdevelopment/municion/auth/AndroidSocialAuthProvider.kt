@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.auth
 
+import al.ahgitdevelopment.municion.auth.SocialAuthUnavailableException.Reason
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.shared.BuildConfig
 import android.app.Activity
@@ -32,7 +33,7 @@ object SocialAuthActivityHolder {
 
     fun requireActivity(): Activity =
         activityReference?.get()
-            ?: throw SocialAuthUnavailableException("No se pudo abrir el inicio de sesión. Vuelve a intentarlo.")
+            ?: throw SocialAuthUnavailableException(Reason.UNAVAILABLE, "No activity to show the sign-in from")
 }
 
 class AndroidSocialAuthProvider(
@@ -54,14 +55,14 @@ class AndroidSocialAuthProvider(
 
     override suspend fun reauthenticateWithGoogle(): Result<Unit> =
         withGoogle {
-            val user = auth.currentUser ?: error("No hay usuario para reautenticar.")
+            val user = auth.currentUser ?: error("No user to reauthenticate")
             user.reauthenticate(googleCredential())
         }
 
     /** Runs [block] when Google is configured; a cancelled account picker is not reported as a crash. */
     private suspend fun <T> withGoogle(block: suspend () -> T): Result<T> {
         if (!isGoogleAvailable) {
-            return Result.failure(SocialAuthUnavailableException("Google no está configurado."))
+            return Result.failure(SocialAuthUnavailableException(Reason.NOT_CONFIGURED, "Google is not configured"))
         }
         return runCatching { block() }.onFailure { error ->
             if (error !is GetCredentialCancellationException) {
@@ -73,10 +74,10 @@ class AndroidSocialAuthProvider(
     private suspend fun googleCredential() = GoogleAuthProvider.credential(requestGoogleIdToken(), null)
 
     override suspend fun signInWithApple(): Result<FirebaseUser> =
-        Result.failure(SocialAuthUnavailableException("Apple solo está disponible en iOS."))
+        Result.failure(SocialAuthUnavailableException(Reason.NOT_CONFIGURED, "Apple is only available on iOS"))
 
     override suspend fun reauthenticateAndRevokeApple(): Result<Unit> =
-        Result.failure(SocialAuthUnavailableException("Apple solo está disponible en iOS."))
+        Result.failure(SocialAuthUnavailableException(Reason.NOT_CONFIGURED, "Apple is only available on iOS"))
 
     private suspend fun requestGoogleIdToken(): String {
         val activity = SocialAuthActivityHolder.requireActivity()
@@ -124,6 +125,6 @@ class AndroidSocialAuthProvider(
         ) {
             return GoogleIdTokenCredential.createFrom(credential.data).idToken
         }
-        throw SocialAuthUnavailableException("No se pudo obtener una credencial válida de Google.")
+        error("Google returned no valid ID token credential")
     }
 }

@@ -110,7 +110,7 @@ fun LoginScreen(
                 viewModel.resetState()
             }
             is LoginViewModel.LoginUiState.Error -> {
-                snackbarHostState.showSnackbar(state.message)
+                snackbarHostState.showSnackbar(state.message.load())
                 viewModel.resetState()
             }
             else -> Unit

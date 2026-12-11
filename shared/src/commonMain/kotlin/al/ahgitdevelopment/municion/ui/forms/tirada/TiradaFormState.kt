@@ -1,6 +1,10 @@
 package al.ahgitdevelopment.municion.ui.forms.tirada
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Tirada
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_enter_date
+import al.ahgitdevelopment.municion.resources.error_enter_description
+import al.ahgitdevelopment.municion.ui.UiText
 
 /**
  * Tirada form state. No image handling for this entity. [modalidad]/[categoria] are stored as the
@@ -19,9 +23,18 @@ data class TiradaFormState(
     val syncId: String = "",
     val isEditing: Boolean = false,
     // Validation errors
-    val descripcionError: String? = null,
-    val fechaError: String? = null,
+    val descripcionError: UiText? = null,
+    val fechaError: UiText? = null,
 ) {
+    val hasErrors: Boolean get() = descripcionError != null || fechaError != null
+
+    /** This form with an error on each field that stops it from being saved. */
+    fun validated(): TiradaFormState =
+        copy(
+            descripcionError = UiText(Res.string.error_enter_description).takeIf { descripcion.isBlank() },
+            fechaError = UiText(Res.string.error_enter_date).takeIf { fecha.isBlank() },
+        )
+
     val maxPuntuacion: Int get() = Tirada.getMaxPuntuacion(modalidad)
 
     fun toTirada(): Tirada =

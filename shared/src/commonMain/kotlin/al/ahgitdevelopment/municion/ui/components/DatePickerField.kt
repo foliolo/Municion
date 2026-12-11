@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.ui.components
 
 import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.action_ok
 import al.ahgitdevelopment.municion.resources.action_select_date
 import al.ahgitdevelopment.municion.resources.cancelar
 import al.ahgitdevelopment.municion.util.ddMmYyyyToUtcMillis
@@ -84,7 +85,7 @@ fun DatePickerField(
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { onValueChange(utcMillisToDdMmYyyy(it)) }
                     showDialog = false
-                }) { Text("OK") }
+                }) { Text(stringResource(Res.string.action_ok)) }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) { Text(stringResource(Res.string.cancelar)) }

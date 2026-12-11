@@ -1,6 +1,15 @@
 package al.ahgitdevelopment.municion.ui.forms.guia
 
 import al.ahgitdevelopment.municion.data.local.room.entities.Guia
+import al.ahgitdevelopment.municion.resources.Res
+import al.ahgitdevelopment.municion.resources.error_enter_brand
+import al.ahgitdevelopment.municion.resources.error_enter_caliber
+import al.ahgitdevelopment.municion.resources.error_enter_guide_number
+import al.ahgitdevelopment.municion.resources.error_enter_model
+import al.ahgitdevelopment.municion.resources.error_enter_nickname
+import al.ahgitdevelopment.municion.resources.error_enter_weapon_number
+import al.ahgitdevelopment.municion.resources.error_valid_quota
+import al.ahgitdevelopment.municion.ui.UiText
 
 /**
  * Guía form state. The annual quota (cupo) can be auto-derived from the weapon type unless the
@@ -38,14 +47,34 @@ data class GuiaFormState(
     val storagePath: String? = null,
     val isEditing: Boolean = false,
     // Validation errors
-    val marcaError: String? = null,
-    val modeloError: String? = null,
-    val apodoError: String? = null,
-    val calibre1Error: String? = null,
-    val numGuiaError: String? = null,
-    val numArmaError: String? = null,
-    val cupoError: String? = null,
+    val marcaError: UiText? = null,
+    val modeloError: UiText? = null,
+    val apodoError: UiText? = null,
+    val calibre1Error: UiText? = null,
+    val numGuiaError: UiText? = null,
+    val numArmaError: UiText? = null,
+    val cupoError: UiText? = null,
 ) {
+    val hasErrors: Boolean
+        get() =
+            gastadoError != null ||
+                listOf(marcaError, modeloError, apodoError, calibre1Error, numGuiaError, numArmaError, cupoError).any { it != null }
+
+    /**
+     * This form with an error on each field that stops it from being saved. The spent ammunition cannot
+     * hide this year's store purchases ([withGastadoChecked]): the purchases are corrected instead.
+     */
+    fun validated(): GuiaFormState =
+        copy(
+            marcaError = UiText(Res.string.error_enter_brand).takeIf { marca.isBlank() },
+            modeloError = UiText(Res.string.error_enter_model).takeIf { modelo.isBlank() },
+            apodoError = UiText(Res.string.error_enter_nickname).takeIf { apodo.isBlank() },
+            calibre1Error = UiText(Res.string.error_enter_caliber).takeIf { calibre1.isBlank() },
+            numGuiaError = UiText(Res.string.error_enter_guide_number).takeIf { numGuia.isBlank() },
+            numArmaError = UiText(Res.string.error_enter_weapon_number).takeIf { numArma.isBlank() },
+            cupoError = UiText(Res.string.error_valid_quota).takeIf { (cupo.toIntOrNull() ?: 0) <= 0 },
+        ).withGastadoChecked()
+
     /** Spent ammunition is only editable when modifying an existing guía. */
     val showGastado: Boolean get() = isEditing
 
