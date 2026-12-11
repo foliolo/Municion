@@ -13,6 +13,7 @@ import al.ahgitdevelopment.municion.data.repository.FirebaseImageStorageReposito
 import al.ahgitdevelopment.municion.data.repository.GuiaRepository
 import al.ahgitdevelopment.municion.data.repository.ImageStorageRepository
 import al.ahgitdevelopment.municion.data.repository.LicenciaRepository
+import al.ahgitdevelopment.municion.data.repository.RtdbFeedbackRepository
 import al.ahgitdevelopment.municion.data.repository.TiradaRepository
 import al.ahgitdevelopment.municion.data.sync.DeletedFlagNormalizer
 import al.ahgitdevelopment.municion.data.sync.LocalSyncRecords
@@ -28,6 +29,7 @@ import al.ahgitdevelopment.municion.domain.usecase.CompraStore
 import al.ahgitdevelopment.municion.domain.usecase.CreateCompraUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteAccountUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteCompraUseCase
+import al.ahgitdevelopment.municion.domain.usecase.FeedbackRepository
 import al.ahgitdevelopment.municion.domain.usecase.GuiaQuota
 import al.ahgitdevelopment.municion.domain.usecase.LicenseReminders
 import al.ahgitdevelopment.municion.domain.usecase.ReminderTitles
@@ -42,6 +44,7 @@ import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.calendar_event_expires_one_month
 import al.ahgitdevelopment.municion.resources.calendar_event_expires_today
 import al.ahgitdevelopment.municion.ui.forms.compra.CompraFormViewModel
+import al.ahgitdevelopment.municion.ui.forms.feedback.FeedbackFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.guia.GuiaFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.licencia.LicenciaFormViewModel
 import al.ahgitdevelopment.municion.ui.forms.tirada.TiradaFormViewModel
@@ -106,6 +109,7 @@ val dataModule =
         singleOf(::GuiaRepository) bind GuiaQuota::class
         singleOf(::CompraRepository) bind CompraStore::class
         singleOf(::TiradaRepository)
+        singleOf(::RtdbFeedbackRepository) bind FeedbackRepository::class
 
         // Use cases
         singleOf(::CreateCompraUseCase)
@@ -140,5 +144,6 @@ val presentationModule =
         viewModelOf(::GuiaFormViewModel)
         viewModelOf(::CompraFormViewModel)
         viewModelOf(::TiradaFormViewModel)
+        viewModelOf(::FeedbackFormViewModel)
         viewModelOf(::AccountSettingsViewModel)
     }

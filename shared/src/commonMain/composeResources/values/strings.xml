@@ -460,4 +460,29 @@
 
     <!-- Ads -->
     <string name="ad_attribution_label">Publicidad</string>
+
+    <!-- Feedback and store review -->
+    <string name="settings_section_help">Ayuda y comentarios</string>
+    <string name="settings_send_feedback">Enviar sugerencias o comentarios</string>
+    <string name="settings_send_feedback_description">Cuéntanos una idea o un error</string>
+    <string name="settings_rate_app">Valorar la app</string>
+    <string name="settings_rate_app_description">Deja tu reseña en la tienda</string>
+    <string name="feedback_title">Sugerencias y comentarios</string>
+    <string name="feedback_type_label">Tipo de mensaje</string>
+    <string name="feedback_type_suggestion">Sugerencia</string>
+    <string name="feedback_type_bug">Error</string>
+    <string name="feedback_type_other">Otro</string>
+    <string name="feedback_message_label">Mensaje</string>
+    <string name="feedback_message_placeholder">Cuéntanos qué mejorarías o qué ha fallado</string>
+    <string name="feedback_counter">%1$d/%2$d</string>
+    <string name="feedback_include_technical">Incluir datos técnicos</string>
+    <string name="feedback_technical_summary">App %1$s (%2$s) · %3$s %4$s · %5$s</string>
+    <string name="feedback_error_type_required">Elige un tipo de mensaje</string>
+    <string name="feedback_error_message_too_short">Escribe al menos %1$d caracteres</string>
+    <string name="feedback_error_message_too_long">Escribe como máximo %1$d caracteres</string>
+    <string name="feedback_send_error">No se pudo enviar el mensaje. Comprueba la conexión o, si acabas de enviar otro, espera un minuto e inténtalo de nuevo.</string>
+    <string name="feedback_sending">Enviando…</string>
+    <string name="feedback_thanks">¡Gracias! Hemos recibido tu mensaje.</string>
+    <string name="cd_feedback_counter">%1$d de %2$d caracteres</string>
+    <string name="cd_send_feedback">Enviar mensaje</string>
 </resources>

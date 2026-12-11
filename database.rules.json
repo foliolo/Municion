@@ -9,9 +9,10 @@
     "users": {
       "$uid": {
         ".read":  "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
 
         "db": {
+          ".write": "auth != null && auth.uid === $uid",
+
           "_meta": {
             "format_version": {
               ".validate": "newData.isNumber() && (data.exists() ? newData.val() >= data.val() : true)"
@@ -53,6 +54,42 @@
               "updatedAt": { ".validate": "newData.isNumber() || newData.val() == null" },
               "deleted":   { ".validate": "newData.isBoolean() || newData.val() === 0 || newData.val() === 1 || newData.val() == null" }
             }
+          }
+        },
+
+        "settings": {
+          "ads_removed": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+
+        "feedback": {
+          ".indexOn": ["createdAt"],
+          "$id": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['type', 'message', 'createdAt', 'locale']) && newData.parent().parent().child('feedbackMeta/lastAt').val() === now && newData.parent().parent().child('feedbackMeta/lastId').val() === $id",
+            "type":        { ".validate": "newData.isString() && (newData.val() === 'suggestion' || newData.val() === 'bug' || newData.val() === 'other')" },
+            "message":     { ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 2000" },
+            "createdAt":   { ".validate": "newData.val() === now" },
+            "locale":      { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64" },
+            "platform":    { ".validate": "newData.isString() && (newData.val() === 'android' || newData.val() === 'ios')" },
+            "appVersion":  { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64" },
+            "appBuild":    { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64" },
+            "osVersion":   { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64" },
+            "deviceModel": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64" },
+            "$other":      { ".validate": false }
+          }
+        },
+
+        "feedbackMeta": {
+          "lastAt": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists()",
+            ".validate": "newData.val() === now && (!data.exists() || data.val() < now - 60000)"
+          },
+          "lastId": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists()",
+            ".validate": "newData.isString() && newData.val().length <= 64 && newData.parent().child('lastAt').val() === now"
           }
         }
       }

@@ -2,19 +2,23 @@ package al.ahgitdevelopment.municion.ui.components
 
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.cd_save
+import al.ahgitdevelopment.municion.resources.cd_send_feedback
 import al.ahgitdevelopment.municion.ui.navigation.Compras
+import al.ahgitdevelopment.municion.ui.navigation.FeedbackForm
 import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.Licencias
 import al.ahgitdevelopment.municion.ui.navigation.RouteClass
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -46,7 +50,10 @@ fun MunicionFAB(
         Tiradas::class -> AddFAB(onAddTirada, "Añadir tirada")
         // Save FAB is driven purely by a registered save callback (set only on form screens, cleared
         // elsewhere by the NavHost), so it shows only once the form can actually save.
-        else -> if (hasSaveCallback) SaveFAB(onSave)
+        // The feedback form sends rather than saves.
+        FeedbackForm::class ->
+            if (hasSaveCallback) SaveFAB(onSave, Icons.AutoMirrored.Filled.Send, stringResource(Res.string.cd_send_feedback))
+        else -> if (hasSaveCallback) SaveFAB(onSave, Icons.Default.Save, stringResource(Res.string.cd_save))
     }
 }
 
@@ -61,9 +68,13 @@ private fun AddFAB(
 }
 
 @Composable
-private fun SaveFAB(onClick: () -> Unit) {
+private fun SaveFAB(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    contentDescription: String,
+) {
     FloatingActionButton(onClick = onClick, containerColor = MaterialTheme.colorScheme.primary) {
-        Icon(Icons.Default.Save, contentDescription = stringResource(Res.string.cd_save))
+        Icon(icon, contentDescription = contentDescription)
     }
 }
 

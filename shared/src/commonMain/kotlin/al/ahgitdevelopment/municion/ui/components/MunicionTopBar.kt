@@ -5,6 +5,7 @@ import al.ahgitdevelopment.municion.resources.action_back
 import al.ahgitdevelopment.municion.resources.action_settings
 import al.ahgitdevelopment.municion.resources.action_sync
 import al.ahgitdevelopment.municion.resources.app_name
+import al.ahgitdevelopment.municion.resources.feedback_title
 import al.ahgitdevelopment.municion.resources.section_competiciones_title
 import al.ahgitdevelopment.municion.resources.section_compras_title
 import al.ahgitdevelopment.municion.resources.section_guias_title
@@ -20,6 +21,7 @@ import al.ahgitdevelopment.municion.ui.main.listScreens
 import al.ahgitdevelopment.municion.ui.main.syncActionFor
 import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.navigation.Compras
+import al.ahgitdevelopment.municion.ui.navigation.FeedbackForm
 import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
 import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
@@ -163,6 +165,7 @@ private fun getFormTitle(screen: RouteClass?): String =
         GuiaForm::class -> stringResource(Res.string.title_guide)
         CompraForm::class -> stringResource(Res.string.title_purchase)
         TiradaForm::class -> stringResource(Res.string.title_competition)
+        FeedbackForm::class -> stringResource(Res.string.feedback_title)
         else -> ""
     }
 

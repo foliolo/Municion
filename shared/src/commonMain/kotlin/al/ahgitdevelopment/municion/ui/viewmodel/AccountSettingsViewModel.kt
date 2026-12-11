@@ -6,6 +6,7 @@ import al.ahgitdevelopment.municion.domain.usecase.ClearLocalDataUseCase
 import al.ahgitdevelopment.municion.domain.usecase.DeleteAccountResult
 import al.ahgitdevelopment.municion.domain.usecase.DeleteAccountUseCase
 import al.ahgitdevelopment.municion.domain.usecase.ReauthMethod
+import al.ahgitdevelopment.municion.platform.PlatformInfo
 import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.settings_delete_error
 import al.ahgitdevelopment.municion.resources.settings_delete_error_apple
@@ -17,6 +18,7 @@ import al.ahgitdevelopment.municion.resources.settings_purchase_success
 import al.ahgitdevelopment.municion.resources.settings_restore_error
 import al.ahgitdevelopment.municion.resources.settings_restore_none
 import al.ahgitdevelopment.municion.resources.settings_restore_success
+import al.ahgitdevelopment.municion.ui.settings.storeReviewUris
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,14 +29,19 @@ import org.jetbrains.compose.resources.StringResource
 
 /**
  * Settings: shows the user profile (avatar, name, auth provider), lets the user buy/restore
- * "remove ads" (RevenueCat), sign out (clears local data), or delete the account.
+ * "remove ads" (RevenueCat), sign out (clears local data), or delete the account. Also opens the store to
+ * rate the app.
  */
 class AccountSettingsViewModel(
     private val authRepository: FirebaseAuthRepository,
     private val clearLocalDataUseCase: ClearLocalDataUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase,
     private val removeAdsManager: RemoveAdsManager,
+    platformInfo: PlatformInfo,
 ) : ViewModel() {
+    /** Review page of this platform's store, in the order to try (AC9). */
+    val storeReviewUris: List<String> = storeReviewUris(platformInfo.deviceInfo().platform)
+
     private val _uiState = MutableStateFlow<AccountUiState>(AccountUiState.Loading)
     val uiState: StateFlow<AccountUiState> = _uiState.asStateFlow()
 

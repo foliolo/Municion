@@ -3,6 +3,7 @@ package al.ahgitdevelopment.municion.ui.main
 import al.ahgitdevelopment.municion.auth.AuthGate
 import al.ahgitdevelopment.municion.ui.navigation.CompraForm
 import al.ahgitdevelopment.municion.ui.navigation.Compras
+import al.ahgitdevelopment.municion.ui.navigation.FeedbackForm
 import al.ahgitdevelopment.municion.ui.navigation.GuiaForm
 import al.ahgitdevelopment.municion.ui.navigation.Guias
 import al.ahgitdevelopment.municion.ui.navigation.LicenciaForm
@@ -16,6 +17,7 @@ import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ScreenChromeTest {
     private val none = ScreenChrome()
@@ -108,5 +110,15 @@ class ScreenChromeTest {
                 "$form",
             )
         }
+    }
+
+    @Test
+    fun `sugerencias-y-valoracion AC1 the feedback form is a known form with the top bar and the save button`() {
+        assertEquals(FeedbackForm::class, screenOf { it == FeedbackForm::class })
+        assertTrue(FeedbackForm::class in formScreens)
+        assertEquals(
+            ScreenChrome(topBar = true, fab = true, banner = true),
+            chromeFor(FeedbackForm::class, hasSaveCallback = true, showAds = true),
+        )
     }
 }
