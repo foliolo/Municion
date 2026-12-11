@@ -1,7 +1,7 @@
 # Tareas — Arranque sin saltos antes de conocer la sesión
 
 - Spec: `specs/arranque-sin-sesion/spec.md` · Plan: `specs/arranque-sin-sesion/plan.md`
-- Estado: `en-curso`
+- Estado: `implementado`
 
 - [x] T1 `StartDestinationTest` en rojo: gate → ruta (UNKNOWN → null, SIGNED_OUT → Login, NEEDS_MIGRATION → Migration, SIGNED_IN → Licencias) y `Loading`/`NotAuthenticated`/`Error` → gate → AC1, AC2, AC3
 - [x] T2 `AuthGate` + `AuthState.gate` (when exhaustivo) + `startDestinationFor` → verde → AC1, AC2, AC3

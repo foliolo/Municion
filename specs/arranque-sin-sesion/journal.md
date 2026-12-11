@@ -40,11 +40,64 @@ qué esperó, y el disparador para revisarlo.>
 <Lo escribe el paso `converge`: qué criterios se verificaron y contra qué ficheros, qué dijeron los
 checks y qué huecos se añadieron a `tasks.md`.>
 
+### 2026-12-10
+
+Primer converge de este spec (issue #65). Revisado sobre `develop` = 4.1.0 (`42076b0`) leyendo el código
+actual; el cambio (`3cd67de..9357c41`) ya está publicado.
+
+- Checks con `gradle-signal.sh`, todos en verde:
+  - `:shared:ktlintCheck`, `:shared:compileAndroidMain` y `:androidApp:assembleDebug`.
+  - `:shared:testAndroidHostTest --rerun`: 98 tests y 0 fallos. Este spec aporta 18: `StartDestinationTest` 9,
+    `ScreenChromeTest` 6 y `ListPhaseTest` 3.
+  - `:shared:compileKotlinIosSimulatorArm64 --rerun`: los 6 avisos previos de `getOrThrow`/`runCatching`,
+    ninguno nuevo. `spec-lint`: ok.
+- Trazabilidad por criterio:
+  - AC1 → `App.kt:26-27`, `AuthViewModel.kt:46` y `StartDestination.kt:16` (`StartDestinationTest` AC1 ×2).
+  - AC2 → `AuthViewModel.kt:47` y `StartDestination.kt:17` (AC2 ×2). AC3 → `StartDestination.kt:18-19` (AC3 ×2).
+  - AC4 → `MainActivity.kt:23`, `values/themes.xml:14-18` y `AndroidManifest.xml:41`. Sin test de host: emulador
+    API 37 en T18; falta el Android físico (T9).
+  - AC5 → `StartupScreen.kt:32-43`, `Info.plist:244-252`, `LaunchBackground.colorset` y `project.pbxproj:411/450`
+    (T8). AC6 → `values-night/themes.xml:4`, el colorset oscuro (= `Color.kt:89`) y las dos `@Preview` de
+    `StartupScreen.kt:45-55`.
+  - AC7 y AC13 → `MainScreen.kt:84-93` con `rootNavigationFor` (AC13 ×2). AC8 → el `AuthViewModel` vive en el
+    ViewModelStore: volver de segundo plano no regresa a `Loading`.
+  - AC9 → `StartDestination.kt:26-29` y `MainScreen.kt:84-89` (AC9). AC10 → `ScreenChrome.kt:29-38` y
+    `MainScreen.kt:71` (`ScreenChromeTest` ×6); `AnimatedVisibility` arranca en su estado, sin animar la entrada.
+  - AC11 → `ListPhase.kt:14-38`, los cuatro ViewModels de lista con `StateFlow<List<T>?>` que empieza en `null` y
+    las cuatro pantallas con `ListPhaseContent` (`ListPhaseTest` ×3).
+  - AC12 → `StartupScreen.kt:24/38`, `LoginScreen.kt:180-182` y `splash_icon.xml`. Por densidad,
+    `app_logo_rounded`, `splash_logo` y `LaunchLogo` son el mismo fichero (md5 idéntico) de 96 dp exactos
+    (96–384 px). El máster de 1024 px ya no está en el binario.
+- Diseño: sin `shortcut:`, `runBlocking`/`GlobalScope`, colores fijos ni código generado editado. El rango solo
+  añade tests. El spec no añade strings (el logo es decorativo).
+- Observaciones, no bloqueantes (no se añaden tareas):
+  - En Android, cada recreación de `MainActivity` (girar el móvil, cambiar a modo oscuro) recompone `MainScreen`, y
+    `LaunchedEffect(gate)` (`MainScreen.kt:91-93`) relanza `initSync()`: otra sincronización completa y otro
+    `RemoveAdsManager.initialize`. Ya pasaba antes del spec (el efecto anterior hacía lo mismo). Arreglo: que
+    `MainViewModel` recuerde el uid ya inicializado. No hay issue: conviene abrir uno.
+  - Las cuatro `*ListContent` (p. ej. `TiradasScreen.kt:89`) no tienen estado, este spec las tocó y no tienen
+    `@Preview`. Pueden ir con #64, que toca los mismos ficheros.
+  - `AppAndroidPreview` (`MainActivity.kt:42-46`) pinta `App()`, que pide ViewModels a Koin, así que la preview no
+    puede renderizarse. Arreglo: borrarla.
+- Deuda ya registrada como issue: #61 (MobileAds en el hilo principal), #67 (pestañas tras iniciar sesión), #68
+  (vacío durante la primera sync) y #69 (hueco del banner). También #71 (rutas por nombre de clase en
+  `ScreenChrome` y `MunicionFAB`) y #64 (textos escritos en código en `MainScreen`).
+- No comprobado: T9, en Android físico y también en API 26–30. Necesita dispositivo, sin aprobación en este
+  converge. Los pasos están en `specs/verificacion-4.1.0.md`.
+- Veredicto: convergido. `spec.md`, `plan.md` y `tasks.md` pasan a `implementado`. `hecho` espera a que el
+  propietario verifique T9.
+
 ## Excepciones
 
 <Lo que se deja sin hacer a sabiendas, con el motivo y qué lo desbloquearía. Los problemas previos del
 repositorio que bloquean un check van aquí, para no confundirlos con deuda de esta feature. También los
 checks de dispositivo que el usuario no aprobó, con el comando exacto.>
+
+### 2026-12-10 — T9 sin ejecutar
+
+T9 (splash hasta el login en un Android físico, también en API 26–30) es una prueba manual del propietario en su
+móvil y no tiene comando. El converge del 2026-12-10 no tenía aprobación para usar dispositivos. Se desbloquea con la
+verificación del propietario siguiendo `specs/verificacion-4.1.0.md`.
 
 ## Gate — 2026-12-08
 
