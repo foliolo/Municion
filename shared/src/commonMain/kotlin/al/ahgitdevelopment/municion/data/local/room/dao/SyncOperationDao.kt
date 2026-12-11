@@ -33,6 +33,35 @@ interface SyncOperationDao {
         return enqueue(operation)
     }
 
+    /**
+     * Enqueues [operation] like [enqueueCoalescing] unless its entity has an op of any kind and status
+     * created at or after [since]: a local write made meanwhile is neither replaced nor followed by an
+     * older copy. Check and enqueue share one transaction.
+     */
+    @Transaction
+    suspend fun enqueueIfUnchangedSince(
+        operation: SyncOperation,
+        since: Long,
+    ) {
+        if (countCreatedSince(operation.entityType, operation.entitySyncId, since) == 0) {
+            enqueueCoalescing(operation)
+        }
+    }
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM sync_outbox
+        WHERE entity_type = :entityType
+          AND entity_sync_id = :entitySyncId
+          AND created_at >= :since
+        """,
+    )
+    suspend fun countCreatedSince(
+        entityType: String,
+        entitySyncId: String,
+        since: Long,
+    ): Int
+
     @Query(
         """
         SELECT * FROM sync_outbox

@@ -117,6 +117,8 @@ kotlin {
 
             // Firebase (multiplatform via GitLive) — Munición uses Realtime Database
             implementation(libs.firebase.gitlive.common)
+            // Internal GitLive API for RtdbBooleanSerializer (see libs.versions.toml)
+            implementation(libs.firebase.gitlive.common.internal)
             implementation(libs.firebase.gitlive.auth)
             implementation(libs.firebase.gitlive.database)
             implementation(libs.firebase.gitlive.storage)
@@ -134,6 +136,7 @@ kotlin {
             implementation(libs.koin.test)
             implementation(libs.turbine)
             implementation(libs.mokkery.runtime)
+            implementation(libs.multiplatform.settings.test)
         }
 
         getByName("androidHostTest").dependencies {
@@ -141,8 +144,7 @@ kotlin {
             // ships device .so files, and room-testing's Android helper reads schemas from instrumentation
             // assets, so the tests use the JVM natives and read the exported schemas themselves.
             implementation(libs.androidx.sqlite.bundled.jvm)
-            // GitLive's RTDB decoder, to check that version 4.1.0 still reads the guías this version writes.
-            implementation(libs.firebase.gitlive.common.internal)
+            // GitLive's RTDB decoder (GuiaDtoCompatTest) comes from commonMain's firebase-gitlive-common-internal.
         }
 
         androidMain.dependencies {

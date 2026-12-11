@@ -14,9 +14,14 @@ import al.ahgitdevelopment.municion.data.repository.GuiaRepository
 import al.ahgitdevelopment.municion.data.repository.ImageStorageRepository
 import al.ahgitdevelopment.municion.data.repository.LicenciaRepository
 import al.ahgitdevelopment.municion.data.repository.TiradaRepository
+import al.ahgitdevelopment.municion.data.sync.DeletedFlagNormalizer
+import al.ahgitdevelopment.municion.data.sync.LocalSyncRecords
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
+import al.ahgitdevelopment.municion.data.sync.OutboxUpserts
+import al.ahgitdevelopment.municion.data.sync.RoomLocalSyncRecords
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxDrainer
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
+import al.ahgitdevelopment.municion.data.sync.platformWroteNumericDeleted
 import al.ahgitdevelopment.municion.domain.usecase.AccountGateway
 import al.ahgitdevelopment.municion.domain.usecase.ClearLocalDataUseCase
 import al.ahgitdevelopment.municion.domain.usecase.CompraStore
@@ -90,8 +95,10 @@ val dataModule =
 
         // Sync subsystem (SyncScheduler is provided by platformModule)
         singleOf(::MunicionRtdbDatasource)
-        singleOf(::SyncOutboxEnqueuer)
+        singleOf(::SyncOutboxEnqueuer) bind OutboxUpserts::class
         singleOf(::SyncOutboxDrainer)
+        singleOf(::RoomLocalSyncRecords) bind LocalSyncRecords::class
+        single { DeletedFlagNormalizer(get(), get(), get(), platformWroteNumericDeleted) }
 
         // Repositories
         singleOf(::FirebaseImageStorageRepository) bind ImageStorageRepository::class

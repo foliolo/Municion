@@ -6,6 +6,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 
@@ -20,6 +22,7 @@ class IosSyncScheduler(
     private val database: MunicionDatabase,
 ) : SyncScheduler {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val drainMutex = Mutex()
     private var lastCleanupAt = 0L
 
     override fun start() {
@@ -36,8 +39,12 @@ class IosSyncScheduler(
 
     override fun requestImmediateDrain() = drainNow()
 
+    // Drains the whole outbox, one drain at a time: drainOnce starts by resetting IN_FLIGHT rows,
+    // so a concurrent drain would re-send the batch another one is writing.
     private fun drainNow() {
-        scope.launch { runCatching { drainer.drainOnce() } }
+        scope.launch {
+            drainMutex.withLock { runCatching { drainUntilIdle { drainer.drainOnce() } } }
+        }
     }
 
     private fun maybeCleanup() {

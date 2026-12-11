@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.data.local.room.entities
 
+import al.ahgitdevelopment.municion.data.sync.RtdbBooleanSerializer
 import al.ahgitdevelopment.municion.util.nowMillis
 import androidx.room.ColumnInfo
 import androidx.room.Entity
@@ -71,6 +72,8 @@ data class Guia(
     val updatedAt: Long = nowMillis(),
     @ColumnInfo(name = "sync_id")
     val syncId: String = "",
+    /** Written to RTDB as a native boolean (iOS used to send 0/1). */
+    @Serializable(with = RtdbBooleanSerializer::class)
     @ColumnInfo(name = "deleted")
     val deleted: Boolean = false,
     @ColumnInfo(name = "deleted_at")
