@@ -22,9 +22,6 @@ interface LicenciaDao {
     @Query("SELECT * FROM licencias ORDER BY fecha_caducidad ASC")
     suspend fun getAllLicenciasIncludingDeleted(): List<Licencia>
 
-    @Query("SELECT * FROM licencias WHERE tipo = :tipo AND deleted = 0 ORDER BY fecha_caducidad ASC")
-    fun getLicenciasByTipoFlow(tipo: Int): Flow<List<Licencia>>
-
     /** Includes tombstones: compras may still reference deleted licencias. */
     @Query("SELECT * FROM licencias WHERE id = :id")
     suspend fun getLicenciaById(id: Int): Licencia?

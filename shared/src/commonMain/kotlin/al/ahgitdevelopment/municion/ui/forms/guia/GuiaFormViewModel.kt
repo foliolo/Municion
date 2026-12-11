@@ -44,13 +44,19 @@ class GuiaFormViewModel(
         guiaId: Int?,
         tipoLicencia: Int,
     ) {
+        // A new guía starts this quota year with no spent ammunition.
+        val newGuia =
+            GuiaFormState(
+                tipoLicencia = tipoLicencia,
+                isEditing = false,
+                ajusteAnio = repository.currentPeriod().start.year,
+            )
         if (guiaId == null || guiaId <= 0) {
-            _state.value = GuiaFormState(tipoLicencia = tipoLicencia, isEditing = false)
+            _state.value = newGuia
             return
         }
         viewModelScope.launch {
-            repository.getGuiaById(guiaId)?.let { _state.value = GuiaFormState.fromGuia(it) }
-                ?: run { _state.value = GuiaFormState(tipoLicencia = tipoLicencia, isEditing = false) }
+            _state.value = repository.getGuiaById(guiaId)?.let { GuiaFormState.fromGuia(it) } ?: newGuia
         }
     }
 
@@ -89,7 +95,7 @@ class GuiaFormViewModel(
     }
 
     fun onGastado(value: String) {
-        if (value.all { it.isDigit() }) _state.update { it.copy(gastado = value) }
+        if (value.all { it.isDigit() }) _state.update { it.copy(gastado = value, gastadoError = null) }
     }
 
     fun save() {
@@ -121,6 +127,12 @@ class GuiaFormViewModel(
         }
         if ((s.cupo.toIntOrNull() ?: 0) <= 0) {
             _state.update { it.copy(cupoError = "Introduce un cupo válido") }
+            hasErrors = true
+        }
+        // The spent ammunition cannot hide this year's store purchases: correct the purchases instead.
+        val gastadoError = s.withGastadoChecked().gastadoError
+        if (gastadoError != null) {
+            _state.update { it.copy(gastadoError = gastadoError) }
             hasErrors = true
         }
         if (hasErrors) {

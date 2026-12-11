@@ -35,7 +35,7 @@ const val MUNICION_DATABASE_NAME = "municion.db"
         AppPurchase::class,
         SyncOperation::class,
     ],
-    version = 33,
+    version = 34,
     exportSchema = true,
 )
 @ConstructedBy(MunicionDatabaseConstructor::class)
@@ -81,6 +81,7 @@ private val MUNICION_MIGRATIONS: Array<Migration>
             MIGRATION_30_31,
             MIGRATION_31_32,
             MIGRATION_32_33,
+            MIGRATION_33_34,
         )
 
 /**
@@ -410,5 +411,17 @@ private val MIGRATION_32_33 =
                 "CREATE INDEX IF NOT EXISTS index_sync_outbox_entity_type_entity_sync_id ON sync_outbox(entity_type, entity_sync_id)",
             )
             connection.execSQL("CREATE INDEX IF NOT EXISTS index_sync_outbox_created_at ON sync_outbox(created_at)")
+        }
+    }
+
+/**
+ * Adds the per-year adjustment of the spent quota. A NULL `ajuste_anio` marks a guía from v33 or
+ * earlier, whose `gastado` counter is read once as its adjustment (`AnnualQuota.resolve`).
+ */
+internal val MIGRATION_33_34 =
+    object : Migration(33, 34) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE guias ADD COLUMN ajuste_gastado INTEGER NOT NULL DEFAULT 0")
+            connection.execSQL("ALTER TABLE guias ADD COLUMN ajuste_anio INTEGER")
         }
     }

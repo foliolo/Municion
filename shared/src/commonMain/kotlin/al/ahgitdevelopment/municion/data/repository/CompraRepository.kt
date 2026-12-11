@@ -3,6 +3,7 @@ package al.ahgitdevelopment.municion.data.repository
 import al.ahgitdevelopment.municion.data.local.room.dao.CompraDao
 import al.ahgitdevelopment.municion.data.local.room.dao.SyncOperationDao
 import al.ahgitdevelopment.municion.data.local.room.entities.Compra
+import al.ahgitdevelopment.municion.data.local.room.entities.newestFirst
 import al.ahgitdevelopment.municion.data.sync.MunicionRtdbDatasource
 import al.ahgitdevelopment.municion.data.sync.SyncIdGenerator
 import al.ahgitdevelopment.municion.data.sync.SyncOutboxEnqueuer
@@ -14,6 +15,7 @@ import al.ahgitdevelopment.municion.domain.usecase.SyncResultWithErrors
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 import al.ahgitdevelopment.municion.util.nowMillis
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class CompraRepository(
     private val compraDao: CompraDao,
@@ -23,7 +25,7 @@ class CompraRepository(
     private val crashReporter: CrashReporter,
     private val syncScheduler: SyncScheduler,
 ) : CompraStore {
-    val compras: Flow<List<Compra>> = compraDao.getAllComprasFlow()
+    val compras: Flow<List<Compra>> = compraDao.getAllComprasFlow().map { it.newestFirst() }
     val needsAttentionCount: Flow<Int> = compraDao.countNeedsAttentionFlow()
 
     suspend fun getCompraById(id: Int): Compra? = compraDao.getCompraById(id)

@@ -1,6 +1,7 @@
 package al.ahgitdevelopment.municion.data.local.room.entities
 
 import al.ahgitdevelopment.municion.util.daysFromTodayTo
+import al.ahgitdevelopment.municion.util.earliestFirst
 import al.ahgitdevelopment.municion.util.formatDisplayDate
 import al.ahgitdevelopment.municion.util.nowMillis
 import al.ahgitdevelopment.municion.util.parseDdMmYyyy
@@ -118,3 +119,9 @@ data class Licencia(
         fun formatFecha(fecha: String): String = formatDisplayDate(fecha)
     }
 }
+
+/**
+ * Licences from the nearest expiry to the furthest; see `LicenciaOrderTest`. [Licencia.NO_EXPIRY_DATE] is a
+ * real date far ahead, so the licences that never expire come after the rest and before invalid dates.
+ */
+fun List<Licencia>.soonestExpiryFirst(): List<Licencia> = earliestFirst(Licencia::fechaCaducidadDate, Licencia::id)

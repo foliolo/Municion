@@ -74,10 +74,10 @@ class CompraFormViewModel(
                 if (compraId != null && compraId > 0) {
                     val compra = compraRepository.getCompraById(compraId) ?: return@launch
                     oldCompra = compra
-                    CompraFormState.fromCompra(compra, guiaRepository.guiaOf(compra))
+                    CompraFormState.fromCompra(compra, guiaRepository.guiaOf(compra), guiaRepository.currentPeriod())
                 } else {
                     val guia = guiaId?.let { guiaRepository.getGuiaById(it) } ?: return@launch
-                    CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy())
+                    CompraFormState.fromGuia(guia, fecha = todayDdMmYyyy(), quotaPeriod = guiaRepository.currentPeriod())
                 }
             _state.value = loaded.withDefaultTienda(lugares)
         }

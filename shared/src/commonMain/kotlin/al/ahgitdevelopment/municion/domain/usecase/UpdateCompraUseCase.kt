@@ -4,7 +4,8 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 
 /**
- * Updates a purchase, adjusting the guía's quota across the four store/range transitions.
+ * Updates a purchase, rejecting it only when it takes more of this year's quota than is available,
+ * and then stores the guía's spent quota again.
  */
 class UpdateCompraUseCase(
     private val compraStore: CompraStore,
@@ -21,39 +22,17 @@ class UpdateCompraUseCase(
                 guiaQuota.guiaOf(newCompra)
                     ?: return Result.failure(IllegalArgumentException("Guía no encontrada: ${newCompra.idPosGuia}"))
 
-            val oldCounts = !CreateCompraUseCase.isCompraCampoTiro(oldCompra.tienda)
-            val newCounts = !CreateCompraUseCase.isCompraCampoTiro(newCompra.tienda)
-
-            val ajusteCupo =
-                when {
-                    oldCounts && newCounts -> {
-                        val diff = newCompra.unidades - oldCompra.unidades
-                        if (diff > 0 && guia.disponible() < diff) {
-                            return Result.failure(
-                                IllegalStateException("Cupo insuficiente. Disponible: ${guia.disponible()}, Incremento: $diff"),
-                            )
-                        }
-                        diff
-                    }
-                    !oldCounts && !newCounts -> 0
-                    oldCounts && !newCounts -> -oldCompra.unidades
-                    else -> { // !oldCounts && newCounts
-                        if (guia.disponible() < newCompra.unidades) {
-                            return Result.failure(
-                                IllegalStateException(
-                                    "Cupo insuficiente. Disponible: ${guia.disponible()}, Requerido: ${newCompra.unidades}",
-                                ),
-                            )
-                        }
-                        newCompra.unidades
-                    }
-                }
-
-            if (ajusteCupo != 0) {
-                guiaQuota.adjustGastado(guia.syncId, ajusteCupo, userId).getOrThrow()
+            // One check for every store/range and year transition: the extra units this year's quota takes.
+            val period = guiaQuota.currentPeriod()
+            val incremento = AnnualQuota.unitsCounted(newCompra, period) - AnnualQuota.unitsCounted(oldCompra, period)
+            if (incremento > 0 && incremento > guia.disponible()) {
+                return Result.failure(
+                    IllegalStateException("Cupo insuficiente. Disponible: ${guia.disponible()}, Incremento: $incremento"),
+                )
             }
 
             compraStore.updateCompra(newCompra, userId).getOrThrow()
+            guiaQuota.refreshGastado(guia, userId).getOrThrow()
             Result.success(Unit)
         } catch (e: Exception) {
             crashReporter.recordException(e)

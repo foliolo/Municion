@@ -145,6 +145,8 @@ koin-test = { module = "io.insert-koin:koin-test" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "androidx-room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "androidx-room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "androidx-sqlite" }
+# Host-only test dep: Room migration tests run on the JVM; the Android AAR of sqlite-bundled has no host natives.
+androidx-sqlite-bundled-jvm = { module = "androidx.sqlite:sqlite-bundled-jvm", version.ref = "androidx-sqlite" }
 
 # Settings (KMP)
 multiplatform-settings-noArg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatformSettings" }
@@ -165,6 +167,8 @@ firebase-gitlive-database = { module = "dev.gitlive:firebase-database", version.
 firebase-gitlive-storage = { module = "dev.gitlive:firebase-storage", version.ref = "firebase-gitlive" }
 firebase-gitlive-analytics = { module = "dev.gitlive:firebase-analytics", version.ref = "firebase-gitlive" }
 firebase-gitlive-crashlytics = { module = "dev.gitlive:firebase-crashlytics", version.ref = "firebase-gitlive" }
+# Test only: GitLive's public decode(), to check what older clients read back from RTDB.
+firebase-gitlive-common-internal = { module = "dev.gitlive:firebase-common-internal", version.ref = "firebase-gitlive" }
 
 # Native Firebase Android (App Check provider factories + FCM — GitLive doesn't expose these)
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom-android" }

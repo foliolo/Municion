@@ -4,10 +4,11 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 
 /**
- * Creates a purchase, validating and consuming the parent guía's quota.
+ * Creates a purchase, validating the parent guía's quota and then storing its spent quota again.
  *
  * Spanish law: ammunition bought IN A STORE counts against the annual quota; ammunition
- * bought AT THE SHOOTING RANGE (campo de tiro) does not (consumed on site).
+ * bought AT THE SHOOTING RANGE (campo de tiro) does not (consumed on site). A purchase only takes
+ * quota from the year it is dated in ([AnnualQuota.unitsCounted]).
  */
 class CreateCompraUseCase(
     private val compraStore: CompraStore,
@@ -29,17 +30,15 @@ class CreateCompraUseCase(
                 guiaQuota.guiaOf(compra)
                     ?: return Result.failure(IllegalArgumentException("Guía no encontrada: ${compra.idPosGuia}"))
 
-            val contabilizaCupo = !isCompraCampoTiro(compra.tienda)
-            if (contabilizaCupo && guia.disponible() < compra.unidades) {
+            val requerido = AnnualQuota.unitsCounted(compra, guiaQuota.currentPeriod())
+            if (requerido > 0 && requerido > guia.disponible()) {
                 return Result.failure(
-                    IllegalStateException("Cupo insuficiente. Disponible: ${guia.disponible()}, Requerido: ${compra.unidades}"),
+                    IllegalStateException("Cupo insuficiente. Disponible: ${guia.disponible()}, Requerido: $requerido"),
                 )
             }
 
             val compraId = compraStore.saveCompra(compra, userId).getOrThrow()
-            if (contabilizaCupo) {
-                guiaQuota.adjustGastado(guia.syncId, compra.unidades, userId).getOrThrow()
-            }
+            guiaQuota.refreshGastado(guia, userId).getOrThrow()
             Result.success(compraId)
         } catch (e: Exception) {
             crashReporter.recordException(e)

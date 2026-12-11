@@ -4,8 +4,9 @@ import al.ahgitdevelopment.municion.data.local.room.entities.Compra
 import al.ahgitdevelopment.municion.firebase.CrashReporter
 
 /**
- * Deletes a purchase, releasing the guía's quota only if it was a store purchase. A store purchase
- * whose guía is not on this device is still deleted, and the outcome says the quota was left as is.
+ * Deletes a purchase and, for a store purchase, then stores its guía's spent quota again. A store
+ * purchase whose guía is not on this device is still deleted, and the outcome says the quota was left
+ * as is.
  */
 class DeleteCompraUseCase(
     private val compraStore: CompraStore,
@@ -17,27 +18,24 @@ class DeleteCompraUseCase(
         userId: String?,
     ): Result<DeleteCompraOutcome> =
         try {
-            val outcome =
-                if (CreateCompraUseCase.isCompraCampoTiro(compra.tienda)) {
-                    DeleteCompraOutcome.Deleted
-                } else {
-                    releaseQuota(compra, userId)
-                }
+            val campoTiro = CreateCompraUseCase.isCompraCampoTiro(compra.tienda)
+            // Resolved before the purchase goes, so the guía's adjustment is kept as it was.
+            val guia = if (campoTiro) null else guiaQuota.guiaOf(compra)
             compraStore.deleteCompra(compra, userId).getOrThrow()
+            val outcome =
+                when {
+                    campoTiro -> DeleteCompraOutcome.Deleted
+                    guia == null -> DeleteCompraOutcome.DeletedWithoutQuota
+                    else -> {
+                        guiaQuota.refreshGastado(guia, userId).getOrThrow()
+                        DeleteCompraOutcome.Deleted
+                    }
+                }
             Result.success(outcome)
         } catch (e: Exception) {
             crashReporter.recordException(e)
             Result.failure(e)
         }
-
-    private suspend fun releaseQuota(
-        compra: Compra,
-        userId: String?,
-    ): DeleteCompraOutcome {
-        val guia = guiaQuota.guiaOf(compra) ?: return DeleteCompraOutcome.DeletedWithoutQuota
-        guiaQuota.adjustGastado(guia.syncId, -compra.unidades, userId).getOrThrow()
-        return DeleteCompraOutcome.Deleted
-    }
 }
 
 /** What deleting a purchase did to the quota. */

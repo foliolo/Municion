@@ -2,6 +2,7 @@ package al.ahgitdevelopment.municion.data.local.room.entities
 
 import al.ahgitdevelopment.municion.util.daysSince
 import al.ahgitdevelopment.municion.util.formatDisplayDate
+import al.ahgitdevelopment.municion.util.newestFirst
 import al.ahgitdevelopment.municion.util.nowMillis
 import al.ahgitdevelopment.municion.util.parseDdMmYyyy
 import al.ahgitdevelopment.municion.util.today
@@ -116,9 +117,4 @@ data class Tirada(
 }
 
 /** Shooting records from the most recent date to the oldest; see `TiradaOrderTest`. */
-fun List<Tirada>.newestFirst(): List<Tirada> =
-    sortedWith(
-        // `fecha` is dd/MM/yyyy text, so neither SQL nor a string sort can order it by date.
-        compareByDescending<Tirada, LocalDate?>(nullsFirst()) { it.fechaDate() }
-            .thenByDescending { it.id },
-    )
+fun List<Tirada>.newestFirst(): List<Tirada> = newestFirst(Tirada::fechaDate, Tirada::id)

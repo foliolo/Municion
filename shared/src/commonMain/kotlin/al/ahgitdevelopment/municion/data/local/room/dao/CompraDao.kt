@@ -22,9 +22,6 @@ interface CompraDao {
     @Query("SELECT * FROM compras ORDER BY fecha DESC")
     suspend fun getAllComprasIncludingDeleted(): List<Compra>
 
-    @Query("SELECT * FROM compras WHERE guia_sync_id = :guiaSyncId AND deleted = 0 ORDER BY fecha DESC")
-    suspend fun getComprasByGuiaSyncId(guiaSyncId: String): List<Compra>
-
     @Query("SELECT * FROM compras WHERE id = :id")
     suspend fun getCompraById(id: Int): Compra?
 

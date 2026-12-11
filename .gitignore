@@ -770,3 +770,7 @@ debug-users-migration-TEMP.md
 .codex/
 # sdd-flow: full Gradle logs from scripts/sdd/gradle-signal.sh
 .artifacts/
+
+# Room schemas are versioned (migration tests read them). `*.LOCAL.*` above matches `data.local` on
+# case-insensitive filesystems (macOS) and would hide them.
+!shared/schemas/**
