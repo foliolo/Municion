@@ -302,6 +302,7 @@
 
     <!-- Compose TopBar and Navigation (v3.0.0) -->
     <string name="action_sync">Sync</string>
+    <string name="action_syncing">Syncing…</string>
     <string name="action_back">Back</string>
     <string name="title_settings">Settings</string>
     <string name="title_license">License</string>

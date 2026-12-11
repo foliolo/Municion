@@ -4,6 +4,7 @@ import al.ahgitdevelopment.municion.resources.Res
 import al.ahgitdevelopment.municion.resources.action_back
 import al.ahgitdevelopment.municion.resources.action_settings
 import al.ahgitdevelopment.municion.resources.action_sync
+import al.ahgitdevelopment.municion.resources.action_syncing
 import al.ahgitdevelopment.municion.resources.app_name
 import al.ahgitdevelopment.municion.resources.feedback_title
 import al.ahgitdevelopment.municion.resources.section_competiciones_title
@@ -31,24 +32,30 @@ import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.MainViewModel.SyncState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import al.ahgitdevelopment.municion.ui.navigation.Settings as SettingsRoute
@@ -97,17 +104,7 @@ private fun ListTopBar(
         },
         modifier = modifier,
         actions = {
-            when (syncActionFor(syncState)) {
-                SyncAction.PROGRESS ->
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = 2.dp,
-                    )
-                SyncAction.BUTTON ->
-                    IconButton(onClick = onSyncClick) {
-                        Icon(Icons.Default.Sync, contentDescription = stringResource(Res.string.action_sync))
-                    }
-            }
+            SyncButton(syncing = syncActionFor(syncState) == SyncAction.PROGRESS, onClick = onSyncClick)
             IconButton(onClick = onSettingsClick) {
                 Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.action_settings))
             }
@@ -115,6 +112,40 @@ private fun ListTopBar(
         colors = topAppBarColors(),
         windowInsets = TopAppBarDefaults.windowInsets,
     )
+}
+
+/**
+ * The sync action keeps its place while a sync runs: the icon spins (the arrows of [Icons.Default.Sync]
+ * point counter-clockwise) and the button is disabled so a second sync cannot start, without dimming it.
+ */
+@Composable
+private fun SyncButton(
+    syncing: Boolean,
+    onClick: () -> Unit,
+) {
+    val rotation =
+        if (syncing) {
+            rememberInfiniteTransition(label = "sync").animateFloat(
+                initialValue = 0f,
+                targetValue = -360f,
+                animationSpec = infiniteRepeatable(tween(durationMillis = 1_000, easing = LinearEasing)),
+                label = "syncRotation", // i18n-ignore: animation label for tooling
+            )
+        } else {
+            null
+        }
+    IconButton(
+        onClick = onClick,
+        enabled = !syncing,
+        colors = IconButtonDefaults.iconButtonColors(disabledContentColor = LocalContentColor.current),
+    ) {
+        Icon(
+            imageVector = Icons.Default.Sync,
+            contentDescription = stringResource(if (syncing) Res.string.action_syncing else Res.string.action_sync),
+            // Read in the draw phase: the spin does not recompose the bar.
+            modifier = Modifier.graphicsLayer { rotationZ = rotation?.value ?: 0f },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -174,6 +205,14 @@ private fun getFormTitle(screen: RouteClass?): String =
 private fun PreviewMunicionTopBarListAfterError() {
     MunicionTheme {
         MunicionTopBar(currentScreen = Licencias::class, syncState = SyncState.Error)
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewMunicionTopBarListSyncing() {
+    MunicionTheme {
+        MunicionTopBar(currentScreen = Licencias::class, syncState = SyncState.Syncing)
     }
 }
 

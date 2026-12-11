@@ -314,6 +314,7 @@
 
     <!-- Compose TopBar and Navigation (v3.0.0) -->
     <string name="action_sync">Sincronizar</string>
+    <string name="action_syncing">Sincronizando…</string>
     <string name="action_back">Volver</string>
     <string name="title_settings">Configuración</string>
     <string name="title_license">Licencia</string>

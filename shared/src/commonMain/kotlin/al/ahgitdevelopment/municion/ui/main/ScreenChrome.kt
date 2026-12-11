@@ -63,7 +63,7 @@ fun chromeFor(
 enum class SyncAction { PROGRESS, BUTTON }
 
 /**
- * Progress while a sync runs, the sync button otherwise. The outcome of the last sync does not hide
- * the button: after an error it is the way to retry.
+ * Progress (the sync icon spinning, button disabled) while a sync runs, the sync button otherwise.
+ * The outcome of the last sync does not hide the button: after an error it is the way to retry.
  */
 fun syncActionFor(state: SyncState): SyncAction = if (state is SyncState.Syncing) SyncAction.PROGRESS else SyncAction.BUTTON
