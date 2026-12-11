@@ -2,8 +2,9 @@ package al.ahgitdevelopment.municion.fakes
 
 import al.ahgitdevelopment.municion.platform.CalendarManager
 import al.ahgitdevelopment.municion.platform.ReminderEvent
+import al.ahgitdevelopment.municion.platform.ReminderMatch
 
-/** In-memory calendar that honours the [CalendarManager] matching contract (day, title and notes). */
+/** In-memory calendar that honours the [CalendarManager] matching contract ([ReminderMatch]). */
 class FakeCalendarManager(
     var hasAccess: Boolean = true,
     var failure: Exception? = null,
@@ -24,10 +25,8 @@ class FakeCalendarManager(
         events += event
     }
 
-    override suspend fun deleteEvents(event: ReminderEvent) {
+    override suspend fun deleteEvents(match: ReminderMatch) {
         failure?.let { throw it }
-        events.removeAll {
-            it.start.date == event.start.date && it.title == event.title && it.notes == event.notes
-        }
+        events.removeAll { it.start.date == match.day && match.matches(it.notes) }
     }
 }

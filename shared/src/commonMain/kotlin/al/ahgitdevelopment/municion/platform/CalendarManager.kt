@@ -1,5 +1,6 @@
 package al.ahgitdevelopment.municion.platform
 
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
 /** A one-hour reminder in the device calendar, starting at [start] in the device time zone. */
@@ -8,6 +9,19 @@ data class ReminderEvent(
     val title: String,
     val notes: String,
 )
+
+/**
+ * Identifies the reminders of one licence on [day]: events whose notes contain [marker] anywhere (a calendar service
+ * may add text around it) or are exactly [legacyNotes], those of reminders created before the marker existed. The
+ * title is never compared: it follows the device language. A null [marker] leaves only the [legacyNotes] rule.
+ */
+data class ReminderMatch(
+    val day: LocalDate,
+    val marker: String?,
+    val legacyNotes: String,
+) {
+    fun matches(notes: String?): Boolean = notes != null && ((marker != null && marker in notes) || notes == legacyNotes)
+}
 
 /**
  * Thin port over the device calendar. The reminder rule (which events, when, with which text)
@@ -24,6 +38,6 @@ interface CalendarManager {
 
     suspend fun insertEvent(event: ReminderEvent)
 
-    /** Deletes every event on the day of [event] whose title and notes match it. */
-    suspend fun deleteEvents(event: ReminderEvent)
+    /** Deletes every event that starts on [ReminderMatch.day] and whose notes [match] identifies ([ReminderMatch.matches]). */
+    suspend fun deleteEvents(match: ReminderMatch)
 }

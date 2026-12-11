@@ -110,6 +110,8 @@ class LicenciaFormViewModel(
 
         viewModelScope.launch {
             _uiState.value = FormUiState.Saving
+            // Fixed before anything else so the photo, the record and its calendar reminders share it (#89).
+            _state.update { it.withSyncId(SyncIdGenerator::newSyncId) }
             val userId = currentUserId.currentUserId()
             if (!uploadPendingImage(userId)) return@launch
             val licencia = _state.value.toLicencia()
@@ -140,17 +142,15 @@ class LicenciaFormViewModel(
     }
 
     /**
-     * Uploads a freshly-picked image (if any) under the licencia's syncId and updates the form
+     * Uploads a freshly-picked image (if any) under the licencia's syncId, set by [save], and updates the form
      * state with the resulting download URL + storage path. Returns false (and sets an error) on
      * failure so [save] can abort.
      */
     private suspend fun uploadPendingImage(userId: String?): Boolean {
         val bytes = _pickedImage.value ?: return true
         if (userId.isNullOrBlank()) return true // No signed-in user: keep the existing photo, skip upload.
-        val key = _state.value.syncId.ifBlank { SyncIdGenerator.newSyncId() }
-        _state.update { it.copy(syncId = key) }
         return imageStorage
-            .uploadImage(userId, ImageFolder.LICENCIA, key, bytes)
+            .uploadImage(userId, ImageFolder.LICENCIA, _state.value.syncId, bytes)
             .fold(
                 onSuccess = { result ->
                     _state.update { it.copy(fotoUrl = result.downloadUrl, storagePath = result.storagePath) }
