@@ -2,7 +2,8 @@
 #
 # Tag-driven release model:
 #   • marketingVersion (CFBundleShortVersionString) comes from the Git tag
-#     (`v1.2.3` → `1.2.3`), written into the Xcode project at build time.
+#     (`v1.2.3` → `1.2.3`), passed to xcodebuild as MARKETING_VERSION (the repo
+#     is not modified) and checked in the built .ipa.
 #   • buildNumber (CFBundleVersion) is computed from App Store Connect:
 #     `latest_testflight_build_number + 1` at lane runtime. The repo never
 #     stores it.
@@ -18,7 +19,11 @@
 #   bundle exec fastlane ios match_certificates   # sync App Store cert + profile
 #   bundle exec fastlane ios build                # local Release build (no upload)
 #   bundle exec fastlane ios beta                 # build + upload to TestFlight
-#   bundle exec fastlane ios release_from_tag     # CI-only: tag → TestFlight
+#   bundle exec fastlane ios release_from_tag     # CI: tag → TestFlight (dry run unless dry_run:false)
+
+# 2.240.0 stops failing a TestFlight upload when altool prints its stray resume-file ERROR line
+# before "UPLOAD SUCCEEDED with no errors" (fastlane#30196). Guards against an older global fastlane.
+min_fastlane_version("2.240.0")
 
 default_platform(:ios)
 
@@ -46,13 +51,18 @@ RELEASE_CONFIG = "Release"
 # Helpers
 # ---------------------------------------------------------------------------
 
-# Extracts the semver portion of a `v*` Git tag.
-#   "v1.2.3"      → "1.2.3"
-#   "v1.2.3-rc1"  → "1.2.3-rc1"
+# Extracts the version of a `vMAJOR.MINOR.PATCH` Git tag: "v1.2.3" → "1.2.3".
+# Suffixes such as "-rc1" are rejected: App Store only accepts numeric CFBundleShortVersionString.
 def parse_tag(tag)
-  match = tag.to_s.match(/\Av(\d+\.\d+\.\d+(?:[-+][\w.\-]+)?)\z/)
-  UI.user_error!("Tag '#{tag}' is not in form `vMAJOR.MINOR.PATCH[-suffix]`") unless match
+  match = tag.to_s.match(/\Av(\d+\.\d+\.\d+)\z/)
+  UI.user_error!("Tag '#{tag}' is not in form `vMAJOR.MINOR.PATCH`") unless match
   match[1]
+end
+
+# Rehearsal unless told otherwise: only an explicit `false` uploads, from the lane option
+# (`dry_run:false`) or from RELEASE_DRY_RUN. Anything else, including unset, is a dry run.
+def dry_run?(options)
+  options.fetch(:dry_run, ENV["RELEASE_DRY_RUN"]).to_s != "false"
 end
 
 # Authenticates with App Store Connect using the API key (.p8). Returns the
@@ -98,6 +108,50 @@ def prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
   )
 end
 
+# Builds and signs the App Store .ipa shared by `build`, `beta` and `release_from_tag`.
+# `version_name`/`build_number` reach xcodebuild as build settings, which override both
+# Config.xcconfig and the target settings in the pbxproj; nil keeps the project's own value.
+# The .ipa is then checked, so a value that did not apply fails before any upload.
+def archive_release_ipa(api_key:, build_number: nil, version_name: nil)
+  # [build setting, Info.plist key, requested value]
+  versions = [
+    ["MARKETING_VERSION", "CFBundleShortVersionString", version_name],
+    ["CURRENT_PROJECT_VERSION", "CFBundleVersion", build_number]
+  ].reject { |_setting, _key, value| value.nil? }
+  version_xcargs = versions.map { |setting, _key, value| "#{setting}=#{value.to_s.shellescape}" }
+
+  prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
+
+  match(
+    type: "appstore",
+    readonly: true,
+    app_identifier: [BUNDLE_ID],
+    api_key: api_key
+  )
+
+  ipa = build_app(
+    project: XCODEPROJ,
+    scheme: SCHEME,
+    configuration: RELEASE_CONFIG,
+    export_method: "app-store",
+    export_options: {
+      provisioningProfiles: {
+        BUNDLE_ID => APPSTORE_PROFILE_NAME
+      }
+    },
+    xcargs: [APPSTORE_SIGNING_XCARGS, *version_xcargs].join(" "),
+    include_bitcode: false,
+    include_symbols: true,
+    clean: true
+  )
+
+  versions.each do |_setting, key, expected|
+    actual = get_ipa_info_plist_value(ipa: ipa.to_s, key: key)
+    UI.user_error!("#{key} in #{ipa} is '#{actual}', expected '#{expected}'") unless actual.to_s == expected.to_s
+  end
+  ipa
+end
+
 # ---------------------------------------------------------------------------
 # Lanes
 # ---------------------------------------------------------------------------
@@ -135,32 +189,8 @@ platform :ios do
 
   desc "Build a Release .ipa locally (no upload). Useful for verifying signing + KMP framework integration before pushing to TestFlight."
   lane :build do
-    prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
-
     api_key = app_store_connect_api_key_token
-
-    match(
-      type: "appstore",
-      readonly: true,
-      app_identifier: [BUNDLE_ID],
-      api_key: api_key
-    )
-
-    build_app(
-      project: XCODEPROJ,
-      scheme: SCHEME,
-      configuration: RELEASE_CONFIG,
-      export_method: "app-store",
-      export_options: {
-        provisioningProfiles: {
-          BUNDLE_ID => APPSTORE_PROFILE_NAME
-        }
-      },
-      xcargs: APPSTORE_SIGNING_XCARGS,
-      include_bitcode: false,
-      include_symbols: true,
-      clean: true
-    )
+    archive_release_ipa(api_key: api_key)
     UI.success "Built .ipa at #{lane_context[SharedValues::IPA_OUTPUT_PATH]}"
   end
 
@@ -174,42 +204,7 @@ platform :ios do
       api_key: api_key
     ).to_i + 1
 
-    increment_build_number(
-      build_number: next_build,
-      xcodeproj: XCODEPROJ
-    )
-
-    if options[:version_name]
-      increment_version_number(
-        version_number: options[:version_name],
-        xcodeproj: XCODEPROJ
-      )
-    end
-
-    prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
-
-    match(
-      type: "appstore",
-      readonly: true,
-      app_identifier: [BUNDLE_ID],
-      api_key: api_key
-    )
-
-    build_app(
-      project: XCODEPROJ,
-      scheme: SCHEME,
-      configuration: RELEASE_CONFIG,
-      export_method: "app-store",
-      export_options: {
-        provisioningProfiles: {
-          BUNDLE_ID => APPSTORE_PROFILE_NAME
-        }
-      },
-      xcargs: APPSTORE_SIGNING_XCARGS,
-      include_bitcode: false,
-      include_symbols: true,
-      clean: true
-    )
+    archive_release_ipa(api_key: api_key, build_number: next_build, version_name: options[:version_name])
 
     upload_to_testflight(
       api_key: api_key,
@@ -250,14 +245,16 @@ platform :ios do
     UI.success "Uploaded App Store metadata#{skip_screenshots ? "" : " and screenshots"}"
   end
 
-  desc "CI-only: read the Git tag (RELEASE_TAG or GITHUB_REF_NAME), increment build number from App Store Connect, build, upload to TestFlight."
-  lane :release_from_tag do
-    setup_ci(keychain_name: "municion-temp.keychain")
-
+  desc "CI: read the Git tag (RELEASE_TAG or GITHUB_REF_NAME), take the next build number from App Store Connect, build, sign and upload to TestFlight. Dry run by default: only dry_run:false (or RELEASE_DRY_RUN=false) uploads."
+  lane :release_from_tag do |options|
+    # Validate the tag before setup_ci or any network call.
     tag = ENV["RELEASE_TAG"] || ENV["GITHUB_REF_NAME"]
     UI.user_error!("RELEASE_TAG/GITHUB_REF_NAME not set — this lane is meant to run from a tag-triggered GitHub Actions job") if tag.to_s.empty?
-
     vname = parse_tag(tag)
+    dry_run = dry_run?(options)
+
+    setup_ci(keychain_name: "municion-temp.keychain")
+
     api_key = app_store_connect_api_key_token
 
     next_build = latest_testflight_build_number(
@@ -265,48 +262,21 @@ platform :ios do
       api_key: api_key
     ).to_i + 1
 
-    increment_version_number(
-      version_number: vname,
-      xcodeproj: XCODEPROJ
-    )
-    increment_build_number(
-      build_number: next_build,
-      xcodeproj: XCODEPROJ
-    )
+    archive_release_ipa(api_key: api_key, build_number: next_build, version_name: vname)
 
-    prebuild_kotlin_framework(configuration: RELEASE_CONFIG)
-
-    match(
-      type: "appstore",
-      readonly: true,
-      app_identifier: [BUNDLE_ID],
-      api_key: api_key
-    )
-
-    build_app(
-      project: XCODEPROJ,
-      scheme: SCHEME,
-      configuration: RELEASE_CONFIG,
-      export_method: "app-store",
-      export_options: {
-        provisioningProfiles: {
-          BUNDLE_ID => APPSTORE_PROFILE_NAME
-        }
-      },
-      xcargs: APPSTORE_SIGNING_XCARGS,
-      include_bitcode: false,
-      include_symbols: true,
-      clean: true
-    )
-
-    upload_to_testflight(
-      api_key: api_key,
-      app_identifier: BUNDLE_ID,
-      skip_waiting_for_build_processing: true,
-      distribute_external: false,
-      skip_submission: true
-    )
-    UI.success "Uploaded v#{vname} (build #{next_build}) to TestFlight"
+    release = "v#{vname} (build #{next_build})"
+    if dry_run
+      UI.important "Dry run: built and signed #{release}; skipped the upload to TestFlight"
+    else
+      upload_to_testflight(
+        api_key: api_key,
+        app_identifier: BUNDLE_ID,
+        skip_waiting_for_build_processing: true,
+        distribute_external: false,
+        skip_submission: true
+      )
+      UI.success "Uploaded #{release} to TestFlight"
+    end
   end
 
   error do |lane, exception|

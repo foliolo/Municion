@@ -5,37 +5,75 @@ default_platform(:android)
 # NOT enrolled in Play App Signing — the APK is signed solely with our keystore. The APK is
 # uploaded as a DRAFT (manual publish in Play Console). Signing uses keystore.properties
 # (restored on CI from secrets).
+
+ROOT_DIR = File.expand_path("../..", __dir__)
+# Without a signing config AGP still finishes assembleRelease, but writes
+# androidApp-release-unsigned.apk instead of this file.
+RELEASE_APK = File.join(ROOT_DIR, "androidApp/build/outputs/apk/release/androidApp-release.apk")
+
+# Extracts the version of a `vMAJOR.MINOR.PATCH` Git tag: "v1.2.3" → "1.2.3".
+# Same rule as iOS, so one tag releases both apps.
+def parse_tag(tag)
+  match = tag.to_s.match(/\Av(\d+\.\d+\.\d+)\z/)
+  UI.user_error!("Tag '#{tag}' is not in form `vMAJOR.MINOR.PATCH`") unless match
+  match[1]
+end
+
+# Rehearsal unless told otherwise: only an explicit `false` uploads, from the lane option
+# (`dry_run:false`) or from RELEASE_DRY_RUN. Anything else, including unset, is a dry run.
+def dry_run?(options)
+  options.fetch(:dry_run, ENV["RELEASE_DRY_RUN"]).to_s != "false"
+end
+
+# Next free versionCode on the Play Internal track; an empty track gives 1 ([].max.to_i is 0).
+# No rescue: a broken Play credential must stop the release here, not fall back to 1.
+def next_version_code
+  google_play_track_version_codes(track: "internal").max.to_i + 1
+end
+
+def build_signed_apk(version_name:, version_code:)
+  FileUtils.rm_f(RELEASE_APK) # an APK left by an earlier build must not pass the check below
+  gradle(
+    task: ":androidApp:assembleRelease",
+    project_dir: "..",
+    properties: {
+      "appVersionName" => version_name,
+      "appVersionCode" => version_code,
+    },
+  )
+  UI.user_error!("No signed APK at #{RELEASE_APK}: check keystore.properties and the signing secrets") unless File.exist?(RELEASE_APK)
+end
+
+def upload_apk_draft
+  upload_to_play_store(
+    track: "internal",
+    release_status: "draft",
+    apk: RELEASE_APK,
+    skip_upload_aab: true,
+    skip_upload_metadata: true,
+    skip_upload_images: true,
+    skip_upload_screenshots: true,
+  )
+end
+
 platform :android do
-  desc "Build a signed APK from the current git tag and upload to Play Internal (draft)"
-  lane :release_from_tag do
+  desc "Build a signed APK from the vX.Y.Z git tag and upload to Play Internal (draft). " \
+       "Dry run by default: only dry_run:false (or RELEASE_DRY_RUN=false) uploads."
+  lane :release_from_tag do |options|
     tag = ENV["RELEASE_TAG"] || `git describe --tags --abbrev=0`.strip
-    version_name = tag.sub(/^v/, "")
-    UI.user_error!("Could not derive a version from tag '#{tag}'") if version_name.empty?
+    version_name = parse_tag(tag)
+    dry_run = dry_run?(options)
 
-    version_code = begin
-      google_play_track_version_codes(track: "internal").max.to_i + 1
-    rescue
-      1
+    version_code = next_version_code
+    build_signed_apk(version_name: version_name, version_code: version_code)
+
+    release = "versionName #{version_name} (versionCode #{version_code})"
+    if dry_run
+      UI.important("Dry run: built and signed #{release}; skipped the upload to Play Internal")
+    else
+      upload_apk_draft
+      UI.success("Uploaded #{release} to Play Internal as a draft")
     end
-
-    gradle(
-      task: ":androidApp:assembleRelease",
-      project_dir: "..",
-      properties: {
-        "appVersionName" => version_name,
-        "appVersionCode" => version_code,
-      },
-    )
-
-    upload_to_play_store(
-      track: "internal",
-      release_status: "draft",
-      apk: "../androidApp/build/outputs/apk/release/androidApp-release.apk",
-      skip_upload_aab: true,
-      skip_upload_metadata: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true,
-    )
   end
 
   desc "Build a signed APK with an explicit version and upload to Play Internal (draft). " \
@@ -44,29 +82,8 @@ platform :android do
     version_name = options[:version_name]
     UI.user_error!("Pass version_name, e.g. `fastlane android internal version_name:0.2.0`") if version_name.to_s.empty?
 
-    version_code = options[:version_code] || begin
-      google_play_track_version_codes(track: "internal").max.to_i + 1
-    rescue
-      1
-    end
-
-    gradle(
-      task: ":androidApp:assembleRelease",
-      project_dir: "..",
-      properties: {
-        "appVersionName" => version_name,
-        "appVersionCode" => version_code,
-      },
-    )
-
-    upload_to_play_store(
-      track: "internal",
-      release_status: "draft",
-      apk: "../androidApp/build/outputs/apk/release/androidApp-release.apk",
-      skip_upload_aab: true,
-      skip_upload_metadata: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true,
-    )
+    version_code = options[:version_code] || next_version_code
+    build_signed_apk(version_name: version_name, version_code: version_code)
+    upload_apk_draft
   end
 end
