@@ -32,10 +32,8 @@ import al.ahgitdevelopment.municion.ui.navigation.TiradaForm
 import al.ahgitdevelopment.municion.ui.navigation.Tiradas
 import al.ahgitdevelopment.municion.ui.theme.MunicionTheme
 import al.ahgitdevelopment.municion.ui.viewmodel.MainViewModel.SyncState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -52,6 +50,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -117,25 +122,37 @@ private fun ListTopBar(
 /**
  * The sync action keeps its place while a sync runs: the icon spins (the arrows of [Icons.Default.Sync]
  * point counter-clockwise) and the button is disabled so a second sync cannot start, without dimming it.
+ *
+ * The icon turns in whole turns, and a tap always gives at least one: a sync served from the Firebase
+ * cache can end before the next frame (11–50 ms measured on iOS), so [syncing] alone may never be drawn
+ * as true. A turn that has started always finishes, so the icon never jumps back when the sync ends.
  */
 @Composable
 private fun SyncButton(
     syncing: Boolean,
     onClick: () -> Unit,
 ) {
-    val rotation =
-        if (syncing) {
-            rememberInfiniteTransition(label = "sync").animateFloat(
-                initialValue = 0f,
-                targetValue = -360f,
-                animationSpec = infiniteRepeatable(tween(durationMillis = 1_000, easing = LinearEasing)),
-                label = "syncRotation", // i18n-ignore: animation label for tooling
-            )
-        } else {
-            null
+    val rotation = remember { Animatable(0f) }
+    val isSyncing by rememberUpdatedState(syncing)
+    var tapped by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        // Not keyed on [syncing]: the end of the sync must not cancel the turn in progress.
+        snapshotFlow { isSyncing || tapped }.collect { spin ->
+            if (spin) {
+                do {
+                    rotation.snapTo(0f)
+                    rotation.animateTo(-360f, tween(durationMillis = 1_000, easing = LinearEasing))
+                } while (isSyncing)
+                rotation.snapTo(0f)
+                tapped = false
+            }
         }
+    }
     IconButton(
-        onClick = onClick,
+        onClick = {
+            tapped = true
+            onClick()
+        },
         enabled = !syncing,
         colors = IconButtonDefaults.iconButtonColors(disabledContentColor = LocalContentColor.current),
     ) {
@@ -143,7 +160,7 @@ private fun SyncButton(
             imageVector = Icons.Default.Sync,
             contentDescription = stringResource(if (syncing) Res.string.action_syncing else Res.string.action_sync),
             // Read in the draw phase: the spin does not recompose the bar.
-            modifier = Modifier.graphicsLayer { rotationZ = rotation?.value ?: 0f },
+            modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
         )
     }
 }
