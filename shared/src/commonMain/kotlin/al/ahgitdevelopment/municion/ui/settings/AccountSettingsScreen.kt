@@ -300,7 +300,7 @@ private fun SettingsScreenContent(
     }
 }
 
-private const val PRIVACY_POLICY_URL = "https://foliolo.github.io/Municion/privacy_policy" // i18n-ignore: URL
+private const val PRIVACY_POLICY_URL = "https://albertohidalgo.apptolast.com/es/privacy/tu-armeria" // i18n-ignore: URL
 
 @Composable
 private fun ProfileHeader(

@@ -39,7 +39,7 @@ Resumen: seis defectos que un revisor alcanza en 4.0.1 (calendario, compra, tuto
 - [ ] AC8 CUANDO se guarda una compra nueva sin tocar «Lugar de compra» ENTONCES se guarda con lugar «Tienda».
 - [ ] AC9 CUANDO se edita una compra antigua sin lugar ENTONCES el formulario muestra «Tienda» y guarda sin error.
 - [ ] AC10 CUANDO se abre Ajustes ENTONCES no hay entrada Tutorial ni sección Ayuda.
-- [ ] AC11 CUANDO se abre Ajustes ENTONCES «Política de privacidad» siempre está visible y abre https://foliolo.github.io/Municion/privacy_policy.
+- [ ] AC11 CUANDO se abre Ajustes ENTONCES «Política de privacidad» siempre está visible y abre https://albertohidalgo.apptolast.com/es/privacy/tu-armeria.
 - [ ] AC12 CUANDO el usuario inicia sesión o abre la app ENTONCES no se pide permiso de notificaciones.
 - [ ] AC13 CUANDO un usuario de email confirma el borrado ENTONCES se le pide la contraseña antes de borrar.
 - [ ] AC14 CUANDO un usuario de Google confirma el borrado ENTONCES vuelve a iniciar sesión con Google antes de borrar.
