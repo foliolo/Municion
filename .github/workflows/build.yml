@@ -1,10 +1,34 @@
 name: Build
 
+# Para no repetir trabajo: los cambios de solo documentación, specs, metadata de tienda o
+# workflows de publicación no lanzan el build, y el job de iOS (macOS, ~15 min) no se repite
+# en el push a develop tras un squash merge, porque ya pasó en la PR. Los jobs de Ubuntu sí
+# corren en develop: son rápidos y dejan la caché de Gradle caliente para las PR.
 on:
   pull_request:
     branches: [develop]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'internal-docs/**'
+      - 'specs/**'
+      - 'androidApp/fastlane/**'
+      - 'iosApp/fastlane/**'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - '.github/workflows/deploy-*.yml'
   push:
     branches: [develop]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'internal-docs/**'
+      - 'specs/**'
+      - 'androidApp/fastlane/**'
+      - 'iosApp/fastlane/**'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - '.github/workflows/deploy-*.yml'
   workflow_dispatch:
 
 concurrency:
@@ -57,6 +81,8 @@ jobs:
         run: ./gradlew :androidApp:assembleDebug :shared:testAndroidHostTest
 
   ios:
+    # Solo en PR y en ejecuciones manuales (workflow_dispatch).
+    if: github.event_name != 'push'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
